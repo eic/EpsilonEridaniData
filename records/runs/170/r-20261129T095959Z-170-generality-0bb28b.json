@@ -1,0 +1,191 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.1847000000000003,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 186.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 156685,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 156685,
+    "cache_read_input_tokens": 539310,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 649,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 649,
+      "cache_read_input_tokens": 118404,
+      "input_tokens": 2,
+      "output_tokens": 7107,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 13925,
+    "output_tokens_details": {
+     "thinking_tokens": 9819
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "8e4de750a56dd79ceb5b522fc400d18fec687a0e",
+ "cost_usd": 2.1847,
+ "dedupe_key": "eic/EpsilonEridani|170|5a75daba5ab8060c0c08e33897602b337a26debb|generality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "3dbf45830929704b229c43d0ea766e7b610fc2d43417fa819b91fecd4ccc5cb4",
+ "diff_sha256": "3dbf45830929704b229c43d0ea766e7b610fc2d43417fa819b91fecd4ccc5cb4",
+ "duration_s": 186.5,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`upstream/mathlib/Mathlib/Data/Finset/Card.lean:242: theorem injOn_of_card_image_eq [DecidableEq \u03b2] (H : #(s.image f) = #s) : Set.InjOn f s`; `Species.flavorPair i = {quark i, antiquark i}` (Species.lean:207).",
+   "file": "EpsilonEridani/Particles/Fragmentation/Symmetries.lean",
+   "fix": "Drop `h\u03c3` from both signatures and derive it from `hpair` in the proof (`Finset.injOn_of_card_image_eq (by rw [hpair, Species.flavorPair_def, Species.flavorPair_def, Finset.card_pair \u2026])`). The four callers (`favored_conj_of_chargeConjRelation`, `unfavored_conj_of_chargeConjRelation`, `favored_map_of_flavorSymmetryRelation`, `unfavored_map_of_flavorSymmetryRelation`, lines 355/364/374/384) then lose their injectivity argument; `Species.injOn_map_flavorPair` becomes unneeded.",
+   "issue": "`favored_eq_of_invariant` (and `unfavored_eq_of_invariant`, line 344) takes `h\u03c3 : Set.InjOn \u03c3 (Species.flavorPair i)` alongside `hpair : (Species.flavorPair i).image \u03c3 = Species.flavorPair j`. `h\u03c3` is implied by `hpair`: both pairs have card 2 (`Finset.card_pair`, `quark i \u2260 antiquark i`), so `Finset.injOn_of_card_image_eq` yields it. Every caller must discharge a hypothesis it already gave.",
+   "line": 332
+  },
+  {
+   "evidence": "Symmetries.lean:199-210: both `where` blocks are `Finset.sum_eq_zero fun s _ => hD.support h s z Q2 hz` / `\u2026 .nonneg \u2026`, identical modulo the combination name.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Symmetries.lean",
+   "fix": "Prove one lemma `Assumptions.finsetSum (hD : Assumptions D) (t : Hadron \u2192 Flavor \u2192 Finset (Species Flavor)) : Assumptions (fun h i z Q2 => \u2211 s \u2208 t h i, D h s z Q2)` (plus the matching `sum_nonneg`) and obtain all four as instances with `t := fun h i => Species.flavorPair i \u2229 valence h` and `\u2026 \\ valence h`. The singlet/non-singlet combinations of \u00a70.2 reuse it directly.",
+   "issue": "`Assumptions.favored` (199) and `Assumptions.unfavored` (206) have the same proof twice, and the `support` field uses nothing about the index set at all; likewise `favored_nonneg` (188) and `unfavored_nonneg` (194) differ only in `Finset.mem_inter` vs `Finset.mem_sdiff`. The general fact is that a pointwise sum of `D h \u00b7` over any species subset preserves `Assumptions` and non-negativity.",
+   "line": 199
+  },
+  {
+   "evidence": "grep over `EpsilonEridani/` for `image_conj_valence|image_conj_inter_valence|image_conj_sdiff_valence|pionMultiplet_conj|pionMultiplet_valence` returns only the declarations and the module docstring; the only `HadronMultiplet` value is `pionMultiplet` (Pion.lean:177).",
+   "file": "EpsilonEridani/Particles/Parton/ValenceContent.lean",
+   "fix": "Either drop `HadronMultiplet`, `pionMultiplet`, `pionMultiplet_conj`/`pionMultiplet_valence` and the three `image_conj_*` lemmas, proving `valenceInvariant_pion_conj` directly from `Pion.valence`; or keep the bundle only once a second multiplet (the kaon of the \u00a70.4 bullet) or a theorem actually stated over it exists.",
+   "issue": "`HadronMultiplet` and its derived lemmas `conj_conj` (202), `image_conj_valence` (211), `image_conj_inter_valence` (217), `image_conj_sdiff_valence` (224) have no consumer: every theorem in the PR is stated with the unbundled `ValenceInvariant`, and the sole use of the structure is `valenceInvariant_pion_conj := pionMultiplet.valenceInvariant_conj` (Pion.lean:221), which is a two-line direct proof. The bundle's `conj_involutive` field is never consumed (Symmetries.lean:552 uses `Pion.conj_involutive` directly).",
+   "line": 185
+  },
+  {
+   "evidence": "grep over `EpsilonEridani/` for each name returns only the declaration site and the docstring listing it; no call site.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Basic.lean",
+   "fix": "Delete these, or add the consumer that motivates them in this PR (e.g. state the charged-pion results against `piPlus`/`piMinus` if the `LightFlavor` bridge is meant to be used).",
+   "issue": "Declarations added with no use and no roadmap target: `zMoment_congr` (Basic.lean:70, generalized over two unrelated `Hadron'`/`Flavor'` and unused by anything in the PR), `IsValenceFlavor.quark_mem_iff`/`antiquark_mem_iff` (ValenceContent.lean:99,105), `IsValenceFlavor.conj` (ValenceContent.lean:238), `Species.map_bijective` (Species.lean:201), and the whole `UpDownFlavor.toLightFlavor` bridge with `toLightFlavor_injective` and `Pion.image_map_valence_plus`/`_minus` (Pion.lean:85-97,164-175), which connects to `LightFlavor` for no consumer.",
+   "line": 70
+  }
+ ],
+ "head_sha": "5a75daba5ab8060c0c08e33897602b337a26debb",
+ "merge_base_sha": "8e4de750a56dd79ceb5b522fc400d18fec687a0e",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 170,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "e69d2942db417335f10ee1c1322f2bcd2bc746847fa33825f3dcb3964d46968e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261129T095959Z-170-generality-0bb28b",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-11-29T09:59:59Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two main transport theorems carry an injectivity hypothesis that is derivable from the image hypothesis beside it, and the favoured/unfavoured structural lemmas are a duplicated special case of one sum lemma. The HadronMultiplet bundle and several new declarations have no consumer anywhere in the repo.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/ValenceContent.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Symmetries.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/Species.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Hadronization/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Finset",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "0f2f10b40bd5711ef2803ed5e47502ac9ab2c82aa7b047329cd80db0a54da6ac",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 156685,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 156685,
+  "cache_read_input_tokens": 539310,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 649,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 649,
+    "cache_read_input_tokens": 118404,
+    "input_tokens": 2,
+    "output_tokens": 7107,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 13925,
+  "output_tokens_details": {
+   "thinking_tokens": 9819
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
