@@ -1,0 +1,285 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 3.3442875000000005,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 329.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 160451,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 160451,
+    "cache_read_input_tokens": 2192405,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 40,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2371,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2371,
+      "cache_read_input_tokens": 161303,
+      "input_tokens": 2,
+      "output_tokens": 3481,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 25735,
+    "output_tokens_details": {
+     "thinking_tokens": 19365
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6abfc81dfe86638f850566b671287b97f8d34fc0",
+ "cost_usd": 3.344288,
+ "dedupe_key": "eic/EpsilonEridani|233|6676defeefddab7a38c864575d56f87b130e78fb|reuse|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "73de83419d7e8afd2bf357f07a6dae32472a6d8ff7d321a1f6aac15d2249f893",
+ "diff_sha256": "73de83419d7e8afd2bf357f07a6dae32472a6d8ff7d321a1f6aac15d2249f893",
+ "duration_s": 329.5,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep: Polarized/Basic.lean:136-144 `def firstMomentG1/G2`; Convolution/Mellin.lean:87 `def mellinDis`, :120/:130/:142 linearity, :181 `mellinDis_eq_mellinMoment`; new Moment.lean:54 `def momentF`, :71-95 linearity; no `mellinDis` or `firstMoment` occurrence in either new file.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Inclusive/Moment.lean",
+   "fix": "Add the bridges, in whichever module the import order permits: `firstMomentG1 G Q2 = momentF G.g1 (fun _ => 1) Q2` and the `g2` analogue (one line each, same proof shape as the new `mellinMoment_eq_intervalIntegral`), and `((momentF F (fun x => x ^ n) Q2 : \u211d) : \u2102) = mellinDis (fun x => F x Q2) ((n : \u2102) + 1)` from `mellinDis_natCast_add_one_eq_ofReal` (Mellin.lean:171) plus `intervalIntegral.integral_of_le zero_le_one`; cite them in the module docstring, as Mellin.lean \u00a7C and `KernelForm.mellinDis_regular_eq_moment` (Evolution/Kernel/NormalForm.lean:176) do for their conventions.",
+   "issue": "`momentF` plus its linear API is a parallel unit-interval moment API. (a) `DIS.Polarized.firstMomentG1/firstMomentG2` (Polarized/Basic.lean:136,143: `\u222b x in Set.Icc 0 1, G.g1 x Q2`) are exactly `momentF G.g1 (fun _ => 1) Q2` for the same `\u211d \u2192 \u211d \u2192 \u211d` structure-function shape. (b) `QFT.Factorization.Convolution.mellinDis` (Convolution/Mellin.lean:87: `\u222b x in Set.Ioc 0 1, x ^ (N-1) * f x`) already covers both weight families used here \u2014 `x^n` at `N = n+1` and `1/x` at `N = 0` \u2014 and already carries `mellinDis_const_mul` (:120), `mellinDis_add` (:130), `mellinDis_finsetSum` (:142) and the moment bridge `mellinDis_eq_mellinMoment` (:181), which `momentF_const_mul`/`momentF_add`/`momentF_sub` restate at a real index. No lemma connects `momentF` to either, so the Bjorken/Burkhardt-Cottingham moments and the Gottfried moment stay in disjoint vocabularies.",
+   "line": "54"
+  },
+  {
+   "evidence": "PDF/Basic.lean:140-142 `Regularity.integrable ... simpa only [pow_zero, one_mul] using h.momentIntegrable 0 i Q2`; :152-154 repeats the same step via `momentIntervalIntegrable 0`. Consumers: grep `momentIntervalIntegrable` matches only Basic.lean:146,151,154 and Moment.lean:111.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Basic.lean",
+   "fix": "Prove it as `(h.integrable i Q2).intervalIntegrable` (Mathlib `MeasureTheory.Integrable.intervalIntegrable`, MeasureTheory/Integral/IntervalIntegral/Basic.lean:160). That also leaves `Regularity.momentIntervalIntegrable` with a single consumer, `momentF_f2LO_pow_of_regularity`, where `(h.momentIntegrable (n+1) i Q2).intervalIntegrable` can be inlined.",
+   "issue": "`Regularity.intervalIntegrable` re-derives the existing `Regularity.integrable` (same file, line 140) by repeating its `simpa only [pow_zero, one_mul]` step from `momentIntegrable` instead of using it.",
+   "line": "152"
+  }
+ ],
+ "head_sha": "6676defeefddab7a38c864575d56f87b130e78fb",
+ "merge_base_sha": "6abfc81dfe86638f850566b671287b97f8d34fc0",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 233,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "6a11d74654e31c373428ba608d4169b3c5bcaa3ff6841dddf192b2f4da897e4e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261129T004702Z-233-reuse-d96181",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-11-29T00:47:02Z",
+ "submitted_by": "veprbl",
+ "summary": "The Gottfried material itself is new and reuses the isospin and comap APIs well, but `momentF` adds a third unit-interval moment API inside `QFT.Scattering.DIS`/`QFT.Factorization` with no relation proved to the two that exist, and one new `Regularity` lemma re-derives an existing one.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/ChargeConjugation.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Isospin.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/SingletDecomposition.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Polarized/SumRules.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/CrossSection.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Model.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Convolution/Mellin.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/CrossSection.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/Positivity.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Polarized/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory/Integral",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 31,
+  "trace_truncated": false
+ },
+ "transcript_blob": "1ab225593d31eafc8b7401e813dadb38c6224e488eaa853762347c5d0c6e0760",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 160451,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 160451,
+  "cache_read_input_tokens": 2192405,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 40,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2371,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2371,
+    "cache_read_input_tokens": 161303,
+    "input_tokens": 2,
+    "output_tokens": 3481,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 25735,
+  "output_tokens_details": {
+   "thinking_tokens": 19365
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

@@ -1,0 +1,176 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2340475,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 160.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 78607,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 78607,
+    "cache_read_input_tokens": 224955,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 8356,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 8356,
+      "cache_read_input_tokens": 73474,
+      "input_tokens": 2,
+      "output_tokens": 9298,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 13418,
+    "output_tokens_details": {
+     "thinking_tokens": 10492
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6abfc81dfe86638f850566b671287b97f8d34fc0",
+ "cost_usd": 1.234047,
+ "dedupe_key": "eic/EpsilonEridani|233|6676defeefddab7a38c864575d56f87b130e78fb|proof-quality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "73de83419d7e8afd2bf357f07a6dae32472a6d8ff7d321a1f6aac15d2249f893",
+ "diff_sha256": "73de83419d7e8afd2bf357f07a6dae32472a6d8ff7d321a1f6aac15d2249f893",
+ "duration_s": 160.2,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 146-150: `rw [gottfriedSum_def, momentF_congr (G := \u2026) (v := \u2026) fun x hx => ?_, momentF_def, intervalIntegral.integral_const_mul]` followed by `rw [f2LO_sub_f2LO_isospinConj]` / `field_simp [hx.1.ne']` with no `case`/bullet marking which goal is being closed.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Inclusive/Gottfried.lean",
+   "fix": "Prove the pointwise identity first as a `have key : \u2200 x \u2208 Set.Ioc (0:\u211d) 1, x\u207b\u00b9 * (f2LO e q x Q2 - f2LO e (isospinConj u d q) x Q2) = (e u ^ 2 - e d ^ 2) * (q u x Q2 - q d x Q2) := fun x hx => by rw [f2LO_sub_f2LO_isospinConj]; field_simp [hx.1.ne']`, then `rw [gottfriedSum_def, momentF_congr key, momentF_def, intervalIntegral.integral_const_mul]`.",
+   "issue": "`momentF_congr ... fun x hx => ?_` is passed inside the `rw` list, so the pointwise goal that `field_simp [hx.1.ne']` discharges on line 150 is never visible in the script, and the main goal is closed by `rw`'s implicit `rfl` after `intervalIntegral.integral_const_mul`.",
+   "line": 146
+  },
+  {
+   "evidence": "Line 73; `mul_left_comm` is a permutative lemma applied by simp under term ordering, and `\u2190 intervalIntegral.integral_const_mul` is used as a simp rule in the non-confluent direction.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Inclusive/Moment.lean",
+   "fix": "`rw [momentF_def, momentF_def, \u2190 intervalIntegral.integral_const_mul]; exact intervalIntegral.integral_congr fun x _ => by ring`.",
+   "issue": "`simp only [momentF_def, \u2190 intervalIntegral.integral_const_mul, mul_left_comm]` closes the goal only because simp's ordered rewriting happens to normalise `w x * (c * F x Q2)` into `c * (w x * F x Q2)` under a reversed integral lemma; both the reverse-direction `simp only` and the permutative `mul_left_comm` are fragile.",
+   "line": 73
+  },
+  {
+   "evidence": "Lines 271-275, e.g. `\u00b7 rw [gottfriedModelShift_quark_s]` with the resulting goal `(0:\u211d) \u2264 0` left to `rw`'s trailing refl.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Inclusive/Gottfried.lean",
+   "fix": "Either add the explicit closer (`rw [...]; exact le_rfl`) or collapse the whole proof to `rcases s with (_ | _ | _) | (_ | _ | _) | _ <;> simp <;> linarith`, since all seven shift values are `@[simp]`.",
+   "issue": "In `gottfriedModelShift_nonneg` five of the seven cases are bare `rw [gottfriedModelShift_\u2026]` with no closing tactic: they succeed only through `rw`'s implicit `rfl`/`apply_rfl` discharging `(0:\u211d) \u2264 0` via `le_refl`, so the reader cannot see what closes the goal.",
+   "line": 268
+  },
+  {
+   "evidence": "Lines 371-376: two nested `(by rw [integral_gottfriedModel_sub, gottfriedModelShift_\u2026, \u2026])` terms occupying four lines inside a single `rw [...]`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Inclusive/Gottfried.lean",
+   "fix": "Pull them out as `have hu : \u2026 = 2 := by rw [integral_gottfriedModel_sub]; simp` and `have hd : \u2026 = 1 := \u2026` (or as named lemmas, since they are the model's valence numbers and are reusable for the other sum rules the roadmap lists), then `rw [gottfriedSum_lightFlavorCharge_quarkAddAntiquark (gottfriedIntegrable_gottfriedModel a Q2) hu hd, \u2026]`.",
+   "issue": "`gottfriedSum_gottfriedModel` inlines the two valence-integral hypotheses as multi-line `by rw [...]` terms inside the `rw` list, so the two facts being established (`\u222b\u2080\u00b9 (u \u2212 ubar) = 2`, `\u222b\u2080\u00b9 (d \u2212 dbar) = 1` for the model) are buried in a rewrite argument rather than stated.",
+   "line": 371
+  }
+ ],
+ "head_sha": "6676defeefddab7a38c864575d56f87b130e78fb",
+ "merge_base_sha": "6abfc81dfe86638f850566b671287b97f8d34fc0",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 233,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "7dd753990612926fd6aa7cf079f6c169c11b65c3a9a76bdd2c4ebc54f37723da",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261129T005135Z-233-proof-quality-46248d",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-11-29T00:51:35Z",
+ "submitted_by": "veprbl",
+ "summary": "Proofs are short and mostly well factored, but four of them hide the step that actually closes the goal: a `?_` placed inside a `rw` list, a `simp only` that relies on `mul_left_comm` as a permutative rewrite together with a reversed integral lemma, a case chain where bare `rw`s are closed by `rw`'s implicit refl on `\u2264`, and hypothesis proofs inlined as `by rw [...]` terms inside a rewrite chain.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/Moment.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/Gottfried.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/ChargeConjugation.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e3ebf9fb7b3c6b4fa30182cc98bb8f0a50cd46027b8cf25f65fd1117f240b987",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 78607,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 78607,
+  "cache_read_input_tokens": 224955,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8356,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 8356,
+    "cache_read_input_tokens": 73474,
+    "input_tokens": 2,
+    "output_tokens": 9298,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 13418,
+  "output_tokens_details": {
+   "thinking_tokens": 10492
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
