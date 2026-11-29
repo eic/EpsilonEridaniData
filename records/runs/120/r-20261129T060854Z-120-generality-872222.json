@@ -1,0 +1,222 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 4.0185165,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 257.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 245284,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 245284,
+    "cache_read_input_tokens": 2199903,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 30,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4893,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4893,
+      "cache_read_input_tokens": 204041,
+      "input_tokens": 2,
+      "output_tokens": 2498,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 18623,
+    "output_tokens_details": {
+     "thinking_tokens": 13787
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "02b225d29c4812b9bdfd55d2f4f06f4044799e54",
+ "cost_usd": 4.018516,
+ "dedupe_key": "eic/EpsilonEridani|120|4aa6e7777c54189164d85c780fe8ef2c857142d5|generality|claude-opus-5|30e3cfe49d22c07d|production|3",
+ "diff_blob": "09374d014ea9043bb92dc4ee16b2581d0f0acbbb05fb574ca28e74f99f154471",
+ "diff_sha256": "09374d014ea9043bb92dc4ee16b2581d0f0acbbb05fb574ca28e74f99f154471",
+ "duration_s": 257.6,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "upstream/mathlib/Mathlib/LinearAlgebra/Alternating/Basic.lean:166 `theorem map_update_neg [DecidableEq \u03b9] (i : \u03b9) (x : M') : g' (update v' i (-x)) = -g' (update v' i x)` \u2014 free `x`. The local statement at BilinMap.lean:148-149 fixes the entry to `-m i`, which is why its proof (line 152) must first rewrite `m` as `update m i (m i)`.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/Alternating/BilinMap.lean",
+   "fix": "State `bilinMap_update_neg (f) (m) (i) (x : M) : f.bilinMap (update m i (-x)) = -f.bilinMap (update m i x)`, provable by the same `ext v w; simp only [bilinMap_apply, LinearMap.neg_apply, vecCons_update, f.map_update_neg]` without the `conv_rhs => rw [\u2190 Function.update_eq_self i m]` workaround; `bilinMap_pair_neg_snd` (:157) then follows by the same `rw [vecCons_pair_eq_update \u2026, bilinMap_update_neg, \u2190 vecCons_pair_eq_update]` pattern as its siblings instead of the one-off `exact f.bilinMap_update_neg ![a, b] 1`.",
+   "issue": "`bilinMap_update_neg (f) (m) (i) : f.bilinMap (update m i (-m i)) = -f.bilinMap m` is the `x := m i` special case of the uniform statement. Its siblings `bilinMap_update_smul` (:99), `bilinMap_update_add` (:106) and `bilinMap_update_sub` (:163) all take a free `x`, as does upstream `AlternatingMap.map_update_neg`; the weaker form cannot rewrite `update m i (-x)` for `x \u2260 m i`.",
+   "line": "148"
+  },
+  {
+   "evidence": "EpsilonEridani/QFT/Scattering/DIS/Polarized/Tensor.lean:392 `fromG1G2_inj \u2026 : fromG1G2 \u03b5 K g\u2081 g\u2082 = fromG1G2 \u03b5 K g\u2081' g\u2082' \u2194 g\u2081 = g\u2081' \u2227 g\u2082 = g\u2082'`, then :409 `rw [\u2190 fromG1G2_zero \u03b5 K, Ne, fromG1G2_inj \u03b5 K hLI hM hpq]` and :422 `(fromG1G2_inj \u03b5 K hLI hM hpq).mp (h.eq.symm.trans h'.eq)`. Tensors/Basic.lean:757-758 and :773-774 both run `simp only [fromF1F2] \u2026 hLI.eq_of_pair` independently.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "fix": "Add `fromF1F2_inj (g K) (hLI) : fromF1F2 g K F1 F2 = fromF1F2 g K F1' F2' \u2194 F1 = F1' \u2227 F2 = F2'`, mirroring `fromG1G2_inj`, and derive `fromF1F2_ne_zero` (via a `fromF1F2_zero` simp lemma, as `fromG1G2_ne_zero` does) and `decomposition_unique` (via `IsF1F2Decomposition.eq`) from it.",
+   "issue": "`fromF1F2_ne_zero` (:752-760) and `decomposition_unique` (:764-774) each unfold `fromF1F2` and apply `hLI.eq_of_pair` separately; `fromF1F2_ne_zero` is the `F1' = F2' = 0` case of the injectivity statement. The PR itself introduces exactly that general lemma on the antisymmetric side and derives the special case from it, so the unpolarised file is left at the less general level.",
+   "line": "752"
+  }
+ ],
+ "head_sha": "4aa6e7777c54189164d85c780fe8ef2c857142d5",
+ "merge_base_sha": "02b225d29c4812b9bdfd55d2f4f06f4044799e54",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 120,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "fb76fd862769f61307fe099947aa7eb89ebb94321c605756ebc6a6f5206989ef",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 3,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261129T060854Z-120-generality-872222",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-11-29T06:08:54Z",
+ "submitted_by": "wdconinc",
+ "summary": "The prior over-strong-hypothesis finding is resolved. Two residual generality issues: `bilinMap_update_neg` is stated in a strictly weaker form than its sibling lemmas and than Mathlib's `map_update_neg`, and `fromF1F2_ne_zero` repeats an argument the PR factors out as `fromG1G2_inj` on the polarized side.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Polarized/Tensor.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearMap.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/LinearIndependent",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/Module/Torsion/Free.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Polarized/Tensor.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Polarized/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/Alternating/BilinMap.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 18,
+  "trace_truncated": false
+ },
+ "transcript_blob": "14fd84616f00c737a12b13b4173ce97223f05a8d76e0ae2727e104642f3ff3a0",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 245284,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 245284,
+  "cache_read_input_tokens": 2199903,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 30,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4893,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4893,
+    "cache_read_input_tokens": 204041,
+    "input_tokens": 2,
+    "output_tokens": 2498,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 18623,
+  "output_tokens_details": {
+   "thinking_tokens": 13787
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
