@@ -1,0 +1,214 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.6294705,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 338.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 147221,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 147221,
+    "cache_read_input_tokens": 1039631,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 24,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 8107,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 8107,
+      "cache_read_input_tokens": 119081,
+      "input_tokens": 2,
+      "output_tokens": 2690,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 25493,
+    "output_tokens_details": {
+     "thinking_tokens": 21283
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "cost_usd": 2.629471,
+ "dedupe_key": "eic/EpsilonEridani|228|f8791dfd61c5c25600e4c36a60c29ab2228fff23|api-design|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "64245c42a713d9fd3644b653e31829e16a118b4aa66b8f2ae78eac0d2035878f",
+ "diff_sha256": "64245c42a713d9fd3644b653e31829e16a118b4aa66b8f2ae78eac0d2035878f",
+ "duration_s": 338.4,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "LightFront.lean:126-136 annotates `plusComponent_add`/`plusComponent_smul` `@[simp]`; the PR's own proofs work around it \u2014 `ofMomenta_transverseBoost` (GTMD/Kinematics.lean:297-299) must `rw [plusComponent_smul, plusComponent_add]`, and `exists_ofMomenta_eq_iff` states `hplus` in the unnormalised form (line 386) so that `rw [x_ofMomenta, hplus]` at line 393 matches.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Kinematics.lean",
+   "fix": "State it in the already-normal form, e.g. `(ofMomenta p p' k).x = 2 * plusComponent k / (plusComponent p + plusComponent p')` (or `... / (2\u207b\u00b9 * (plusComponent p + plusComponent p'))`), matching `skewness_ofMomenta`.",
+   "issue": "`@[simp] x_ofMomenta` has RHS `plusComponent k / plusComponent ((2\u207b\u00b9 : \u211d) \u2022 (p + p'))`, which the ambient simp set rewrites further (`plusComponent_smul`, `plusComponent_add` are both `@[simp]` in LightFront.lean:133,127), so the published normal form is not the one `simp` leaves; the sibling `skewness_ofMomenta` is already stated directly in plus components.",
+   "line": "268"
+  },
+  {
+   "evidence": "GPD/Kinematics.lean:105-112; proofs use only `sub_ne_zero`, `sq_ne_one_iff` (Mathlib/Algebra/Ring/Commute.lean:176) and `sq_lt_one_iff_abs_lt_one` (Mathlib/Algebra/Order/Ring/Abs.lean:146).",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Kinematics.lean",
+   "fix": "Move them to a general home (a Mathlib-mirrored `*Extensions` module per the PhyslibAlpha rule in CLAUDE.md), or inline them \u2014 `one_sub_sq_pos` is already a one-liner `sub_pos.mpr ((sq_lt_one_iff_abs_lt_one \u03be).mpr h\u03be)`, and `one_sub_sq_ne_zero` reduces to `sq_eq_one_iff`/`abs_eq`.",
+   "issue": "`GPD.one_sub_sq_ne_zero` and `GPD.one_sub_sq_pos` are generic facts about a real number (`|\u03be| \u2260 1 \u2192 1 - \u03be^2 \u2260 0`, `|\u03be| < 1 \u2192 0 < 1 - \u03be^2`); neither statement nor proof mentions anything about GPDs, yet both are exported into the `Particles.Parton.GPD` namespace, where the names advertise nothing and `open GPD` pulls them into scope.",
+   "line": "103"
+  },
+  {
+   "evidence": "GPD/Kinematics.lean:30-34 records exactly this policy for the sibling file: \"Since `simp` cannot reorient a pairing, these one-sided pairings are rewrite lemmas, not `@[simp]`\"; the only `@[simp]` exceptions there are the squares and the pairing stated in both orders.",
+   "file": "EpsilonEridani/Relativity/Tensors/RealTensor/Vector/LightFront.lean",
+   "fix": "Either add the mirrored `@[simp]` form `\u27eaq, ofLightFront a b kT\u27eb\u2098 = ...`, or drop `@[simp]` and keep it as a plain rewrite lemma.",
+   "issue": "`minkowskiProduct_ofLightFront` is `@[simp]` only in the left argument, so `\u27eaofLightFront a b kT, q\u27eb\u2098` normalises to light-front components while `\u27eaq, ofLightFront a b kT\u27eb\u2098` is left untouched (`minkowskiProduct_symm` cannot be `@[simp]`), giving two normal forms for the same pairing.",
+   "line": "409"
+  }
+ ],
+ "head_sha": "f8791dfd61c5c25600e4c36a60c29ab2228fff23",
+ "merge_base_sha": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 228,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "741ad2bff5867dc28069bc87d95f81b08f15e518adc84642918d27f50de8fb7e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261129T110822Z-228-api-design-204cc6",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-11-29T11:08:22Z",
+ "submitted_by": "wdconinc",
+ "summary": "The GTMD `Kinematics` surface is well characterised and the derived-`t` design is correct under this rubric, but one `@[simp]` lemma publishes a non-normal right-hand side, and two generic real-arithmetic lemmas are exported into the `GPD` namespace.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Kinematics.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/Kinematics.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/LightFront.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/WignerDistributions/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/WignerDistributions/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/WignerDistributions/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/MinkowskiProductExtensions.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 15,
+  "trace_truncated": false
+ },
+ "transcript_blob": "08225e2c865cb9c94747ad7f764e1eaebecea260efc169071317de6836f88320",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 147221,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 147221,
+  "cache_read_input_tokens": 1039631,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 24,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8107,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 8107,
+    "cache_read_input_tokens": 119081,
+    "input_tokens": 2,
+    "output_tokens": 2690,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 25493,
+  "output_tokens_details": {
+   "thinking_tokens": 21283
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
