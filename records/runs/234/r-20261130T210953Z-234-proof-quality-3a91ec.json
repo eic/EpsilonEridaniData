@@ -1,0 +1,183 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.5209380000000003,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 188.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 109086,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 109086,
+    "cache_read_input_tokens": 147776,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 13916,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 13916,
+      "cache_read_input_tokens": 79630,
+      "input_tokens": 2,
+      "output_tokens": 7159,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 14246,
+    "output_tokens_details": {
+     "thinking_tokens": 11354
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "cost_usd": 1.520938,
+ "dedupe_key": "eic/EpsilonEridani|234|d9b9840ffb3584609380d3d24995961db2d96a09|proof-quality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "ce66ec0cbebd971fc11c6236568df3b78ce7723833fe3455bdfb59ab8a8c221a",
+ "diff_sha256": "ce66ec0cbebd971fc11c6236568df3b78ce7723833fe3455bdfb59ab8a8c221a",
+ "duration_s": 188.1,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Consistency.lean:190-194 vs LeadingOrder.lean:313-316; `(pqq c).regular = fun z => -c.cF * (1 + z)` (LeadingOrder.lean:122) so the two `have hint`s are the same fact.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/Consistency.lean",
+   "fix": "Factor the inline `hint`s out of `moment_pqq`/`moment_pgg` as public lemmas, e.g. `integral_pqq_regular_mul_pow : \u222b z in (0:\u211d)..1, (pqq c).regular z * z ^ n = -c.cF * ((n+1)\u207b\u00b9 + (n+2)\u207b\u00b9)`, and use them both there and here.",
+   "issue": "The O(1/n) bound on `\u222b\u2080\u00b9 (pqq c).regular z * z ^ n` is obtained by rewriting with `KernelForm.integral_regular_mul_pow` and then the closed-form `moment_pqq`, i.e. backwards through a moment whose own proof computes that very integral (`LeadingOrder.lean:313` `hint : \u222b z in 0..1, -c.cF * (1 + z) * z ^ n = -c.cF/(n+1) + -c.cF/(n+2) + \u2026`). The cancellation of `harmonic n` against `harmonic (n+1)` is then left to `harmonic_succ; push_cast; field_simp; ring`, so nothing in the script shows the integral equals `-c.cF ((n+1)\u207b\u00b9 + (n+2)\u207b\u00b9)`.",
+   "line": 190
+  },
+  {
+   "evidence": "Consistency.lean:212-218; LeadingOrder.lean:384-392.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/Consistency.lean",
+   "fix": "Same fix: a lemma `integral_pgg_regular_mul_pow` (for `n \u2260 0`) giving `2 * c.cA * (n\u207b\u00b9 - 2 (n+1)\u207b\u00b9 + (n+2)\u207b\u00b9 - (n+3)\u207b\u00b9)`, shared with `moment_pgg`.",
+   "issue": "Same backwards route for `P_gg`: `KernelForm.integral_regular_mul_pow` + `moment_pgg` + `harmonic_succ` + `simp only [add_sub_cancel_right]` + `field_simp; ring`, duplicating the `hint` computation already inside `moment_pgg` (LeadingOrder.lean:384-392).",
+   "line": 212
+  },
+  {
+   "evidence": "Consistency.lean:207-209; the parallel tower at Consistency.lean:187-188.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/Consistency.lean",
+   "fix": "State the bounding function explicitly (`(isBigO_refl (fun n : \u2115 => (n:\u211d)\u207b\u00b9) atTop)`), or better, add one reusable lemma: a function eventually equal to a finite real combination of `((n:\u211d) + a)\u207b\u00b9` is `O(1/n)`, and apply it in both diagonal proofs.",
+   "issue": "The comparison function is built as an anonymous combinator tower `(((((isBigO_refl _ _).sub ((isBigO_natCast_add_inv_inv 1).const_mul_left 2)).add \u2026).const_mul_left (2 * c.cA)).congr' ?_ \u2026`; the `_`s in `isBigO_refl _ _` are fixed only by unification against the later `filter_upwards`/`rw` goal, so the reader cannot see what is being bounded and a change in the closed form silently changes the metavariables.",
+   "line": 207
+  },
+  {
+   "evidence": "Consistency.lean:213; `moment_pgg {N : \u2115} (hN : 2 \u2264 N)` at LeadingOrder.lean:379.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/Consistency.lean",
+   "fix": "`moment_pgg c (by omega)`.",
+   "issue": "`moment_pgg c (Nat.succ_le_succ (Nat.one_le_iff_ne_zero.2 hn))` builds `2 \u2264 n + 1` through a named-lemma chain that additionally leans on `Nat.succ 1` being the numeral `2`.",
+   "line": 213
+  },
+  {
+   "evidence": "Consistency.lean:125-129: after `rw [\u2190 Real.rpow_sub_one hz.1.ne']` only the exponent subtraction remains.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/Consistency.lean",
+   "fix": "Replace with an explicit step, e.g. `rw [show N - 1 - 1 = N - 2 by ring]` (dropping the need for a closing normalizer) or `norm_num`.",
+   "issue": "Terminal `ring_nf` closes the goal `z ^ (N - 2) = z ^ (N - 1 - 1)` by normal form coincidence; `ring_nf` is a normalizer, not a closing tactic, so this breaks if its normal form for `rpow` exponents shifts.",
+   "line": 129
+  }
+ ],
+ "head_sha": "d9b9840ffb3584609380d3d24995961db2d96a09",
+ "merge_base_sha": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 234,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "e0c9a382e6e59fc15727fb0c377a89c317bdc03c00ea99c72d19852db7b82a19",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261130T210953Z-234-proof-quality-3a91ec",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-11-30T21:09:53Z",
+ "submitted_by": "wdconinc",
+ "summary": "The large-N proofs reach the regular-part moment bounds backwards through the closed-form moments instead of the (already inlined) integral of the regular part, and pin the comparison function only by unification, which hides a reusable lemma and obscures why the proofs work. A few small brittleness points besides.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/Consistency.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/HarmonicSum/Asymptotics.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/LeadingOrder.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "77fb1b2159bdc2d9b34f26c194febff54e5d9014e56d7695db56f8a7b3b2a89f",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 109086,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 109086,
+  "cache_read_input_tokens": 147776,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13916,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 13916,
+    "cache_read_input_tokens": 79630,
+    "input_tokens": 2,
+    "output_tokens": 7159,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 14246,
+  "output_tokens_details": {
+   "thinking_tokens": 11354
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

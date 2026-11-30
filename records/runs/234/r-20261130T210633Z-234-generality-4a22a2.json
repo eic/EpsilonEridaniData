@@ -1,0 +1,209 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.932651,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 231.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 115389,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 115389,
+    "cache_read_input_tokens": 683422,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 20,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2860,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2860,
+      "cache_read_input_tokens": 97247,
+      "input_tokens": 2,
+      "output_tokens": 5142,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 17478,
+    "output_tokens_details": {
+     "thinking_tokens": 12846
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "cost_usd": 1.932651,
+ "dedupe_key": "eic/EpsilonEridani|234|d9b9840ffb3584609380d3d24995961db2d96a09|generality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "ce66ec0cbebd971fc11c6236568df3b78ce7723833fe3455bdfb59ab8a8c221a",
+ "diff_sha256": "ce66ec0cbebd971fc11c6236568df3b78ce7723833fe3455bdfb59ab8a8c221a",
+ "duration_s": 231.4,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`beta0` at Basic.lean:93 is `(11/3) * cf.cA - (4/3) * cf.tF * cf.nF`, no `cF`; the proof is `rw [beta0, \u2190 h.two_mul_nF_mul_tF_eq_cA]; ring`, which touches only the second field.",
+   "file": "EpsilonEridani/QFT/QCD/Basic.lean",
+   "fix": "State `lemma beta0_eq_three_mul_cA {cf : ColorFactors} (h : 2 * cf.nF * cf.tF = cf.cA) : beta0 cf = 3 * cf.cA`; the Consistency use site becomes `beta0_eq_three_mul_cA hc.two_mul_nF_mul_tF_eq_cA`.",
+   "issue": "`ColorFactors.IsSupersymmetric.beta0_eq_three_mul_cA` assumes the full supersymmetric point, but `cF_eq_cA` is unused: `beta0` has no `cF` in it, so `\u03b2\u2080 = 3 C_A` holds for any colour factors with `2 n_f T_F = C_A` (e.g. an adjoint-fermion theory with arbitrary `C_F`).",
+   "line": 146
+  },
+  {
+   "evidence": "The proof is `(h\u03c6z.continuousOn_mul (g := fun z => z) (continuousOn_id' _)).congr_ae` plus `Measure.ae_ne volume (0 : \u211d)`; `ContinuousOn id (uIcc a b)` holds for any `a b`, and no step uses `0` or `1`. Compare PlusFunctional.lean:149, whose `[0,1]` restriction is forced by `\u03c6 1`.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/LeadingOrder.lean",
+   "fix": "Generalise to `theorem intervalIntegrable_of_div_id {f : \u211d \u2192 \u211d} {a b : \u211d} (h : IntervalIntegrable (fun z => f z / z) volume a b) : IntervalIntegrable f volume a b`, next to `intervalIntegrable_of_plusOneMinus_integrand` in the Mathematics area, and apply it at `0, 1` here.",
+   "issue": "`intervalIntegrable_of_one_div_z_integrand` is a general fact about `IntervalIntegrable` with no kernel, colour-factor or endpoint content, yet it is fixed to the endpoints `0, 1` and sits in the QCD kernel file. Its cited analogue is genuinely `[0,1]`-specific (it mentions `\u03c6 1`); this one is not.",
+   "line": 234
+  },
+  {
+   "evidence": "The body is `(h.add (isBigO_const_const (P.deltaCoeff - P.plusCoeff * \u03b3) one_ne_zero atTop)).congr_left fun N => by ring` \u2014 pure `IsBigO` arithmetic. Lines 222-227 and 231-236 are the identical derivation with `pqq`/`cF` replaced by `pgg`/`cA`.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/Consistency.lean",
+   "fix": "Either state the general asymptotic fact over `f : \u2115 \u2192 \u211d` with real constants `p d`, or let the `KernelForm` version take the `O(1/N)` hypothesis the previous lemma produces and do the weakening once inside; each of `isBigO_moment_pqq_add_two_mul_cF_mul_log_one` and `isBigO_moment_pgg_add_two_mul_cA_mul_log_one` then reduces to a single application.",
+   "issue": "`KernelForm.isBigO_moment_add_plusCoeff_mul_log_one` is stated about a `KernelForm` but uses nothing about kernels \u2014 `P.moment`, `P.plusCoeff`, `P.deltaCoeff` appear only as opaque reals \u2014 and its `O(1)` hypothesis is one no caller holds, so both specialisations repeat the same `simpa only [plusCoeff] \u2026 .trans (tendsto_inv_atTop_nhds_zero_nat.isBigO_one \u211d)` weakening.",
+   "line": 166
+  }
+ ],
+ "head_sha": "d9b9840ffb3584609380d3d24995961db2d96a09",
+ "merge_base_sha": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 234,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "12a0ba8e849ee45bc19c090e902078a11d5a631ad0f41d7b5263351d939d3d2f",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261130T210633Z-234-generality-4a22a2",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-11-30T21:06:33Z",
+ "submitted_by": "wdconinc",
+ "summary": "Three level-of-generality issues: a \u03b2\u2080 lemma carrying an unused hypothesis field, a general interval-integrability fact pinned to [0,1] inside the kernel file, and a KernelForm asymptotics wrapper stated at a level that forces both call sites to repeat the same weakening.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/Consistency.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/LeadingOrder.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Distribution/PlusFunctional.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/CollinearEvolution/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 14,
+  "trace_truncated": false
+ },
+ "transcript_blob": "764a0f9962d1c145f9599adce0831ae64f73b5460d96886471191eb2118799e5",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 115389,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 115389,
+  "cache_read_input_tokens": 683422,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 20,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2860,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2860,
+    "cache_read_input_tokens": 97247,
+    "input_tokens": 2,
+    "output_tokens": 5142,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 17478,
+  "output_tokens_details": {
+   "thinking_tokens": 12846
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
