@@ -1,0 +1,214 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.028921,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 262.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 120354,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 120354,
+    "cache_read_input_tokens": 692262,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 20,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 6154,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 6154,
+      "cache_read_input_tokens": 97377,
+      "input_tokens": 2,
+      "output_tokens": 4604,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 19166,
+    "output_tokens_details": {
+     "thinking_tokens": 14183
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "cost_usd": 2.028921,
+ "dedupe_key": "eic/EpsilonEridani|236|4f9bfc90ca9ddc29ede9c0e32d33f5f1c84fc681|api-design|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "58690da30bc8add9ed85d235c3477bf3557c6e3aed863bd185dbf9aa03b0b3f7",
+ "diff_sha256": "58690da30bc8add9ed85d235c3477bf3557c6e3aed863bd185dbf9aa03b0b3f7",
+ "duration_s": 262.2,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Symmetry: transposing `-(G * g\u207b\u00b9 * F\u1d40 + F * g\u207b\u00b9 * G\u1d40) + c \u2022 g` with `(g\u207b\u00b9)\u1d40 = g\u207b\u00b9` (proved inline at line 269) and `hg.eq` returns the same matrix. Diagonal: at `G = F` the formula at line 158 is `-(2 \u2022 (F * g\u207b\u00b9 * F\u1d40)) + (2 * trace (g\u207b\u00b9 * F * g\u207b\u00b9 * F\u1d40) / 4) \u2022 g = 2 \u2022 maxwellTensor g F` by `maxwellTensor_def`:105.",
+   "file": "EpsilonEridani/Electromagnetism/EnergyMomentumTensor.lean",
+   "fix": "Add `isSymm_maxwellTensorDeriv {g} (hg : g.IsSymm) (F G) : (maxwellTensorDeriv g F G).IsSymm` and `isSymm_gluonPartDeriv`, plus the diagonal `maxwellTensorDeriv_self : maxwellTensorDeriv g F F = 2 \u2022 maxwellTensor g F` and `gluonPartDeriv_self : gluonPartDeriv g F F = 2 \u2022 gluonPart g F`.",
+   "issue": "`maxwellTensorDeriv` (and `gluonPartDeriv`, GluonPart.lean:186) are announced in \"Main definitions\" but carry only `_apply` and `maxwellTensorDeriv_comm`. There is no symmetry lemma (the file's central structural property, `isSymm_maxwellTensor`:110 / `isSymm_gluonPart` GluonPart.lean:105) and no lemma tying the variation back to the tensor on the diagonal, so a consumer of `divergence_maxwellTensorDeriv`/`divergence_deriv_gluonPart` who needs either must unfold to raw matrix products.",
+   "line": 156
+  },
+  {
+   "evidence": "`upstream/Physlib/Physlib/Mathematics/Calculus/Divergence.lean:32` declares `noncomputable def divergence (f : E \u2192 E) (x : E) : \ud835\udd5c` with no enclosing `namespace` (grep for `namespace` in that file returns nothing). `GluonPart.lean:78`: `open Matrix Electromagnetism`.",
+   "file": "EpsilonEridani/Electromagnetism/EnergyMomentumTensor.lean",
+   "fix": "Relocate both (still public) to a general matrix module, e.g. under `EpsilonEridani/Mathematics/LinearAlgebra/Matrix/`, and give the contraction a name that does not clash with the upstream one (e.g. `divergenceLower`/`tensorDivergence`); update the uses in both files.",
+   "issue": "`divergence` and `sum_sum_mul_eq_two_mul_of_bianchi` (line 236) are general matrix infrastructure \u2014 their statements mention only `Matrix n n \u211d` and neither proof touches `maxwellTensor` \u2014 yet both are exported under `EpsilonEridani.Electromagnetism`. `divergence` additionally collides with Physlib's root-namespace `divergence`, and `GluonPart.lean:78` brings the EM one into scope unqualified via `open Electromagnetism`, so any later file importing both gets an ambiguous `divergence`.",
+   "line": 222
+  },
+  {
+   "evidence": "The expression occurs twice already (statement line 285, `hderiv` line 289); `QuarkPart.lean:101` ff. takes `D\u03c8` as pointwise data, so the quark half of \u00a70.4 and the `total` of Total.lean:68 will state the same construct again, and \u00a70.3 (roadmap README.md:322) requires adding the two divergences.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/GluonPart.lean",
+   "fix": "Introduce one public definition for the entrywise partial-derivative family (e.g. `partialDeriv (X : (n \u2192 \u211d) \u2192 Matrix n n \u211d) (x : n \u2192 \u211d) : n \u2192 Matrix n n \u211d := fun \u03c1 => Matrix.of fun \u03bc \u03bd => deriv (fun s : \u211d => X (x + s \u2022 Pi.single \u03c1 1) \u03bc \u03bd) 0`) with a `@[simp]` `_apply` lemma, and state the theorem as `divergence g (partialDeriv (fun y => gluonPart g (F y)) x) = \u2026`.",
+   "issue": "`divergence_deriv_gluonPart` states its left-hand side as the anonymous `fun \u03c1 => Matrix.of fun \u03bc \u03bd => deriv (fun s : \u211d => gluonPart g (F (x + s \u2022 Pi.single \u03c1 1)) \u03bc \u03bd) 0`. The partial-derivative family of a matrix field has no name in the API, so the pending quark half and the \u00a70.3 sum must reproduce this expression character for character to add the two divergences.",
+   "line": 285
+  }
+ ],
+ "head_sha": "4f9bfc90ca9ddc29ede9c0e32d33f5f1c84fc681",
+ "merge_base_sha": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 236,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "c8fb7fb8bdf8afbe459930c06db73ed0d69334b0eeff910f12adf329c6c313b4",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261201T213852Z-236-api-design-5bbac5",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-01T21:38:52Z",
+ "submitted_by": "wdconinc",
+ "summary": "The two new bundled variations are exported with only `_apply`/`_comm`, so none of the file's structural API (symmetry, relation back to the tensor) is available without unfolding; `divergence` is exported from the `Electromagnetism` namespace under a name Physlib already owns at root; and the headline theorem states its left-hand side as an anonymous derivative expression rather than a named object the quark half can reuse.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Electromagnetism/EnergyMomentumTensor.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor/GluonPart.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor/Total.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/HadronMassAndEnergyMomentumTensor/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/HadronMassAndEnergyMomentumTensor/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Mathematics/Calculus/Divergence.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Relativity/MinkowskiMatrix.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Mathematics/Calculus/Divergence.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor/QuarkPart.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 15,
+  "trace_truncated": false
+ },
+ "transcript_blob": "689e87e07815620be9709e176227915a7ee9c4f5c64f44992135a5ef6ae9e434",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 120354,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 120354,
+  "cache_read_input_tokens": 692262,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 20,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 6154,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 6154,
+    "cache_read_input_tokens": 97377,
+    "input_tokens": 2,
+    "output_tokens": 4604,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 19166,
+  "output_tokens_details": {
+   "thinking_tokens": 14183
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
