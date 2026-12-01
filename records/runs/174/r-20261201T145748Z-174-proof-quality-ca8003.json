@@ -1,0 +1,152 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.6168805,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 188.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 122044,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 122044,
+    "cache_read_input_tokens": 92971,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 10902,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 10902,
+      "cache_read_input_tokens": 83830,
+      "input_tokens": 2,
+      "output_tokens": 5428,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 13997,
+    "output_tokens_details": {
+     "thinking_tokens": 11853
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "9307f2519dc61f2948e874dae091f49cc3c71649",
+ "cost_usd": 1.61688,
+ "dedupe_key": "eic/EpsilonEridani|174|1e809eb91b72715b7d61b8ba7d5720929f806897|proof-quality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "4af428ee687da1c2a9f58228556090b4f2048915aeb2b5aeb46e6f63b605f4e9",
+ "diff_sha256": "4af428ee687da1c2a9f58228556090b4f2048915aeb2b5aeb46e6f63b605f4e9",
+ "duration_s": 188.6,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep for `besselK_one_eq` returns lines 93 (decl), 343/372/382 (the distinct `besselK_one_eq_add_integral`), and nothing in Flux/Basic.lean.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "fix": "Either delete `besselK_one_eq`, or actually use it: restate `hsplit` in `besselK_one_eq_add_integral` (line 360) with `cosh t` instead of `cosh (1 * t)` and start that proof from `besselK_one_eq` rather than `simp_rw [besselK_def, hsplit]`.",
+   "issue": "`besselK_one_eq` is dead: grep over the repo shows no use (the only hits are its own declaration and the unrelated private `besselK_one_eq_add_integral`), contrary to the PR description's claim that it is consumed by the flux proofs. `besselK_zero_eq` is used once, at line 494.",
+   "line": 93
+  },
+  {
+   "evidence": "Mathlib `IsEquivalent.mul` (upstream/mathlib/Mathlib/Analysis/Asymptotics/AsymptoticEquivalent.lean:270) is stated as `t * v ~[l] u * w`; the three sites in this file each re-derive the pointwise form by the same two `congr_*` + `simp only [Pi.mul_apply]` steps.",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/Flux/Basic.lean",
+   "fix": "Add one private helper, e.g. `private theorem isEquivalent_mul' {l : Filter \u211d} {u u' v v' : \u211d \u2192 \u211d} (hu : u ~[l] u') (hv : v ~[l] v') : (fun x \u21a6 u x * v x) ~[l] fun x \u21a6 u' x * v' x := hu.mul hv`, and reduce the three sites to it plus their genuinely distinct final rewrite (`log_inv, inv_div` at line 320).",
+   "issue": "The pattern `(h.mul h').congr_left (Eventually.of_forall fun x \u21a6 by simp only [Pi.mul_apply])).congr_right \u2026` is repeated three times to convert `IsEquivalent.mul`'s `u * v` form into pointwise lambdas: lines 217-220 (`hlead`), 225-227 (inside `hzero`), 315-320 (`isEquivalent_photonFlux_mul_log_div`). The repeated plumbing obscures the actual content of each step.",
+   "line": 217
+  }
+ ],
+ "head_sha": "1e809eb91b72715b7d61b8ba7d5720929f806897",
+ "merge_base_sha": "9307f2519dc61f2948e874dae091f49cc3c71649",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 174,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "d33a0dc20bcceabe7c250e5346114de53798224d256acd6f0575f41f6f27e369",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261201T145748Z-174-proof-quality-ca8003",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-01T14:57:48Z",
+ "submitted_by": "wdconinc",
+ "summary": "Proofs are generally well-structured, comment the long integral arguments, and use robust automation (linear_combination, field_simp; ring) rather than rewrite chains. Two cleanups: a newly added public lemma that no proof uses, and the same IsEquivalent-pointwise-product boilerplate written out three times.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Photoproduction/Flux/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Asymptotics/AsymptoticEquivalent.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "562ed45a3991ac01598e713eb7ffd6ba3d9b035173eb4afc0bbd4c0a936c3124",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 122044,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 122044,
+  "cache_read_input_tokens": 92971,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10902,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 10902,
+    "cache_read_input_tokens": 83830,
+    "input_tokens": 2,
+    "output_tokens": 5428,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 13997,
+  "output_tokens_details": {
+   "thinking_tokens": 11853
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
