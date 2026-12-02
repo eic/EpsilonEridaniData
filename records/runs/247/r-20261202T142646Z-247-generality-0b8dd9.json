@@ -1,0 +1,183 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2837355000000001,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 162.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 85212,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 85212,
+    "cache_read_input_tokens": 262511,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 5811,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 5811,
+      "cache_read_input_tokens": 69894,
+      "input_tokens": 2,
+      "output_tokens": 4953,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 12012,
+    "output_tokens_details": {
+     "thinking_tokens": 8414
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "67c886d54a293d361d27e4d1a4dad18ca23a95a4",
+ "cost_usd": 1.283736,
+ "dedupe_key": "eic/EpsilonEridani|247|1ce4251a24fff3eb8486c275d646c9802f27fa6f|generality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "991662aa2bd15ddbf37abed43d3192729b2b951a0868b60eeb5f190d05340ffe",
+ "diff_sha256": "991662aa2bd15ddbf37abed43d3192729b2b951a0868b60eeb5f190d05340ffe",
+ "duration_s": 162.3,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Proof terms are `(\u03c1 h i z Q2).deltaQ_eq_zero_of_f1_eq_zero (hD.support h i z Q2 hz)` and `(\u03c1 h i z Q2).transversity_eq_zero_of_f1_eq_zero (hD.support h i z Q2 hz)` \u2014 the only use of `hD` and `hz` in each.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Positivity.lean",
+   "fix": "State both pointwise: `(hD : fragOfSpinDensityC \u03c1 h i z Q2 = 0) : helicityFragOfSpinDensityC \u03c1 h i z Q2 = 0` (resp. transversity), dropping `Assumptions` and `hz`; callers that have `Assumptions` pass `hD.support h i z Q2 hz`.",
+   "issue": "`helicityFragOfSpinDensityC_eq_zero_of_notMem_unitInterval` takes `hD : Assumptions (fragOfSpinDensityC \u03c1)` and `hz : z < 0 \u2228 1 < z`, but the proof uses them only through `hD.support h i z Q2 hz : fragOfSpinDensityC \u03c1 h i z Q2 = 0`; the `nonneg` field and the quantification over all `h i z Q2` are unused. Same at line 158 for `transversityFragOfSpinDensityC_eq_zero_of_notMem_unitInterval`.",
+   "line": 150
+  },
+  {
+   "evidence": "Lines 123\u2013128: `hGD` appears only as `hGD h i z Q2 hz` and `hGD h' i z Q2 hz`, both at the fixed `i`, `Q2` obtained from `(momentumSumRule_iff D).1 hsum i Q2`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/MomentumSumRule.lean",
+   "fix": "Weaken to `{i : Flavor} {Q2 : \u211d} (hGD : \u2200 h' z, z \u2208 Icc (0 : \u211d) 1 \u2192 |G h' i z Q2| \u2264 D h' i z Q2) (h : Hadron)`. The caller `MomentumSumRule.abs_zMoment_one_helicityFrag_le_one` supplies global domination and still applies.",
+   "issue": "`MomentumSumRule.abs_zMoment_one_le_one` assumes `hGD : \u2200 h i z Q2, z \u2208 Icc 0 1 \u2192 |G h i z Q2| \u2264 D h i z Q2`, but the proof instantiates it only at the `i` and `Q2` of the conclusion (`hGD h i z Q2 hz`, `hGD h' i z Q2 hz`). Domination at other scales/flavours is a stronger hypothesis than the statement needs, and the neighbouring `zMoment_one_le_one_of_sum_eq_one` (line 100) uses the local form with `{i} {Q2}` implicit.",
+   "line": 119
+  },
+  {
+   "evidence": "`SpinDensityC.abs_deltaQ_le_f1` is itself `PDF.abs_g1_le_f1 \u03c1.re` (line 207); grep shows no `PDF.g1_eq_zero_of_f1_eq_zero` in the repo or upstream.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/SpinDensityC.lean",
+   "fix": "Add `PDF.g1_eq_zero_of_f1_eq_zero (\u03c1 : SpinDensity) (h : f1 \u03c1 = 0) : g1 \u03c1 = 0` beside `abs_g1_le_f1` in `PDF/Positivity.lean` and make the `SpinDensityC` lemma `PDF.g1_eq_zero_of_f1_eq_zero \u03c1.re h`, or drop the complex wrapper.",
+   "issue": "`deltaQ_eq_zero_of_f1_eq_zero` is stated only for `SpinDensityC`, but by `f1 := PDF.f1 \u03c1.re` and `deltaQ := PDF.g1 \u03c1.re` (lines 129, 133) it is exactly the real-`SpinDensity` fact `PDF.f1 \u03c3 = 0 \u2192 PDF.g1 \u03c3 = 0`, with the same one-line proof from `PDF.abs_g1_le_f1`. A user on the real side (e.g. proving the distribution analogue, that `helicityPdfOfSpinDensity` inherits the support of `pdfOfSpinDensity`) must detour through `toSpinDensityC`. `transversity_eq_zero_of_f1_eq_zero` genuinely needs the complex level and is fine.",
+   "line": 234
+  }
+ ],
+ "head_sha": "1ce4251a24fff3eb8486c275d646c9802f27fa6f",
+ "merge_base_sha": "67c886d54a293d361d27e4d1a4dad18ca23a95a4",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 247,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "da6bc821848b10df7bbfa735aca308b3296f019455991375d8cf7ce8968eae9e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261202T142646Z-247-generality-0b8dd9",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-02T14:26:46Z",
+ "submitted_by": "wdconinc",
+ "summary": "Three statements sit below their natural level: the two support-transfer theorems take the full Assumptions bundle where only a pointwise vanishing of D\u2081 is used, the new moment lemma globally quantifies a domination hypothesis it uses only at one (i, Q\u00b2), and the new deltaQ lemma is a complex-level restatement of a real SpinDensity fact.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/SpinDensityC.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/MomentumSumRule.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Positivity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "120e80f2fc6002e996f4491792343718c207f450c51e40e3ee524c3ffcd82a16",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 85212,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 85212,
+  "cache_read_input_tokens": 262511,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5811,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 5811,
+    "cache_read_input_tokens": 69894,
+    "input_tokens": 2,
+    "output_tokens": 4953,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 12012,
+  "output_tokens_details": {
+   "thinking_tokens": 8414
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
