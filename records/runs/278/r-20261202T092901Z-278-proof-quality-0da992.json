@@ -1,0 +1,162 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.1440185,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 142.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 77040,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 77040,
+    "cache_read_input_tokens": 188937,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2237,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2237,
+      "cache_read_input_tokens": 64445,
+      "input_tokens": 2,
+      "output_tokens": 4340,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 11164,
+    "output_tokens_details": {
+     "thinking_tokens": 8334
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "899294123b269bdb9324702747ad588186466b3f",
+ "cost_usd": 1.144019,
+ "dedupe_key": "eic/EpsilonEridani|278|94f8eef0e152729512c3cacbeb467c5b0699f236|proof-quality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "e8977ac5ce196b5e72be2a7742fbd327ff25477810c50078f0d3ef3ffc01f5a0",
+ "diff_sha256": "e8977ac5ce196b5e72be2a7742fbd327ff25477810c50078f0d3ef3ffc01f5a0",
+ "duration_s": 142.2,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 259-261 and 458-460 of the file at PR head; `grep integral_pow EpsilonEridani/` finds no existing set-integral helper, and Mathlib's `integral_pow` (upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Integrals/Basic.lean:173) is stated only for `\u222b x in a..b`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Polarized/SumRules.lean",
+   "fix": "Factor one helper, e.g. `lemma setIntegral_pow_Ico {y : \u211d} (hy : 0 \u2264 y) (n : \u2115) : (\u222b x in Set.Ico (0:\u211d) y, x ^ n) = y ^ (n + 1) / (n + 1)`, and use it at both sites (the `Icc 0 1` case via `MeasureTheory.integral_Icc_eq_integral_Ico`).",
+   "issue": "The same reasoning 'set integral of x\u207f from 0 to an endpoint = endpoint^(n+1)/(n+1)' is done twice by an ad hoc chain of named rewrites: lines 259-261 (`integral_Ico_eq_integral_Ioo, \u2190 integral_Ioc_eq_integral_Ioo, \u2190 intervalIntegral.integral_of_le hy.1, integral_pow`) and lines 458-460 (`integral_Icc_eq_integral_Ioc, \u2190 intervalIntegral.integral_of_le zero_le_one, integral_pow`). Four-lemma rewrite chains like these are exactly what breaks on upstream renames.",
+   "line": 259
+  },
+  {
+   "evidence": "Lines 234-243 are a self-contained `have` with no dependence on the surrounding goal; the module docstring (lines 42-43) and the lemma docstring (lines 204-206) both assert this fact as a standalone claim.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Polarized/SumRules.lean",
+   "fix": "Extract it as a named lemma (e.g. `WandzuraWilczekAssumptions.prod_integrable_pow (hWW : ...) (n : \u2115) : Integrable (fun p : \u211d \u00d7 \u211d => p.1 ^ n * (if p.1 < p.2 then G.g1 p.2 Q2 / p.2 else 0)) ((volume.restrict (Icc 0 1)).prod (volume.restrict (Icc 0 1)))`) and call it in step (2); `integral_tail_swap` then drops under 50 lines.",
+   "issue": "`hprod` (lines 234-243) \u2014 `WandzuraWilczekAssumptions.prod_integrable` implies integrability of the `x\u207f`-weighted product integrand via `Integrable.bdd_mul` \u2014 is a standalone, reusable fact and is the PR's stated reason that no extra hypothesis is required, yet it is inlined inside `integral_tail_swap`, which runs 56 lines (207-262), past the 50-line threshold.",
+   "line": 234
+  }
+ ],
+ "head_sha": "94f8eef0e152729512c3cacbeb467c5b0699f236",
+ "merge_base_sha": "899294123b269bdb9324702747ad588186466b3f",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 278,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "23472139c86beb27093adbdf4d6f5725027c7281ef70713e39ac639e5e761362",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261202T092901Z-278-proof-quality-0da992",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-02T09:29:01Z",
+ "submitted_by": "wdconinc",
+ "summary": "Proofs are readable and free of undocumented defeq manipulation, but two reusable facts are inlined: the same brittle set-integral-to-intervalIntegral rewrite chain for \u222b x\u207f appears twice, and the weighted product-integrability step \u2014 the PR's central claim that no new hypothesis is needed \u2014 is buried in a 56-line proof.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Polarized/SumRules.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "9bc18f8be58f989ae105be0189501b611a510142f3f0d477f1acc38e78a96acc",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 77040,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 77040,
+  "cache_read_input_tokens": 188937,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2237,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2237,
+    "cache_read_input_tokens": 64445,
+    "input_tokens": 2,
+    "output_tokens": 4340,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 11164,
+  "output_tokens_details": {
+   "thinking_tokens": 8334
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
