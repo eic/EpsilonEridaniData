@@ -1,0 +1,172 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.7907145,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 179.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 127811,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 127811,
+    "cache_read_input_tokens": 358189,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 5842,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 5842,
+      "cache_read_input_tokens": 101485,
+      "input_tokens": 2,
+      "output_tokens": 4509,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 13338,
+    "output_tokens_details": {
+     "thinking_tokens": 10568
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "7bd23ac1bcb950e79ea50ce1acee9ab1a159c8de",
+ "cost_usd": 1.790714,
+ "dedupe_key": "eic/EpsilonEridani|247|02cb61af15954d589240818fc2207fcdb737dcbd|api-design|claude-opus-5|30e3cfe49d22c07d|production|2",
+ "diff_blob": "971d6e0ef9db02d8031ecd74e92ddb272e50330a24c73e31777393146c4043b1",
+ "diff_sha256": "971d6e0ef9db02d8031ecd74e92ddb272e50330a24c73e31777393146c4043b1",
+ "duration_s": 179.6,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Diff removes `mat_sofferSaturating`; `grep sofferSaturating` shows the only remaining accesses are `simp [sofferSaturating]` at SpinDensityC.lean:538,546,551,556 \u2014 no lemma mentions `sofferSaturating` on the left and `ofCollinear`/`mat` on the right.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/SpinDensityC.lean",
+   "fix": "Add `@[simp] lemma sofferSaturating_def : sofferSaturating = ofCollinear 1 1 Complex.I (by norm_num) le_rfl := (rfl)` and prove the four lemmas by `simp` (the `*_ofCollinear` simp set then fires), instead of unfolding the definition.",
+   "issue": "`mat_sofferSaturating` is deleted with no replacement, so no lemma relates `sofferSaturating` to `ofCollinear 1 1 Complex.I` or to its entries; the four surviving lemmas (lines 538, 546, 551, 556) are all proved by `simp [sofferSaturating]`, i.e. by unfolding the body, which only works because the file is `@[expose] public section`.",
+   "line": 532
+  },
+  {
+   "evidence": "SpinDensityC.lean:269-271 and Positivity.lean:137-140 make the iff claim; grep for `ofCollinear` returns only `mat_`, `f1_`, `deltaQ_`, `transversity_`, `isParityInvariant_..._iff`, `isTimeReversalInvariant_..._iff` \u2014 no existence/characterization statement.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/SpinDensityC.lean",
+   "fix": "Add the realizability lemma, e.g. `lemma exists_spinDensityC_iff {f1 deltaQ : \u211d} {h1 : \u2102} : (\u2203 \u03c1 : SpinDensityC, \u03c1.f1 = f1 \u2227 \u03c1.deltaQ = deltaQ \u2227 \u03c1.transversity = h1) \u2194 2 * \u2016h1\u2016 \u2264 f1 + deltaQ \u2227 deltaQ \u2264 f1`, forward by `soffer_bound`/`abs_deltaQ_le_f1`, backward by `ofCollinear` with the three `*_ofCollinear` lemmas.",
+   "issue": "The `ofCollinear` docstring (lines 269-271) states that `2\u2016h1\u2016 \u2264 f1 + deltaQ` and `deltaQ \u2264 f1` are \"exactly the conditions for a triple to be that of a `SpinDensityC`\", and `spinDensityCOfFrag` repeats the claim (Positivity.lean:137-140), but no declaration states it; a consumer must reassemble it from `ofCollinear` plus `soffer_bound` and `abs_deltaQ_le_f1`.",
+   "line": 273
+  }
+ ],
+ "head_sha": "02cb61af15954d589240818fc2207fcdb737dcbd",
+ "merge_base_sha": "7bd23ac1bcb950e79ea50ce1acee9ab1a159c8de",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 247,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "0dad3cf85cba0955d793ab3a112c8f632d355b0003e2704928e664bed8707ed3",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261203T135544Z-247-api-design-5f0294",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-03T13:55:44Z",
+ "submitted_by": "wdconinc",
+ "summary": "The refactor of `sofferSaturating` onto `ofCollinear` deletes its only entry-level lemma and replaces every proof with `simp [sofferSaturating]`, so the definition is now reachable only by unfolding its body; and the characterization both new docstrings advertise (\"exactly the conditions for a triple to be that of a `SpinDensityC`\") exists only as prose. The earlier over-quantification in `abs_zMoment_one_le_one` is fixed, and I withdraw my earlier `_def` finding.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Positivity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/MomentumSumRule.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/SpinDensityC.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Positivity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 8,
+  "trace_truncated": false
+ },
+ "transcript_blob": "869011e15620ff0a547aac85ff5f977544aeab27016371d4cba3140d7b224d00",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 127811,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 127811,
+  "cache_read_input_tokens": 358189,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5842,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 5842,
+    "cache_read_input_tokens": 101485,
+    "input_tokens": 2,
+    "output_tokens": 4509,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 13338,
+  "output_tokens_details": {
+   "thinking_tokens": 10568
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
