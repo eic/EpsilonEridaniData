@@ -1,0 +1,310 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 3.6386,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 352.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 168705,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 168705,
+    "cache_read_input_tokens": 2513210,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 54,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 672,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 672,
+      "cache_read_input_tokens": 133934,
+      "input_tokens": 2,
+      "output_tokens": 4513,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 27787,
+    "output_tokens_details": {
+     "thinking_tokens": 20107
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "cost_usd": 3.6386,
+ "dedupe_key": "eic/EpsilonEridani|236|5bf1c5146281847a0f6019b56afc2ded39b994f6|reuse|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "c61efbab4c2a64cd7e2d83f45a7400ced6d2cedf6ec4b237aa76f21617bfe887",
+ "diff_sha256": "c61efbab4c2a64cd7e2d83f45a7400ced6d2cedf6ec4b237aa76f21617bfe887",
+ "duration_s": 352.3,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "upstream/mathlib/Mathlib/LinearAlgebra/QuadraticForm/Basic.lean:96 `def polar (f : M \u2192 N) (x y : M) := f (x + y) - f x - f y`; :99 `QuadraticMap.map_add : f (x + y) = f x + f y + polar f x y`; :114 `polar_comm`; :311 `polar_self : polar Q x x = 2 \u2022 Q x`; :317 `def polarBilin : BilinMap R M N := LinearMap.mk\u2082 R (polar Q) \u2026`; :338 `def ofPolar`. Hypotheses hold: `R = \u211d` CommRing, `M = N = Matrix n n \u211d` AddCommGroup + Module \u211d.",
+   "file": "EpsilonEridani/Electromagnetism/EnergyMomentumTensor.lean",
+   "fix": "Define `maxwellTensorQ g : QuadraticMap \u211d (Matrix n n \u211d) (Matrix n n \u211d)` with `QuadraticMap.ofPolar` and set `maxwellTensorDeriv g := (maxwellTensorQ g).polarBilin`; keep only the explicit-formula lemma `maxwellTensorDeriv_apply`, and get `_comm` from `QuadraticMap.polar_comm`, `_self` from `QuadraticMap.polar_self` (which is literally `polar Q x x = 2 \u2022 Q x`), and `maxwellTensor_add` from `QuadraticMap.map_add`.",
+   "issue": "`maxwellTensor g` is a quadratic map (`maxwellTensor g (a \u2022 F) = a\u00b2 \u2022 maxwellTensor g F`), and `maxwellTensorDeriv` is its polar: the `LinearMap.mk\u2082` bundling with four bilinearity obligations (lines 128-133), `maxwellTensorDeriv_comm` (142), `maxwellTensorDeriv_self = 2 \u2022 T` (147), `inv_two_smul_maxwellTensorDeriv_self` (154) and `maxwellTensor_add` (~219) each restate a Mathlib lemma about `QuadraticMap.polar`.",
+   "line": 124
+  },
+  {
+   "evidence": "upstream/mathlib/Mathlib/LinearAlgebra/QuadraticForm/Basic.lean:452 `instance : AddCommMonoid (QuadraticMap R M N)`, :532 `def comp (Q : QuadraticMap R N P) (f : M \u2192\u2097[R] N)`, :104 `polar_add (f g : M \u2192 N)`; code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor/GluonPart.lean:105 `gluonPart g F = \u2211 a, maxwellTensor g (F a)`, :129/:134 proofs that are `Finset.sum_congr` over `maxwellTensorDeriv_comm`/`maxwellTensorDeriv_self`.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/GluonPart.lean",
+   "fix": "Take `gluonPartQ g := \u2211 a, (maxwellTensorQ g).comp (LinearMap.proj a)` and `gluonPartDeriv g := (gluonPartQ g).polarBilin`; `_comm`, `_self` and `gluonPart_add` then come from `QuadraticMap.polar_comm`, `polar_self` and `QuadraticMap.map_add` without per-colour `Finset.sum_congr` scripts.",
+   "issue": "The same polarization API is duplicated a second time for the colour sum: `gluonPartDeriv` (116), `gluonPartDeriv_comm` (126), `gluonPartDeriv_self = 2 \u2022 T_g` (132), `inv_two_smul_gluonPartDeriv_self` (138) and `gluonPart_add`, none of which carries content beyond `maxwellTensor` being quadratic and `gluonPart g F = \u2211 a, maxwellTensor g (F a)`.",
+   "line": 116
+  }
+ ],
+ "head_sha": "5bf1c5146281847a0f6019b56afc2ded39b994f6",
+ "merge_base_sha": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 236,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "919092b051f72d6377f9b206ffbf0e716eeebaf09d8e0ba7dd4bad0d18defbab",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261204T084416Z-236-reuse-d88fcb",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-04T08:44:16Z",
+ "submitted_by": "wdconinc",
+ "summary": "The derivative/variation API re-implements Mathlib's quadratic-map polarization (`QuadraticMap.polar`, `polarBilin`, `polar_comm`, `polar_self`, `QuadraticMap.map_add`) twice, once for `maxwellTensor` and once for `gluonPart`. Everything else in the PR (tensorDivergence, entrywise matrix calculus, the antisymmetry and trace/isometry lemmas) is new and reuses existing API.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv/QuadraticMap.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/Matrix",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/SpaceAndTime/Space/Derivatives/MatrixDiv.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Mathematics/Calculus/Divergence.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/Alternating/BilinMap.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/QuadraticForm/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/Matrix/Trace.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Electromagnetism/EnergyMomentumTensor.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/HigherTwist/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/Matrix/Isometry.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/BigOperators",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/Matrix/Trace.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/QuadraticForm/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/QuadraticForm/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/QuadraticForm/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor/GluonPart.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/Matrix/Trace.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 36,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e77d7d53de59bc9567f0c9fc53ed7e01391cb5cb9ed5fdcb5a34daefc6e7d3f0",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 168705,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 168705,
+  "cache_read_input_tokens": 2513210,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 54,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 672,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 672,
+    "cache_read_input_tokens": 133934,
+    "input_tokens": 2,
+    "output_tokens": 4513,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 27787,
+  "output_tokens_details": {
+   "thinking_tokens": 20107
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

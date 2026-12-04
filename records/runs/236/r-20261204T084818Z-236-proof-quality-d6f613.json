@@ -1,0 +1,167 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.9785620000000002,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 216.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 138905,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 138905,
+    "cache_read_input_tokens": 367604,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 8387,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 8387,
+      "cache_read_input_tokens": 97025,
+      "input_tokens": 2,
+      "output_tokens": 7491,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 16226,
+    "output_tokens_details": {
+     "thinking_tokens": 13727
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "cost_usd": 1.978562,
+ "dedupe_key": "eic/EpsilonEridani|236|5bf1c5146281847a0f6019b56afc2ded39b994f6|proof-quality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "c61efbab4c2a64cd7e2d83f45a7400ced6d2cedf6ec4b237aa76f21617bfe887",
+ "diff_sha256": "c61efbab4c2a64cd7e2d83f45a7400ced6d2cedf6ec4b237aa76f21617bfe887",
+ "duration_s": 216.3,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 263\u2013274 use only `hginv` (from `hg`) and `mulVec_mulVec`/`mul_apply`/`Finset.sum_comm`; neither `hF`, `hG`, `hbianchi` nor `hdet` enters. The PR description states the design rule itself: \"The general pieces, which carry no physics, go in general modules.\"",
+   "file": "EpsilonEridani/Electromagnetism/EnergyMomentumTensor.lean",
+   "fix": "Extract it as a named lemma in `Mathematics/LinearAlgebra/Matrix/Divergence.lean`, next to `sum_sum_mul_eq_two_mul_of_bianchi`, stated for arbitrary `X : n \u2192 Matrix n n R` and `Y : Matrix n n R` with `(g\u207b\u00b9)\u1d40 = g\u207b\u00b9`, and apply it here.",
+   "issue": "`hA` (lines 263\u2013274, ~12 lines) is a general identity about the new `tensorDivergence` with no Maxwell content: `\u2211 \u03c1, (g\u207b\u00b9 * (X \u03c1 * g\u207b\u00b9 * Y\u1d40)) \u03c1 \u03bd = (Y *\u1d65 g\u207b\u00b9 *\u1d65 tensorDivergence g X) \u03bd` for symmetric `g`. It is inlined in a physics proof, so the quark half (which the PR description says will contract the same way with the same `tensorDivergence`) must redo it.",
+   "line": 263
+  },
+  {
+   "evidence": "Lines 258\u2013260: `rw [hP_def, transpose_mul, transpose_mul, hginv, hF]; simp only [Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc]` \u2014 depends only on symmetry of `g\u207b\u00b9` and antisymmetry of `F`, nothing Maxwell-specific.",
+   "file": "EpsilonEridani/Electromagnetism/EnergyMomentumTensor.lean",
+   "fix": "Add `Matrix.transpose_mul_mul_eq_neg` (or similar) to `Mathematics/LinearAlgebra/Matrix/Symmetric.lean`: for `A\u1d40 = A` and `B\u1d40 = -B`, `(A * B * A)\u1d40 = -(A * B * A)` over a `CommRing`; use it here and reuse it for the quark half.",
+   "issue": "`hP` proves that raising both indices of an antisymmetric tensor with a symmetric metric preserves antisymmetry \u2014 `(g\u207b\u00b9 * F * g\u207b\u00b9)\u1d40 = -(g\u207b\u00b9 * F * g\u207b\u00b9)` \u2014 inline, although this PR creates `Mathematics/LinearAlgebra/Matrix/Symmetric.lean` precisely as the home for antisymmetric-matrix facts (it currently holds a single lemma).",
+   "line": 258
+  }
+ ],
+ "head_sha": "5bf1c5146281847a0f6019b56afc2ded39b994f6",
+ "merge_base_sha": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 236,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "e783496dc80b10fc38f069114cf782d04d49be380222bc2686999cb60d556ff4",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261204T084818Z-236-proof-quality-d6f613",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-04T08:48:18Z",
+ "submitted_by": "wdconinc",
+ "summary": "Proof scripts are generally robust and well-commented, but the 43-line `tensorDivergence_maxwellTensorDeriv` buries two general, physics-free facts about the PR's own new `tensorDivergence` and antisymmetric-matrix API inside a physics proof, where the announced quark-half follow-up will have to re-derive them.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Electromagnetism/EnergyMomentumTensor.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Calculus/Matrix.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor/GluonPart.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "196eee1d272673795683dc9820a81a509b746b0b0cf657f38c5edd20afb9bfdd",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 138905,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 138905,
+  "cache_read_input_tokens": 367604,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8387,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 8387,
+    "cache_read_input_tokens": 97025,
+    "input_tokens": 2,
+    "output_tokens": 7491,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 16226,
+  "output_tokens_details": {
+   "thinking_tokens": 13727
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

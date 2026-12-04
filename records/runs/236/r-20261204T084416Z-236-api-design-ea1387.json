@@ -1,0 +1,222 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.5166405,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 238.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 148814,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 148814,
+    "cache_read_input_tokens": 1123341,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 26,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1852,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1852,
+      "cache_read_input_tokens": 112894,
+      "input_tokens": 2,
+      "output_tokens": 5086,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 18668,
+    "output_tokens_details": {
+     "thinking_tokens": 13582
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "cost_usd": 2.51664,
+ "dedupe_key": "eic/EpsilonEridani|236|5bf1c5146281847a0f6019b56afc2ded39b994f6|api-design|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "c61efbab4c2a64cd7e2d83f45a7400ced6d2cedf6ec4b237aa76f21617bfe887",
+ "diff_sha256": "c61efbab4c2a64cd7e2d83f45a7400ced6d2cedf6ec4b237aa76f21617bfe887",
+ "duration_s": 238.1,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "roadmap/.../HadronMassAndEnergyMomentumTensor/README.md:337 \u2014 \"so that the non-conservation of each part is a named operator, not the absence of a theorem\". The PR description also claims it is \"a named operator\"; `grep` finds no such definition in the diff.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/GluonPart.lean",
+   "fix": "Name the contraction next to `tensorDivergence` (it is pure algebra over `CommRing R`), e.g. `def forceDensity (g : Matrix n n R) (F : Matrix n n R) (J : n \u2192 R) : n \u2192 R := F *\u1d65 g\u207b\u00b9 *\u1d65 J` with an `@[simp]` `_apply`, plus the colour sum in GluonPart, and state all three theorems against it.",
+   "issue": "The non-conservation operator is anonymous. `tensorDivergence_tensorPartialDeriv_gluonPart` ends in the inline `-\u2211 a, F x a *\u1d65 g\u207b\u00b9 *\u1d65 J a`, and `tensorDivergence_maxwellTensorDeriv` (EnergyMomentumTensor.lean:254) and `tensorDivergence_gluonPartDeriv` (:295) repeat the same contraction. The quark half must restate it with the opposite sign and \u00a70.4's `\u2202_\u03bc T_q^{\u03bc\u03bd} = - \u2202_\u03bc T_g^{\u03bc\u03bd}` would then relate two unnamed expressions.",
+   "line": 325
+  },
+  {
+   "evidence": "EnergyMomentumTensor.lean:190-192 proves `trace_maxwellTensor` by `rw [..., trace_maxwellTensorDeriv, fieldStrengthSq_def, ...]` \u2014 the body of the named invariant has to be unfolded for want of the lemma.",
+   "file": "EpsilonEridani/Electromagnetism/EnergyMomentumTensor.lean",
+   "fix": "Apply the PR's own design to the invariant: add `fieldStrengthSqDeriv` (a `LinearMap.mk\u2082 \u211d`) with `fieldStrengthSqDeriv_self`/`fieldStrengthSq_add` and the colour-summed `gluonFieldSqDeriv`, and restate those three lemmas with them, as `maxwellTensor_add` already does for the tensor.",
+   "issue": "`fieldStrengthSq` and `gluonFieldSq` get no bilinear counterpart, so their variation appears unfolded in the public statements of `maxwellTensorDeriv_apply` (:138), `trace_maxwellTensorDeriv` (:176) and `trace_gluonPartDeriv` (GluonPart.lean:172) as `trace (g\u207b\u00b9 * G * g\u207b\u00b9 * F\u1d40) + trace (g\u207b\u00b9 * F * g\u207b\u00b9 * G\u1d40)`, while their diagonal cases `trace_maxwellTensor` (:189) and `trace_gluonPart` (GluonPart.lean:158) use the named invariant \u2014 and the former is recovered only by unfolding through `fieldStrengthSq_def`.",
+   "line": 176
+  },
+  {
+   "evidence": "GluonPart.lean:321 `hD : \u2200 \u03c1, DF \u03c1 = dF \u03c1 + gaugeRotate (\u03c9 \u03c1) (F x)` with `h\u03c9 : \u2200 \u03c1, (\u03c9 \u03c1)\u1d40 = -\u03c9 \u03c1` at :320.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/GluonPart.lean",
+   "fix": "Extend the docstring: it is the linear action of an arbitrary `R`, used both for the group action (orthogonal `R`) and for the infinitesimal/connection action (antisymmetric `\u03c9`, the adjoint action of `A_\u03c1`).",
+   "issue": "`gaugeRotate`'s docstring describes only the group action (\"A colour multiplet rotated by `R`... for `R` in the adjoint representation of the gauge group this is a gauge transformation\"), but the PR now also uses it for the Lie-algebra/connection action with antisymmetric `\u03c9` (`gluonPartDeriv_gaugeRotate_eq_zero` :269, `gluonPartDeriv_add_gaugeRotate` :280, `hD` :321), where `gaugeRotate \u03c9 F` is not a rotation.",
+   "line": 175
+  }
+ ],
+ "head_sha": "5bf1c5146281847a0f6019b56afc2ded39b994f6",
+ "merge_base_sha": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 236,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "85aae35d00819e080c3eee0509e45d80292686058af86cac3bf7c08c6252d93b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261204T084416Z-236-api-design-ea1387",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-04T08:44:16Z",
+ "submitted_by": "wdconinc",
+ "summary": "No compatibility surface and nothing wrongly private, but the \u00a70.4 deliverable \u2014 the non-conservation operator \u2014 is never named, and the polarisation of `fieldStrengthSq`/`gluonFieldSq` is left unnamed so three public statements expose raw traces that their diagonal cases express with the named invariant.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Calculus/Matrix.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/Matrix/Divergence.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Electromagnetism/EnergyMomentumTensor.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor/GluonPart.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/Matrix",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/HadronMassAndEnergyMomentumTensor/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/lakefile.toml",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 17,
+  "trace_truncated": false
+ },
+ "transcript_blob": "8f97586b256828e5faf5044599a30d482b746e2792aa30e8b0a122b957f8ffff",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 148814,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 148814,
+  "cache_read_input_tokens": 1123341,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 26,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1852,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1852,
+    "cache_read_input_tokens": 112894,
+    "input_tokens": 2,
+    "output_tokens": 5086,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 18668,
+  "output_tokens_details": {
+   "thinking_tokens": 13582
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
