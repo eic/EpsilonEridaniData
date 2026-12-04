@@ -1,0 +1,268 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 3.3384185000000004,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 301.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 185652,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 185652,
+    "cache_read_input_tokens": 1849087,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 36,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2847,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2847,
+      "cache_read_input_tokens": 143425,
+      "input_tokens": 2,
+      "output_tokens": 4098,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 22287,
+    "output_tokens_details": {
+     "thinking_tokens": 16005
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "cost_usd": 3.338419,
+ "dedupe_key": "eic/EpsilonEridani|170|0e179bf33802f93cff340acec294ec05929037b3|reuse|claude-opus-5|30e3cfe49d22c07d|production|2",
+ "diff_blob": "597a065f3330267ba1940b6d9d8926091ef696d416c1747c4481ca5c1fb11fa9",
+ "diff_sha256": "597a065f3330267ba1940b6d9d8926091ef696d416c1747c4481ca5c1fb11fa9",
+ "duration_s": 301.3,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "upstream/mathlib/Mathlib/Logic/Equiv/Basic.lean:639 (`def swap (a b : \u03b1) : Perm \u03b1`), :655 `swap_apply_left`, :659 `swap_apply_right`, :704 `swap_apply_self`; code/EpsilonEridani/Particles/Parton/PDF/Isospin.lean:72 already spells the isospin reflection `comap (Equiv.swap u d)`.",
+   "file": "EpsilonEridani/Particles/Meson/Basic.lean",
+   "fix": "Delete `swap` and its four lemmas; use `\u21d1(Equiv.swap UpDownFlavor.up UpDownFlavor.down)` as `\u03c1` in `Species.map \u03c1` and in `FlavorSymmetryRelation`. `swap_up` = `Equiv.swap_apply_left up down`, `swap_down` = `Equiv.swap_apply_right up down`, `swap_swap`/`swap_involutive` = `Equiv.swap_apply_self up down`.",
+   "issue": "`UpDownFlavor.swap` (l.316) with `swap_up`, `swap_down`, `swap_swap`, `swap_involutive` (l.320-334) re-implements Mathlib's `Equiv.swap` on a `DecidableEq` type, which is already this repo's isospin involution: `PDF.isospinConj u d f = comap (Equiv.swap u d) f` (EpsilonEridani/Particles/Parton/PDF/Isospin.lean:71-72).",
+   "line": 316
+  },
+  {
+   "evidence": "code/EpsilonEridani/Particles/Parton/Flavor.lean:47-68 (`LightFlavor` with `Fintype`, `sum_univ`, `charge`); code/EpsilonEridani/Particles/Meson/Basic.lean:342-369 (`piPlus` u/d\u0304, `piMinus`); code/EpsilonEridani/Particles/Fragmentation/Symmetries.lean:257,265 (the not-a-valence-flavour lemmas).",
+   "file": "EpsilonEridani/Particles/Meson/Pion.lean",
+   "fix": "Index `Pion.valence` by the existing `Parton.LightFlavor` and drop `UpDownFlavor` (the isospin map is then `Equiv.swap LightFlavor.u LightFlavor.d`), relating `Pion.plus` to `piPlus` (`valence .plus = {quark piPlus.valenceQuark, antiquark piPlus.valenceAntiquark}`). The strange flavour needs no special handling: this PR's own `favored_eq_zero_of_quark_notMem_of_antiquark_notMem` and `unfavored_eq_add_of_quark_notMem_of_antiquark_notMem` cover a flavour in neither set.",
+   "issue": "`Pion.valence` over the new `UpDownFlavor` is a second encoding of pion valence content: `Meson.piPlus` (Meson/Basic.lean:342) already records `\u03c0\u207a = u d\u0304` over `Parton.LightFlavor` via `valenceQuark`/`valenceAntiquark`, and `piMinus` (l.362) its conjugate. Nothing links the two \u2014 the `UpDownFlavor.toLightFlavor` embedding the PR description claims does not exist (grep for `toLightFlavor` over code/ returns nothing) \u2014 so the repo now has two unrelated pion flavour vocabularies.",
+   "line": 118
+  },
+  {
+   "evidence": "grep for `sum_univ` over code/EpsilonEridani/Particles shows uses of `Species.sum_univ`, `LightFlavor.sum_univ` and `Fin.sum_univ_*`, but no use of `UpDownFlavor.sum_univ` or `Pion.sum_univ` outside their declarations (Meson/Basic.lean:310, Meson/Pion.lean:63).",
+   "file": "EpsilonEridani/Particles/Meson/Basic.lean",
+   "fix": "Delete both `sum_univ` lemmas and both `Fintype` instances; `deriving DecidableEq` is all the valence `Finset`s need. If a two-element sum is wanted later, derive it from `Finset.sum_pair` as `Species.sum_flavorPair` (Parton/Species.lean) does.",
+   "issue": "The hand-written `Fintype UpDownFlavor` instance (l.304) exists only to state `UpDownFlavor.sum_univ` (l.310), and neither has any consumer; the same holds for `Fintype Pion` (Meson/Pion.lean:57) and `Pion.sum_univ` (Pion.lean:63). Nothing in the PR needs `Fintype` \u2014 `favored`/`unfavored`/`Frag` require only `[DecidableEq Flavor]`.",
+   "line": 304
+  }
+ ],
+ "head_sha": "0e179bf33802f93cff340acec294ec05929037b3",
+ "merge_base_sha": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 170,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "b34a0d771e6b49c958698e6967337e74b0402bdead243a4254bef1536caca136",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261204T185033Z-170-reuse-2d9356",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-04T18:50:33Z",
+ "submitted_by": "wdconinc",
+ "summary": "The fragmentation-side API reuses existing material correctly and the two prior findings are fixed, but the new pion/flavour data re-implements Mathlib's Equiv.swap as the isospin reflection and sets up a second pion encoding parallel to the existing LightFlavor/piPlus data, plus unused per-type sum lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/ValenceContent.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Isospin.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Meson/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/Species.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/Flavor.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/SingletDecomposition.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Meson/Pdf/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Model.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Symmetries.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Finset",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Finset",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Finset/Image.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Logic/Equiv/Defs.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Logic/Equiv",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 26,
+  "trace_truncated": false
+ },
+ "transcript_blob": "743492a8fb190e2c26b5adcd56607f235d45156078982764753bb5660d54bad2",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 185652,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 185652,
+  "cache_read_input_tokens": 1849087,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 36,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2847,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2847,
+    "cache_read_input_tokens": 143425,
+    "input_tokens": 2,
+    "output_tokens": 4098,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 22287,
+  "output_tokens_details": {
+   "thinking_tokens": 16005
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
