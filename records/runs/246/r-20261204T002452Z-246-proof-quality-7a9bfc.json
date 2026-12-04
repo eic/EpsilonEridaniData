@@ -1,0 +1,192 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.6301724999999998,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 259.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 87529,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 87529,
+    "cache_read_input_tokens": 484335,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 18,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 376,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 376,
+      "cache_read_input_tokens": 72153,
+      "input_tokens": 2,
+      "output_tokens": 7407,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 20505,
+    "output_tokens_details": {
+     "thinking_tokens": 16803
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "67c886d54a293d361d27e4d1a4dad18ca23a95a4",
+ "cost_usd": 1.630172,
+ "dedupe_key": "eic/EpsilonEridani|246|ca36a5d47ed4fb3e143ce6056b558435ae605100|proof-quality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "3060049b735bb56d435d66ad902262bbe72b1e50f7c97a52417451ee08bfc334",
+ "diff_sha256": "3060049b735bb56d435d66ad902262bbe72b1e50f7c97a52417451ee08bfc334",
+ "duration_s": 259.2,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 228: `\u2190 Real.exp_add, mul_add, add_comm]`; line 378: `tIntegrate_add_right_expProfile_eq_exp_mul hb hbs, mul_left_comm]`. Both goals at that point are pure commutative-ring identities (modulo `Real.exp` as an atom), which `ring`/`congr 1; ring` closes without depending on rewrite position.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Diffractive/TIntegration.lean",
+   "fix": "Replace the final rewrite with ring normalisation: at 228 `rw [expProfile_of_nonpos \u2026, expProfile_of_nonpos \u2026, \u2190 Real.exp_add]; congr 1; ring`; at 378 `rw [tIntegrate_eq_const_mul_of_eqOn \u2026, tIntegrate_add_right_expProfile_eq_exp_mul hb hbs]; ring`.",
+   "issue": "`rw [..., mul_add, add_comm]` ends with a bare `add_comm`: it rewrites whichever `+` the term traversal reaches first (here `B * t + B * s` on the left), so the proof silently breaks or rewrites the wrong summand if the goal shape shifts. Same class at line 378, where `rw [..., mul_left_comm]` finishes `A * (exp (B*s) * I) = exp (B*s) * (A * I)` by an unargumented associativity/commutativity rewrite.",
+   "line": "228"
+  },
+  {
+   "evidence": "Lines 284-288: `rw [eq_div_iff hc\u2082, show (B\u2081 - B\u2082) * |t| = -(B\u2082 * |t|) - -(B\u2081 * |t|) by ring, Real.exp_sub, div_mul_eq_mul_div, div_eq_iff (Real.exp_pos _).ne']` then `linear_combination -heq`. Tracing it by hand, the goal reaching `linear_combination` is `Real.exp (-(B\u2082 * |t|)) * c\u2082 = c\u2081 * Real.exp (-(B\u2081 * |t|))`, which is nowhere written down.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Diffractive/TIntegration.lean",
+   "fix": "State the algebra as an explicit `have` and discharge it robustly, e.g. `rw [sub_mul, Real.exp_sub, eq_div_iff hc\u2082]` followed by `field_simp [Real.exp_ne_zero] at heq \u22a2` and a `linear_combination` against `heq`; failing that, add a one-line comment giving the goal reached before `linear_combination`.",
+   "issue": "`abs_eq_of_mul_expProfile_eq`'s inner `have hexp` is a five-lemma rewrite chain (`eq_div_iff`, an inline `show \u2026 by ring`, `Real.exp_sub`, `div_mul_eq_mul_div`, `div_eq_iff`) ending in `linear_combination -heq`. No intermediate goal is stated, so neither the reader nor a future maintainer can see why `linear_combination -heq` applies; any upstream rename or simp-normal-form change in that chain leaves an unreconstructable goal.",
+   "line": "284"
+  }
+ ],
+ "head_sha": "ca36a5d47ed4fb3e143ce6056b558435ae605100",
+ "merge_base_sha": "67c886d54a293d361d27e4d1a4dad18ca23a95a4",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 246,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "72cb602a42fcff26671aa919a17f045cc0665eca05b172d8f45a9be7f3b882eb",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261204T002452Z-246-proof-quality-7a9bfc",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-04T00:24:52Z",
+ "submitted_by": "wdconinc",
+ "summary": "The file is mostly well factored with short Mathlib-backed proofs, but two proofs finish with argument-less commutativity rewrites that close by first-match, and one key lemma is a five-step opaque rewrite chain whose intermediate goals are invisible.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive/TIntegration.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/MeasureTheory/Measure/Lebesgue/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/Group/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/Group/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/Group/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/Group/Basic.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 12,
+  "trace_truncated": false
+ },
+ "transcript_blob": "f5c09fadba09a243f1abd8944f4637c1c070b9007fade220af86be07502ccefe",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 87529,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 87529,
+  "cache_read_input_tokens": 484335,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 18,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 376,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 376,
+    "cache_read_input_tokens": 72153,
+    "input_tokens": 2,
+    "output_tokens": 7407,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 20505,
+  "output_tokens_details": {
+   "thinking_tokens": 16803
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
