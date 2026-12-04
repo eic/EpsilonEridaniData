@@ -1,0 +1,184 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.5687820000000001,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 192.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 106766,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 106766,
+    "cache_read_input_tokens": 299274,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 7651,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 7651,
+      "cache_read_input_tokens": 83154,
+      "input_tokens": 2,
+      "output_tokens": 7094,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 14057,
+    "output_tokens_details": {
+     "thinking_tokens": 10056
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "667c4929935b0ebbb926dc275240a2e46ae93a0f",
+ "cost_usd": 1.568782,
+ "dedupe_key": "eic/EpsilonEridani|279|ac8dc07e4260f9bb3ab956d05667aa804810802a|api-design|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "c9097ab3eaecba8a3409e523720140cff7926111d7ca5a3d01db9b6b300c2ff5",
+ "diff_sha256": "c9097ab3eaecba8a3409e523720140cff7926111d7ca5a3d01db9b6b300c2ff5",
+ "duration_s": 192.2,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 152-156, 171-176 define both from `b.frame` alone; lines 392-395 unfold `hadronicAngle_def`/`transverseMomentumSq_def` for the energy-rescaled configuration; `LightConeBasis.transverseProj`/`plus`/`minus` live in EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/LightConeBasis.lean:105-170.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "fix": "Define `transverseMomentumSq` and `hadronicAngle` on `LinearMap.BilinForm.LightConeBasis`, next to `plus`/`minus`/`transverseProj` (their statements mention only `Bilin V` and `LightConeBasis`), and write `b.frame.hadronicAngle` at use sites; the beam-remnant lemma then generalises to `L.hadronicAngle (v + c \u2022 L.nPlus) = L.hadronicAngle v`. If they stay here, add public `@[simp]` transport lemmas `transverseMomentumSq_congr`/`hadronicAngle_congr` under `b.frame = b'.frame`, plus a named `BeamConfiguration.withLeptonEnergy` for the structure update used in the statement, with `@[simp]` projection and angle lemmas.",
+   "issue": "`transverseMomentumSq` and `hadronicAngle` use only `b.frame`, yet are exposed only as `BeamConfiguration` methods and have no lemma relating two configurations with the same frame. The main theorem must unfold both defs to get `b'.hadronicAngle v = b.hadronicAngle v` (lines 392-395, `rw [hadronicAngle_def, hadronicAngle_def, transverseMomentumSq_def, transverseMomentumSq_def]`), and that is exactly what every consumer of the `{ b with leptonEnergy := z * b.leptonEnergy }` statement (line 377) will have to redo.",
+   "line": 171
+  },
+  {
+   "evidence": "Only `transverseMomentumSq_def` (155) and `transverseMomentumSq_eq` (159) exist; `transverseProj_leptonBeam`/`transverseProj_hadronBeam` are `@[simp]` (125-129) but `transverseMomentumSq_def` is not, so simp cannot evaluate `b.transverseMomentumSq b.leptonBeam`. Unfolding occurs at lines 187 and 321.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "fix": "Add public lemmas: `@[simp] transverseMomentumSq_leptonBeam = 0`, `@[simp] transverseMomentumSq_hadronBeam = 0`, `@[simp] transverseMomentumSq_add_smul_hadronBeam`, and the transverse-balance lemma `k + p = k' + p_X \u2192 b.transverseMomentumSq pX = b.transverseMomentumSq kPrime`; also the degenerate-angle values the docstring advertises, `hadronicAngle_hadronBeam = 0` and `hadronicAngle_leptonBeam = \u03c0` for `0 < b.leptonEnergy`.",
+   "issue": "`transverseMomentumSq` has only `_def` and `_eq`; no interaction lemmas with the operations in scope, so every use unfolds it. Line 187 proves `hadronicAngle_add_smul_hadronBeam` by `simp [..., transverseMomentumSq_def]` for want of `transverseMomentumSq_add_smul_hadronBeam`, and line 321 proves transverse balance `b.transverseMomentumSq pX = b.transverseMomentumSq kPrime` inline by `simp [hpX, transverseMomentumSq_def]` \u2014 that last fact is what a user needs to discharge the `0 < b.transverseMomentumSq` hypothesis on the hadronic side and is not available to them.",
+   "line": 152
+  },
+  {
+   "evidence": "Radiative.lean:246 `shiftXQ2_hadronicMethod_eq_zero`, :493 `shiftXY_electronMethod_ne_zero_of_collinear_initialState`, :522 `shiftXY_sigmaMethod_eq_zero_of_collinear_initialState`; roadmap RadiativeCorrections/README.md:522-535 defines the shift via these maps and names `shift_doubleAngle_collinearISR`. No `shift` appears anywhere in the new file.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "fix": "Add `shiftXQ2_doubleAngleMethod_eq_zero_of_collinear_initialState` for the hard-scattering configuration (immediate from `doubleAngleMethod_eq_trueInvariants_of_collinear_initialState` and `TrueInvariants.shiftXQ2_toReconstructedInvariants`) and the corresponding `shiftXQ2_... \u2260 0` at the nominal configuration, from `doubleAngleMethod_x_ne_trueInvariants_x_of_collinear_initialState`.",
+   "issue": "No statement of the result in the canonical shift form (`ReconstructedInvariants.shiftXQ2`/`shiftXY`), which is the roadmap's \u00a71.3 product (`shift_doubleAngle_collinearISR`) and what \u00a71.4 consumes; every other method carries one.",
+   "line": 0
+  }
+ ],
+ "head_sha": "ac8dc07e4260f9bb3ab956d05667aa804810802a",
+ "merge_base_sha": "667c4929935b0ebbb926dc275240a2e46ae93a0f",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 279,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "5853dce63a4340ec6ef9a876446e7a97c720e0371a7dfcab71381cb16b6406ba",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261204T120507Z-279-api-design-9f4060",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-04T12:05:07Z",
+ "submitted_by": "wdconinc",
+ "summary": "The surface is minimal and unexposed with no compatibility artifacts, but two frame-only notions (transverseMomentumSq, hadronicAngle) are exposed only as BeamConfiguration methods with no transport lemma, so the file's own main proof must unfold both defs; transverseMomentumSq has essentially no characteristic API; and the \u00a71.3 shift-form statement that the other methods all carry is missing.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/AccessMethods.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/LightConeBasis.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/Radiative.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "8a8188cc4e3d4122e9abffe183150a1e2a36d841bd43ca40ead1b567654c67e6",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 106766,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 106766,
+  "cache_read_input_tokens": 299274,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7651,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 7651,
+    "cache_read_input_tokens": 83154,
+    "input_tokens": 2,
+    "output_tokens": 7094,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 14057,
+  "output_tokens_details": {
+   "thinking_tokens": 10056
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

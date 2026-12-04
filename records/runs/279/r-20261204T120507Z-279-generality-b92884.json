@@ -1,0 +1,187 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.050721,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 224.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 130703,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 130703,
+    "cache_read_input_tokens": 672152,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 18,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3209,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3209,
+      "cache_read_input_tokens": 112372,
+      "input_tokens": 2,
+      "output_tokens": 6817,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 16301,
+    "output_tokens_details": {
+     "thinking_tokens": 12663
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "667c4929935b0ebbb926dc275240a2e46ae93a0f",
+ "cost_usd": 2.050721,
+ "dedupe_key": "eic/EpsilonEridani|279|ac8dc07e4260f9bb3ab956d05667aa804810802a|generality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "c9097ab3eaecba8a3409e523720140cff7926111d7ca5a3d01db9b6b300c2ff5",
+ "diff_sha256": "c9097ab3eaecba8a3409e523720140cff7926111d7ca5a3d01db9b6b300c2ff5",
+ "duration_s": 224.4,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 153: `-g (b.frame.transverseProj v) (b.frame.transverseProj v)`; line 172: `2 * Complex.arg \u27e8\u221a(b.transverseMomentumSq v), \u221a2 * b.frame.minus v\u27e9` \u2014 no occurrence of `leptonEnergy`/`hadronEnergy` in any of these declarations. Lines 392-395 prove `b'.hadronicAngle e.kPrime = b.hadronicAngle e.kPrime` by unfolding, a step that exists only because the angle carries the energies.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "fix": "Take `(L : LightConeBasis g)` as the argument (e.g. `Kinematics.transverseMomentumSq L v`, `Kinematics.hadronicAngle L v`) and write `b.frame` at the call sites; then the energy-change transport lemmas `h\u03b8`/`h\u03b3` at lines 392-395 become definitionally trivial and can be dropped.",
+   "issue": "`transverseMomentumSq` (152), `hadronicAngle` (171) and the lemmas `transverseMomentumSq_eq` (159), `tan_hadronicAngle_div_two` (179), `hadronicAngle_mem_Icc` (190), `cos_hadronicAngle` (202), `cos_hadronicAngle_of_isotropic` (237) depend on `b` only through `b.frame`; attaching them to `BeamConfiguration` ties frame-only notions to beam energies they never use.",
+   "line": "152"
+  },
+  {
+   "evidence": "Line 107: `hadronBeam := (\u221a2 * b.hadronEnergy) \u2022 b.frame.nPlus`, so `c \u2022 b.hadronBeam = (c * (\u221a2 * b.hadronEnergy)) \u2022 b.frame.nPlus`; the proof at line 187 is `simp [hadronicAngle_def, transverseMomentumSq_def]`, which discharges the `nPlus` form equally (`LightConeBasis.transverseProj_nPlus_eq_zero`, `minus_nPlus_eq_zero` are simp lemmas, lines 127 and 207 of LightConeBasis.lean).",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "fix": "State `hadronicAngle (v + c \u2022 L.nPlus) = hadronicAngle v` (on `LightConeBasis`, per the previous finding) and derive the beam form by `smul_smul` if it is wanted at all.",
+   "issue": "`hadronicAngle_add_smul_hadronBeam` is stated for multiples of `b.hadronBeam`, i.e. the special case `c \u21a6 c * \u221a2 * E_p` of invariance under adding a multiple of `n\u208a`; at `hadronEnergy = 0` it degenerates to `v + 0`.",
+   "line": "185"
+  }
+ ],
+ "head_sha": "ac8dc07e4260f9bb3ab956d05667aa804810802a",
+ "merge_base_sha": "667c4929935b0ebbb926dc275240a2e46ae93a0f",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 279,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "ccfae8a8c880e2b831f6de5339301c1c9159e88b76eae4f0ae5a406becdb961e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261204T120507Z-279-generality-b92884",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-04T12:05:07Z",
+ "submitted_by": "wdconinc",
+ "summary": "The transverse-momentum and hadronic-angle API is parameterised by the whole `BeamConfiguration` although it uses only its `frame`, which forces a redundant transport step in the ISR proof; and the beam-remnant invariance lemma is the nominal-beam special case of an `n\u208a` statement with the same proof.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/LightConeBasis.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/AccessMethods.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/Radiative.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/LightConeBasis.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/RadiativeCorrections/README.md",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "9fbdb6adbc3ec00b7367c64373a673f39be1a9b3ba056486eb6fbad2ed8128f0",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 130703,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 130703,
+  "cache_read_input_tokens": 672152,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 18,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3209,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3209,
+    "cache_read_input_tokens": 112372,
+    "input_tokens": 2,
+    "output_tokens": 6817,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 16301,
+  "output_tokens_details": {
+   "thinking_tokens": 12663
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

@@ -1,0 +1,238 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.1818804999999997,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 275.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 114684,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 114684,
+    "cache_read_input_tokens": 1042631,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 30,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 5389,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 5389,
+      "cache_read_input_tokens": 93910,
+      "input_tokens": 2,
+      "output_tokens": 1971,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 20543,
+    "output_tokens_details": {
+     "thinking_tokens": 15486
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "667c4929935b0ebbb926dc275240a2e46ae93a0f",
+ "cost_usd": 2.18188,
+ "dedupe_key": "eic/EpsilonEridani|279|ac8dc07e4260f9bb3ab956d05667aa804810802a|proof-quality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "c9097ab3eaecba8a3409e523720140cff7926111d7ca5a3d01db9b6b300c2ff5",
+ "diff_sha256": "c9097ab3eaecba8a3409e523720140cff7926111d7ca5a3d01db9b6b300c2ff5",
+ "duration_s": 275.5,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "lines 242-243 and 312-313 are the same rewrite sequence on the same lemma `transverseMomentumSq_eq`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "fix": "Factor `theorem transverseMomentumSq_of_isotropic (hg : g.IsRefl) {v} (hv : g v v = 0) : b.transverseMomentumSq v = 2 * b.frame.plus v * b.frame.minus v` next to `transverseMomentumSq_eq` and use it in both places.",
+   "issue": "`p_T\u00b2 = 2 v\u207a v\u207b` for a light-like `v` is proved twice by the same three steps: `hT` (lines 242-243, `rw [b.transverseMomentumSq_eq hg, hv, sub_zero]`) and `hs` (lines 312-313, same after `Real.sq_sqrt`).",
+   "line": 312
+  },
+  {
+   "evidence": "lines 329-333 prove the two contractions inline; line 331 re-derives the symmetric order from `hg.eq`; `apply_hadronBeam_leptonBeam` at 141-146 duplicates the `\u221a2\u00b7\u221a2 = 2` bookkeeping.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "fix": "Add `@[simp] theorem apply_leptonBeam (v : V) : g b.leptonBeam v = \u221a2 * b.leptonEnergy * b.frame.plus v` and `apply_hadronBeam (v : V) : g b.hadronBeam v = \u221a2 * b.hadronEnergy * b.frame.minus v` to the `### The beams` section (each is the two-line proof already written), derive `apply_hadronBeam_leptonBeam` from `apply_hadronBeam`, and shorten the main proof accordingly.",
+   "issue": "`hkk' : g b.leptonBeam kPrime = \u221a2 * E_e * k'\u207a` (329) and `hpk' : g b.hadronBeam kPrime = \u221a2 * E_p * k'\u207b` (332) are general facts about the beams, buried as `have`s in a 59-line proof; `apply_hadronBeam_leptonBeam` (141) is their special case, and `hQ`/`hpq` (335-343) are assembled by hand from them.",
+   "line": 329
+  },
+  {
+   "evidence": "lines 386, 392-395: after `rw [hadronicAngle_def, hadronicAngle_def, transverseMomentumSq_def, transverseMomentumSq_def]` the two sides still read `b'.frame` vs `b.frame` and are identified only by unfolding the `with`-update.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "fix": "State the frame-dependence explicitly: `theorem hadronicAngle_congr {b\u2081 b\u2082 : BeamConfiguration g} (h : b\u2081.frame = b\u2082.frame) (v : V) : b\u2081.hadronicAngle v = b\u2082.hadronicAngle v` (and the analogue for `hadronBeam` with equal `hadronEnergy`), then apply it with `rfl` for the field equality.",
+   "issue": "`h\u03b8` (392-393), `h\u03b3` (394-395) and `hp'` (386) are closed by `rw`'s trailing `rfl` through the projection of the structure update `{ b with leptonEnergy := z * b.leptonEnergy }`; the rewrites themselves do no work (both sides become the same term only up to that defeq), so the proofs obscure why they hold.",
+   "line": 392
+  },
+  {
+   "evidence": "`Mathlib/Basic/Complex/Basic.lean:119-135`: `instance : Zero \u2102 := \u27e8(0 : \u211d)\u27e9` with `ofReal r = \u27e8r, 0\u27e9`, so the `rfl`s depend on that instance's unfolding, not on a stated lemma.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "fix": "Use the explicit lemmas: `(\u27e80, 0\u27e9 : \u2102) = 0` by `simp [Complex.ext_iff]` (or `Complex.ofReal_def \u25b8 Complex.ofReal_zero`), and `by simpa using congrArg Complex.re h` for the component equations.",
+   "issue": "Two undocumented defeq steps through the `Zero \u2102` instance: `have h0 : (\u27e80, 0\u27e9 : \u2102) = 0 := rfl` (247), and `hre := congrArg Complex.re h` / `him := congrArg Complex.im h` (218-219), whose stated types `\u221aT = 0`, `\u221a2 * m = 0` hold only because `(0 : \u2102).re` unfolds through `Complex.ofReal`.",
+   "line": 247
+  }
+ ],
+ "head_sha": "ac8dc07e4260f9bb3ab956d05667aa804810802a",
+ "merge_base_sha": "667c4929935b0ebbb926dc275240a2e46ae93a0f",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 279,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "d1d93201cb41156186f8aa647e4726c417e2509004b0a6d3c02b5e6f3213da11",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "64c033894d50fe5b9ec82ca5a227b98a5ba004d3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261204T120851Z-279-proof-quality-5340db",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-04T12:08:51Z",
+ "submitted_by": "wdconinc",
+ "summary": "Proofs compile and are mostly readable, but the 59-line Born-limit proof hides two reusable facts (the beam contractions and `p_T\u00b2 = 2 v\u207a v\u207b` for a light-like momentum, the latter duplicated from `cos_hadronicAngle_of_isotropic`), and three `rw` chains close by undocumented definitional equality across a structure update, plus two `rfl`s through the `Complex` zero instance.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/DoubleAngle.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/LightConeBasis.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Complex/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/AccessMethods.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/AccessMethods.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/AccessMethods.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/Radiative.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/Radiative.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Complex",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Basic/Complex/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Basic/Complex/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/Radiative.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 19,
+  "trace_truncated": false
+ },
+ "transcript_blob": "2aff78b5f33b0e4dbcb070a8849bafff20e7354845b77989973668af68f68cfe",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 114684,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 114684,
+  "cache_read_input_tokens": 1042631,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 30,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5389,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 5389,
+    "cache_read_input_tokens": 93910,
+    "input_tokens": 2,
+    "output_tokens": 1971,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 20543,
+  "output_tokens_details": {
+   "thinking_tokens": 15486
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
