@@ -1,0 +1,185 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.917955,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 201.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 70640
+    },
+    "cache_creation_input_tokens": 70640,
+    "cache_read_input_tokens": 171030,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 2932
+      },
+      "cache_creation_input_tokens": 2932,
+      "cache_read_input_tokens": 70932,
+      "input_tokens": 2,
+      "output_tokens": 9099,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 15636,
+    "output_tokens_details": {
+     "thinking_tokens": 11698
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "api",
+ "base_ref_oid": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "ci": true,
+ "cost_usd": 0.917955,
+ "dedupe_key": "eic/EpsilonEridani|255|096fc6edca7a769f01bfe25c67612c4f63fc11a3|proof-quality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "3ec3e38a0e4c9ef7e7403e1786a789c5a166cd3fd1508b1d557b1cf5319a455f",
+ "diff_sha256": "3ec3e38a0e4c9ef7e7403e1786a789c5a166cd3fd1508b1d557b1cf5319a455f",
+ "duration_s": 201.1,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 347-352 and 410-415 are character-for-character the same calc block modulo `y` vs `\u03b5 * \u03c1`; lines 285-286 and 313-314 are the same `pow_le_pow_left\u2080 (besselK_nonneg _ _) (besselK_le_besselK (by norm_num) _) 2` term.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Add the squared form next to `besselK_le_sqrt_mul_exp` in `BesselK/Basic.lean` (e.g. `sq_besselK_le : |\u03bd| \u2264 1/2 \u2192 0 < x \u2192 besselK \u03bd x ^ 2 \u2264 \u03c0 / (2 * x) * exp (-(2 * x))`) and a `sq_besselK_le_sq_besselK` monotonicity-squared lemma; call them at both sites.",
+   "issue": "The six-line derivation of `besselK 0 y ^ 2 \u2264 \u03c0 / (2 y) * exp (-(2 y))` from `besselK_le_sqrt_mul_exp` is repeated verbatim at lines 347-352 (`photonWaveFunctionSqL_le_div`) and 410-415 (`integrable_photonWaveFunctionSqL`). Same problem for `K\u2080 ^ 2 \u2264 K\u2081 ^ 2`, identical at lines 285-286 and 313-314.",
+   "line": 347
+  },
+  {
+   "evidence": "The `photonEpsilon` API (lines 100-134) is def, `_def`, `_nonneg`, `_pos_iff`, `_pos`, `_one_sub`, `_zero_virtuality`, `_sq` \u2014 no continuity or measurability lemma.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Add `@[fun_prop] theorem continuous_photonEpsilon : Continuous fun q : \u211d \u00d7 \u211d \u21a6 photonEpsilon q.1 q.2 z` (and the `z`-measurable form) to the `\u03b5` section, then drop `photonEpsilon_def` from those four `simp only`s.",
+   "issue": "`photonEpsilon` has no `fun_prop`-usable continuity/measurability lemma, so four proofs unfold the definition with `simp only [..., photonEpsilon_def]` just to get automation through: lines 371, 384, 510, 520.",
+   "line": 371
+  },
+  {
+   "evidence": "Lines 368-388: `(fun t _ \u21a6 ?_)` and the trailing `?_` are separated from their bullets by the `simp only [Function.comp_def, hint] at hsub` block; `\u00b7 dsimp only [id]`, `\u00b7 exact (((hasDerivAt_id t)...`, `\u00b7 simp only [Function.comp_def, hint]` carry no comment.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "fix": "State the side conditions as named `have`s before `hsub` (the `atTop` divergence of `\u221a2 sinh (t/2)`, the `HasDerivWithinAt`, the integrability of the transformed integrand), or at minimum put a one-line comment on each bullet naming the argument it fills; replace `by simp; ring` with a `simp only [...]`-plus-`ring` step.",
+   "issue": "`besselK_one_half` creates four side goals as `?_` inside the `have hsub := integral_comp_mul_deriv_Ioi ...` term (lines 368-374) and discharges them in unlabelled bullets 10-20 lines later (382, 385, 387); nothing says which hypothesis each bullet proves. The bullet at 385-386 also closes with a non-terminal `simp; ring`, and the main branch closes with `field_simp; rw [h2]`.",
+   "line": 368
+  },
+  {
+   "evidence": "`intervalIntegrable_inv_iff` is `@[simp]` at upstream/mathlib/Mathlib/Analysis/SpecialFunctions/NonIntegrable.lean:203; Mathlib's own use spells it out: `simp [intervalIntegrable_inv_iff, I.ne] at this` (Analysis/SpecialFunctions/Integrability/Basic.lean:94).",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Name it: `rw [intervalIntegrable_inv_iff] at this` (or `exact absurd this (by simp [intervalIntegrable_inv_iff])`).",
+   "issue": "The conclusion of `not_integrable_photonWaveFunctionSqT` rests on a bare `simp at this` deriving `False` from `IntervalIntegrable (fun \u03c1 \u21a6 \u03c1\u207b\u00b9) volume 0 1`; the lemma that actually makes the theorem true is invisible and the step breaks silently if the simp set changes.",
+   "line": 496
+  },
+  {
+   "evidence": "Lines 508-511: `have := hK 0` / `have := hK 1` / `simp only [photonWaveFunctionSqT_def, photonEpsilon_def] at this \u22a2`; `at this` resolves to the most recent `this` only.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Name them `hK\u2080` and `hK\u2081` and simp at both (`at hK\u2080 hK\u2081 \u22a2`), or better, use the `photonEpsilon` continuity lemma from the previous finding so no unfolding is needed.",
+   "issue": "`continuousAt_photonWaveFunctionSqT` introduces two anonymous hypotheses (`have := hK 0; have := hK 1`), so the first is shadowed and inaccessible; `simp only [...] at this \u22a2` then rewrites only the `K\u2081` one, leaving the `K\u2080` continuity stated at `photonEpsilon p.1 p.2 z * \u2016r\u2016` while the goal has the unfolded `\u221a(...) * \u2016r\u2016`. The proof therefore relies on `fun_prop` matching an inaccessible hypothesis up to unfolding `photonEpsilon`.",
+   "line": 508
+  },
+  {
+   "evidence": "Grep of the file: `sq (exp _), \u2190 exp_add` occurs at lines 246, 265, 351, 414, 438.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Prove one private lemma `sq_exp_neg (y : \u211d) : exp (-y) ^ 2 = exp (-(2 * y))` (`rw [\u2190 Real.exp_nsmul]`-style) and rewrite with it, letting `ring` finish; this removes the five `ring_nf`/`field_simp` closers whose success depends on normalisation inside `exp`.",
+   "issue": "The step `(a * exp (-y)) ^ 2 = a ^ 2 * exp (-(2 y))` is re-derived by the ad-hoc chain `rw [mul_pow, sq (exp _), \u2190 exp_add]` plus `ring_nf`/`field_simp` five times: lines 245-247, 264-267, 350-352, 413-415, and 437-438 (`rw [div_pow, sq (exp _), \u2190 exp_add] at this`).",
+   "line": 245
+  }
+ ],
+ "head_sha": "096fc6edca7a769f01bfe25c67612c4f63fc11a3",
+ "merge_base_sha": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "mode": "manual",
+ "model": "claude-opus-5",
+ "pr": 255,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "267e61b6615c3ccb6b30a6d912e2255b769a0e2365ee61cf85b77b01feba9f63",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "fd4e34ddbaf63a153e83c5586a1662d7b0adcb36",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261205T035554Z-255-proof-quality-8fa9f3",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-05T03:55:54Z",
+ "summary": "The proofs are mostly readable, but several substantial steps are duplicated verbatim instead of factored into lemmas, the new `besselK_one_half` discharges four unlabelled side goals created mid-term, and two places hide the crux of a proof behind a bare `simp` or an inaccessible shadowed hypothesis.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "793c51eb9d71c7f4d035a95eeef96225867017d2dfb94098a2487c2faa4cff54",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 70640
+  },
+  "cache_creation_input_tokens": 70640,
+  "cache_read_input_tokens": 171030,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 2932
+    },
+    "cache_creation_input_tokens": 2932,
+    "cache_read_input_tokens": 70932,
+    "input_tokens": 2,
+    "output_tokens": 9099,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 15636,
+  "output_tokens_details": {
+   "thinking_tokens": 11698
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

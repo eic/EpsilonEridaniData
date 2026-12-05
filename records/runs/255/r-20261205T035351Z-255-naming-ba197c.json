@@ -1,0 +1,190 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0912789999999999,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 211.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 83500
+    },
+    "cache_creation_input_tokens": 83500,
+    "cache_read_input_tokens": 340738,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 5496
+      },
+      "cache_creation_input_tokens": 5496,
+      "cache_read_input_tokens": 81228,
+      "input_tokens": 2,
+      "output_tokens": 2648,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 15959,
+    "output_tokens_details": {
+     "thinking_tokens": 12034
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "api",
+ "base_ref_oid": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "ci": true,
+ "cost_usd": 1.091279,
+ "dedupe_key": "eic/EpsilonEridani|255|096fc6edca7a769f01bfe25c67612c4f63fc11a3|naming|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "3ec3e38a0e4c9ef7e7403e1786a789c5a166cd3fd1508b1d557b1cf5319a455f",
+ "diff_sha256": "3ec3e38a0e4c9ef7e7403e1786a789c5a166cd3fd1508b1d557b1cf5319a455f",
+ "duration_s": 211.0,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 527-529: `Tendsto (fun Q2 \u21a6 \u2026) (\ud835\udcdd 0) (\ud835\udcdd (2 * Nc * \u03b1em * e ^ 2 / \u03c0 * m ^ 2 * (\u2026)))`. Mathlib puts the target filter last: `tendsto_exp_neg_atTop_nhds_zero`, `tendsto_gauge_nhds_zero`, `tendsto_mul_add_inv_atTop_nhds_zero` (upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Exp.lean:223, Analysis/Convex/Gauge.lean:435, SpecificLimits/Basic.lean:122).",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Drop the `nhds_zero` reading: state it as `continuousAt_photonWaveFunctionSqT_virtuality` (continuity in `Q2` at `0`) plus a value lemma `photonWaveFunctionSqT_zero_virtuality` mirroring `photonEpsilon_zero_virtuality`, or keep `Tendsto` and name both filters with the target last.",
+   "issue": "`tendsto_photonWaveFunctionSqT_nhds_zero` names only the source filter, so it reads as \"|\u03a8_T|\u00b2 \u2192 0\"; the statement's target is `\ud835\udcdd (2 N_c \u03b1 e\u00b2/\u03c0 \u00b7 m\u00b2 [\u2026])`, i.e. a positive value, and the sibling `tendsto_photonWaveFunctionSqL_nhdsGE_zero` (line 539) really does have target `\ud835\udcdd 0`.",
+   "line": 526
+  },
+  {
+   "evidence": "Line 504: `ContinuousAt (fun q : \u211d \u00d7 \u211d \u21a6 photonWaveFunctionSqT Nc \u03b1em e q.1 q.2 z r) p` vs line 392: `Integrable (photonWaveFunctionSqL Nc \u03b1em e m Q2 z)` (the `r`-function) vs line 365: `IntegrableOn (fun z \u21a6 \u2026) (Icc 0 1)`.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Add the variable to the names, e.g. `continuousAt_photonWaveFunctionSqT_mass_virtuality` / `_L_mass_virtuality`, and `integrableOn_photonWaveFunctionSq{T,L}_momentumFraction` for the `z` lemmas.",
+   "issue": "`continuousAt_photonWaveFunctionSqT` / `continuousAt_photonWaveFunctionSqL` are continuity in `(m, Q2)`, but `photonWaveFunctionSqT Nc \u03b1em e m Q2 z` is itself a function of `r`, and the file uses exactly that partial application elsewhere (`integrable_photonWaveFunctionSqL`, line 391, is integrability in `r`; `integrableOn_photonWaveFunctionSqT/L`, lines 364/377, are in `z`). One base name denotes four different variables with no disambiguation.",
+   "line": 502
+  },
+  {
+   "evidence": "Lines 275-276: RHS is `4 * Nc * \u03b1em * e ^ 2 / \u03c0 * ((photonEpsilon \u2026 + \u2016r\u2016\u207b\u00b9) ^ 2 * exp (-(2 * (photonEpsilon \u2026 * \u2016r\u2016))))`; lines 325 and 342 give two different RHS for the same functions.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Name the bound, e.g. `photonWaveFunctionSq{T,L}_le_add_inv_sq_mul_exp_neg`, matching the `_le_inv_sq` / `_le_div` pattern already used.",
+   "issue": "`photonWaveFunctionSqT_le` and `photonWaveFunctionSqL_le` (line 302) name no right-hand side, while the same functions carry two further upper bounds (`_le_inv_sq`, lines 323/331, and `_le_div`, line 340). The bare `_le` does not describe its conclusion and cannot be told from its siblings.",
+   "line": 274
+  },
+  {
+   "evidence": "Same file: `exp_neg_div_lt_besselK_one` (line 436) for `exp (-x) / x`, `besselK_one_le_exp_neg_mul` (line 445) for `exp (-x) * (1 + 1/x)`; the new statement is `besselK \u03bd x \u2264 \u221a(\u03c0 / (2 * x)) * exp (-x)`.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "fix": "Rename to `besselK_le_sqrt_mul_exp_neg`.",
+   "issue": "`besselK_le_sqrt_mul_exp` describes `exp (-x)` as `exp`, against the file's own convention of spelling the negation out.",
+   "line": 392
+  }
+ ],
+ "head_sha": "096fc6edca7a769f01bfe25c67612c4f63fc11a3",
+ "merge_base_sha": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "mode": "manual",
+ "model": "claude-opus-5",
+ "pr": 255,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "e3bd42dac6646f046dcb7efb31c669adc0e91d0443699686a2d210d09247e44a",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "naming",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "fd4e34ddbaf63a153e83c5586a1662d7b0adcb36",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261205T035351Z-255-naming-ba197c",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-05T03:53:51Z",
+ "summary": "Names are mostly conclusion-describing and the namespace (EpsilonEridani.QFT.SmallX) matches the adjacent Dipole files, but one tendsto name advertises a zero limit the statement contradicts, several lemmas on the same function do not say which variable they concern, and two upper-bound names describe no bound.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/Operator.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/WilsonLine.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions/NonIntegrable.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d3bcc106c098bbf6661e5992b190bf9b31473e06c5fd6aeaccd3b4ffc089b78c",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 83500
+  },
+  "cache_creation_input_tokens": 83500,
+  "cache_read_input_tokens": 340738,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 5496
+    },
+    "cache_creation_input_tokens": 5496,
+    "cache_read_input_tokens": 81228,
+    "input_tokens": 2,
+    "output_tokens": 2648,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 15959,
+  "output_tokens_details": {
+   "thinking_tokens": 12034
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

@@ -1,0 +1,214 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.46766175,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 212.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 102111
+    },
+    "cache_creation_input_tokens": 102111,
+    "cache_read_input_tokens": 925346,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 24,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 1630
+      },
+      "cache_creation_input_tokens": 1630,
+      "cache_read_input_tokens": 103705,
+      "input_tokens": 2,
+      "output_tokens": 3128,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 14667,
+    "output_tokens_details": {
+     "thinking_tokens": 10192
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "api",
+ "base_ref_oid": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "ci": true,
+ "cost_usd": 1.467662,
+ "dedupe_key": "eic/EpsilonEridani|255|096fc6edca7a769f01bfe25c67612c4f63fc11a3|api-design|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "3ec3e38a0e4c9ef7e7403e1786a789c5a166cd3fd1508b1d557b1cf5319a455f",
+ "diff_sha256": "3ec3e38a0e4c9ef7e7403e1786a789c5a166cd3fd1508b1d557b1cf5319a455f",
+ "duration_s": 212.8,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`photonEpsilon_zero_virtuality` (line 127) is already `@[simp]`, so the Q\u00b2=0 rewrite chain is set up but stops at `\u03b5`. The sibling besselK-based file exposes exactly this kind of lemma: `photonFluxProfile_of_nonpos` at EpsilonEridani/QFT/Scattering/Photoproduction/Flux/Basic.lean:90. Roadmap README line 1242 routes `Photoproduction` into Layer 0.7 \"for the real-photon limit\", i.e. the value, not only the filter statement. `besselK_of_nonpos 0 le_rfl` is used at lines 405 and 559, confirming the `r = 0` value.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Add `@[simp] photonWaveFunctionSqL_zero_virtuality : ... = 0`, `photonWaveFunctionSqT_zero_virtuality : ... = <the displayed value>`, and `@[simp] photonWaveFunctionSq{T,L}_zero_separation : ... 0 = 0`; restate the two `tendsto_*` lemmas on top of them.",
+   "issue": "The real-photon limit is exposed only as `Tendsto`, not as the exact value at `Q2 = 0`. `photonWaveFunctionSqL Nc \u03b1em e m 0 z r = 0` and `photonWaveFunctionSqT Nc \u03b1em e m 0 z r = 2*Nc*\u03b1em*e^2/\u03c0 * m^2 * ((z^2+(1-z)^2)*besselK 1 (|m|*\u2016r\u2016)^2 + besselK 0 (|m|*\u2016r\u2016)^2)` both hold with no hypotheses, and the T one is literally computed inside `tendsto_photonWaveFunctionSqT_nhds_zero` (lines 533\u2013535) but discarded. The same holds for the degenerate separation: both wave functions are `0` at `r = 0` (junk value of `besselK`), the complement of `photonWaveFunctionSq{T,L}_pos`'s `r \u2260 0`.",
+   "line": 526
+  },
+  {
+   "evidence": "Lines 371\u2013372 and 384\u2013385: `simp only [photonWaveFunctionSqT_def, photonEpsilon_def]; fun_prop` \u2014 the exact unfold-the-body workaround a downstream consumer would have to repeat. The new `measurable_besselK` (BesselK/Basic.lean:317) makes the wrapper lemmas one-liners.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Expose `@[fun_prop] measurable_photonWaveFunctionSq{T,L}` in `r` and in `z` (and a `ContinuousOn ... {r | r \u2260 0}` where it holds), and use them in the integrability proofs instead of unfolding.",
+   "issue": "No regularity API in the integration variables: the only continuity exposed is in `(m, Q2)` (lines 502, 515). A consumer forming `\u03c3_{T,L} = \u222b d\u00b2r \u222b dz |\u03a8|\u00b2 \u03c3_dipole` \u2014 the stated next step and the roadmap's \u00a70.7 factorisation target \u2014 has no measurability lemma for either wave function in `r` or in `z`, and `not_integrable_photonWaveFunctionSqT` supplies none for the transverse one. The file demonstrates the gap by unfolding the definition twice to recover it internally.",
+   "line": 371
+  },
+  {
+   "evidence": "The same squared-decay bound is re-derived ad hoc in EpsilonEridani/QFT/Scattering/Photoproduction/Flux/Basic.lean:132\u2013133 (`besselK 1 \u03be ^ 2 \u2264 (exp (-\u03be) * (1 + 1 / \u03be)) ^ 2` by `nlinarith`), so there are already two independent in-repo consumers for a public form.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Generalise to real parameters (`0 \u2264 a`, `0 < b`) and move both public into `EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean` (which this PR already edits), e.g. `sq_mul_besselK_one_le` and the arithmetic bound alongside it; keep only the `\u03b5`-instantiation here.",
+   "issue": "`sq_photonEpsilon_mul_besselK_one_le` (line 227) and `photonEpsilon_add_inv_sq_mul_exp_le` (line 250) are general facts hidden as `private` under photon-specific names. Their proofs use `photonEpsilon` only through `photonEpsilon_nonneg`; the first is the squared form of `besselK_one_le_exp_neg_mul`, the second is the elementary `(a + b\u207b\u00b9)\u00b2 exp(-2ab) \u2264 1/b\u00b2` for `0 \u2264 a`, `0 < b`, with no Bessel content at all.",
+   "line": 227
+  }
+ ],
+ "head_sha": "096fc6edca7a769f01bfe25c67612c4f63fc11a3",
+ "merge_base_sha": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "mode": "manual",
+ "model": "claude-opus-5",
+ "pr": 255,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "6760f53f4b5b2a95bb7546bdb7d89a0f0946d782412d1be0790f15707618de9f",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "fd4e34ddbaf63a153e83c5586a1662d7b0adcb36",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261205T035223Z-255-api-design-def2e3",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-05T03:52:23Z",
+ "summary": "The definitions are well covered by `_def` lemmas and the bound/limit surface is appropriate, but three API gaps remain: no exact-value lemmas at the distinguished arguments Q\u00b2=0 and r=0 (only `Tendsto` statements, although the value is computed inside one proof), no measurability/continuity API in `r` or `z` (the file itself works around this by unfolding `_def` + `fun_prop` twice), and two private helpers that are general `besselK`/real-analysis facts already re-derived ad hoc elsewhere in the repo.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/Operator.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/WilsonLine.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/SmallXAndSaturation/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/SmallXAndSaturation/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/Operator.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Photoproduction/Flux/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Photoproduction/Flux/Basic.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 15,
+  "trace_truncated": false
+ },
+ "transcript_blob": "4566a49284fd6c1941d44d01e9fd882bc6a778ee433e78848c7a478a6a39159d",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 102111
+  },
+  "cache_creation_input_tokens": 102111,
+  "cache_read_input_tokens": 925346,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 24,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 1630
+    },
+    "cache_creation_input_tokens": 1630,
+    "cache_read_input_tokens": 103705,
+    "input_tokens": 2,
+    "output_tokens": 3128,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 14667,
+  "output_tokens_details": {
+   "thinking_tokens": 10192
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
