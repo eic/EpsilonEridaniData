@@ -1,0 +1,216 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.285639,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 236.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 143715,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 143715,
+    "cache_read_input_tokens": 798478,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 20,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3849,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3849,
+      "cache_read_input_tokens": 103116,
+      "input_tokens": 2,
+      "output_tokens": 6706,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 17966,
+    "output_tokens_details": {
+     "thinking_tokens": 13015
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "cost_usd": 2.285639,
+ "dedupe_key": "eic/EpsilonEridani|255|5169deb1d950da8805178d3f11d12fe373881074|api-design|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "55c1736073cb5fd22f131d0db764fb416f27b074300fc8aa47d0898174ded86b",
+ "diff_sha256": "55c1736073cb5fd22f131d0db764fb416f27b074300fc8aa47d0898174ded86b",
+ "duration_s": 236.1,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 332-342: the only photon-specific ingredients are `photonEpsilon_nonneg m Q2 z` and `norm_pos_iff.2 hr`; the rest is `besselK_sq_le_besselK_sq` and `sq_mul_besselK_one_le_add_inv_sq_mul_exp_neg`.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Generalize over `{\u03b5 c \u03bd \u03c1 : \u211d}` with `0 \u2264 \u03b5`, `0 < \u03c1` and move it public into `Mathematics/SpecialFunctions/BesselK/Basic.lean` beside `sq_mul_besselK_one_le_add_inv_sq_mul_exp_neg`; call it here with `\u03b5 := photonEpsilon m Q2 z`, `\u03c1 := \u2016r\u2016`.",
+   "issue": "`private theorem mul_sq_besselK_le_add_inv_sq_mul_exp_neg` is general `besselK` infrastructure hidden in this file: its proof uses `photonEpsilon` only through `photonEpsilon_nonneg` (line 341) and `r` only through `0 < \u2016r\u2016`, so it is really `0 \u2264 \u03b5 \u2192 c \u2264 \u03b5\u00b2 \u2192 |\u03bd| \u2264 1 \u2192 0 < \u03c1 \u2192 c * K_\u03bd(\u03b5 \u03c1)\u00b2 \u2264 (\u03b5 + 1/\u03c1)\u00b2 exp (-2\u03b5\u03c1)`.",
+   "line": 332
+  },
+  {
+   "evidence": "grep for `photonEpsilon_zero` in the file returns only `photonEpsilon_zero_virtuality` (line 150); roadmap `SmallXAndSaturation/README.md:440` asks for the massless limit.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Add `@[simp] photonEpsilon_zero_mass : photonEpsilon 0 Q2 z = \u221a(z * (1 - z) * Q2)` and `photonWaveFunctionSqT_zero_mass : photonWaveFunctionSqT Nc \u03b1em e 0 Q2 z r = 2 * Nc * \u03b1em * e ^ 2 / \u03c0 * ((z ^ 2 + (1 - z) ^ 2) * ... )`, parallel to the existing `_zero_virtuality` pair.",
+   "issue": "No API at the massless point: `photonEpsilon_zero_virtuality` (`@[simp]`) gives `\u03b5` at `Q\u00b2 = 0`, but nothing gives `photonEpsilon 0 Q2 z`, so a consumer of the massless limit (`continuousAt_photonWaveFunctionSqL`, named in the roadmap) must unfold `photonEpsilon_def`, and there is no statement of `|\u03a8_T|\u00b2` at `m = 0` where the `m\u00b2 K\u2080\u00b2` term drops.",
+   "line": 150
+  },
+  {
+   "evidence": "Lines 476-481 (`hfun` in `integrable_photonWaveFunctionSqL`) and 534-537 (`set f : \u211d \u2192 \u211d := fun \u03c1 \u21a6 2 * ((1 : \u2115) : \u211d) * 1 * 1 ^ 2 / \u03c0 * (\u2026)` in `not_integrable_photonWaveFunctionSqT`) both rewrite the body by hand.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Name the radial profile (e.g. `photonWaveFunctionSqTRadial (Nc : \u2115) (\u03b1em e m Q2 z \u03c1 : \u211d) : \u211d` with its own `_def`) and state `_eq_comp_norm` as `photonWaveFunctionSqT Nc \u03b1em e m Q2 z = photonWaveFunctionSqTRadial Nc \u03b1em e m Q2 z \u2218 (\u2016\u00b7\u2016)`; optionally add `photonWaveFunctionSqT_congr_norm : \u2016r\u2081\u2016 = \u2016r\u2082\u2016 \u2192 \u2026 = \u2026`.",
+   "issue": "`photonWaveFunctionSqT_eq_comp_norm` / `..._L_eq_comp_norm` state radiality with an anonymous lambda repeating the whole definition body, so every consumer of the radial profile (the form the \u00a70.7 factorisation integral needs) must re-spell it; the file does exactly that twice.",
+   "line": 250
+  },
+  {
+   "evidence": "`upstream/mathlib/Mathlib/Analysis/Complex/Exponential.lean:229`: `nonrec theorem exp_nat_mul (x : \u211d) (n : \u2115) : exp (n * x) = exp x ^ n`; the proof of `exp_neg_sq` is exactly `rw [\u2190 exp_nat_mul, Nat.cast_ofNat, mul_neg]`.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/Exp/Basic.lean",
+   "fix": "Delete `exp_neg_sq` and use `rw [\u2190 Real.exp_nat_mul]` (with `Nat.cast_ofNat, mul_neg`) at the five call sites, keeping only the genuinely new `add_inv_mul_exp_neg_le_inv` and its square in this file.",
+   "issue": "`EpsilonEridani.exp_neg_sq : exp (-y) ^ 2 = exp (-(2 * y))` is a new public name for an upstream lemma specialised to `n = 2`; it duplicates `Real.exp_nat_mul`.",
+   "line": 33
+  }
+ ],
+ "head_sha": "5169deb1d950da8805178d3f11d12fe373881074",
+ "merge_base_sha": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 255,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "14ce7f9ca03e6acb58afa321392b7a707e97d773d214e41c20158393d5bfebe3",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "1a79533ce6c63c91f3d90a68ed9a134df60c759e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261205T225709Z-255-api-design-1142d6",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-05T22:57:09Z",
+ "submitted_by": "wdconinc",
+ "summary": "The surface is mostly complete and bodies are unexposed, but a general Bessel estimate is hidden as `private`, the massless-mass point of `photonEpsilon` has no API while the `Q\u00b2 = 0` point is fully developed, and radiality is only usable by re-spelling the definition body.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/Exp/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/SmallXAndSaturation/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/SmallXAndSaturation/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/Operator.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/Operator.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 14,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e0f01fc76b57005190e6a999c513d130142fd6307fc06bcfb9802a468a1b7b52",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 143715,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 143715,
+  "cache_read_input_tokens": 798478,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 20,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3849,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3849,
+    "cache_read_input_tokens": 103116,
+    "input_tokens": 2,
+    "output_tokens": 6706,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 17966,
+  "output_tokens_details": {
+   "thinking_tokens": 13015
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
