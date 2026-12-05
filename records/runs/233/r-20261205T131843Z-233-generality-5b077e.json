@@ -1,0 +1,208 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.6476035,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 267.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 158753,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 158753,
+    "cache_read_input_tokens": 1113737,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 26,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2188,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2188,
+      "cache_read_input_tokens": 125476,
+      "input_tokens": 2,
+      "output_tokens": 2359,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 20123,
+    "output_tokens_details": {
+     "thinking_tokens": 16010
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "93d582c57c8217d9a9e4d74c193c277b949b535e",
+ "cost_usd": 2.647604,
+ "dedupe_key": "eic/EpsilonEridani|233|372f5411d34385171544820f916423b1c96d0fe4|generality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "d047f3ab77594a2b7533ce994a1ca7438eb97157659c89fcd8aa71143096be2f",
+ "diff_sha256": "d047f3ab77594a2b7533ce994a1ca7438eb97157659c89fcd8aa71143096be2f",
+ "duration_s": 267.5,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`intervalIntegral.integral_undef : \u00acIntervalIntegrable f \u03bc a b \u2192 \u222b x in a..b, f x \u2202\u03bc = 0` (upstream/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean:716); the PR already uses it at Moment.lean:81. The field type at Gottfried.lean:119-120 is syntactically the same function as the integrand of `hu` at Gottfried.lean:226.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Inclusive/Gottfried.lean",
+   "fix": "Replace `(h : GottfriedIntegrable f u d Q2)` by `(h : IntervalIntegrable (fun x => f (.antiquark u) x Q2 - f (.antiquark d) x Q2) volume 0 1)` and rebuild the other two fields in the proof by `by_contra` + `intervalIntegral.integral_undef` against `hu`/`hd`. Keep `GottfriedIntegrable` as the hypothesis of the unconstrained general identity `gottfriedSum_quarkAddAntiquark`, where all three integrals are free and all three fields are needed.",
+   "issue": "`gottfriedSum_lightFlavorCharge_quarkAddAntiquark` takes the full `GottfriedIntegrable f u d Q2`, but `hu : \u222b x in (0:\u211d)..1, (f (.quark u) x Q2 - f (.antiquark u) x Q2) = 2` already forces `h.valenceUp_intervalIntegrable`, and `hd = 1` forces `h.valenceDown_intervalIntegrable`: a non-integrable interval integrand gives `0 \u2260 2, 1`. Only `antiquarkSub_intervalIntegrable` is an independent assumption, which is also what the roadmap states (\"The convergence hypothesis is on the nonsinglet difference\", \u00a73.4).",
+   "line": "225"
+  },
+  {
+   "evidence": "Gottfried.lean:237-239 duplicates the hypothesis triple of Gottfried.lean:225-227 and discharges it by `rw [gottfriedSum_lightFlavorCharge_quarkAddAntiquark h hu hd]`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Inclusive/Gottfried.lean",
+   "fix": "Weaken its hypothesis in step with the theorem above, so the corollary's signature matches the rule it specialises.",
+   "issue": "Same redundancy in `gottfriedSum_lightFlavorCharge_quarkAddAntiquark_eq_one_third_iff`: it repeats `(h : GottfriedIntegrable f u d Q2)` alongside the same `hu`/`hd`, two of whose fields are again implied.",
+   "line": "236"
+  },
+  {
+   "evidence": "Basic.lean:59-66 and Basic.lean:379-384 have identical proof scripts modulo `Pi.add_apply`; the only in-PR caller of `mellinMoment_add` is `mellinMoment_quarkAddAntiquark` (ChargeConjugation.lean:280), and the only caller of `mellinMoment_add_mellinMoment` is `helicityCharge_eq_intervalIntegral` (ChargeConjugation.lean:330) \u2014 both instances of the one general statement.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Basic.lean",
+   "fix": "Generalise `mellinMoment_add_mellinMoment` and `mellinMoment_sub_mellinMoment` to `{f g : Pdf Flavor} {i j : Flavor}`, concluding `\u222b x in (0:\u211d)..1, x ^ n * (f i x Q2 \u00b1 g j x Q2)`, and derive `mellinMoment_add` from the `add` form by `rw [mellinMoment_add_mellinMoment hf hg, mellinMoment_eq_intervalIntegral]` plus `Pi.add_apply`.",
+   "issue": "`mellinMoment_add` re-proves `mellinMoment_add_mellinMoment` (line 59) for two densities at one flavour instead of one density at two flavours; the two proofs are the same three steps (`mellinMoment_eq_intervalIntegral`, `mul_add`, `intervalIntegral.integral_add`). `mellinMoment_sub_mellinMoment` (line 48) is the third copy of the pattern. The general form \u2014 two densities and two flavours \u2014 subsumes all three and has both uses already present in this PR.",
+   "line": "379"
+  }
+ ],
+ "head_sha": "372f5411d34385171544820f916423b1c96d0fe4",
+ "merge_base_sha": "93d582c57c8217d9a9e4d74c193c277b949b535e",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 233,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "94bfc1548feea6a236edd8dfe46316b87391d05ac73da62fcf4100d3cd056be9",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "1a79533ce6c63c91f3d90a68ed9a134df60c759e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261205T131843Z-233-generality-5b077e",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-05T13:18:43Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two generality defects: the light-flavour Gottfried sum rule carries a three-field convergence record when two of the three fields already follow from its own valence hypotheses, and `mellinMoment_add` re-proves `mellinMoment_add_mellinMoment` for the case of two densities instead of deriving it from a general form.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/Moment.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/Gottfried.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/ChargeConjugation.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/InclusiveStructureFunctions/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 14,
+  "trace_truncated": false
+ },
+ "transcript_blob": "70e0e2a49e93421931e858c50fe7b5ac16183f515163f0eb6cee845ddc98fd68",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 158753,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 158753,
+  "cache_read_input_tokens": 1113737,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 26,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2188,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2188,
+    "cache_read_input_tokens": 125476,
+    "input_tokens": 2,
+    "output_tokens": 2359,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 20123,
+  "output_tokens_details": {
+   "thinking_tokens": 16010
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
