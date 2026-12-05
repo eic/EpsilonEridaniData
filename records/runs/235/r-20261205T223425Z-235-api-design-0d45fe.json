@@ -1,0 +1,264 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.434196,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 326.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 120371,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 120371,
+    "cache_read_input_tokens": 1152002,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 32,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1663,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1663,
+      "cache_read_input_tokens": 100256,
+      "input_tokens": 2,
+      "output_tokens": 4068,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 26173,
+    "output_tokens_details": {
+     "thinking_tokens": 19712
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "cost_usd": 2.434196,
+ "dedupe_key": "eic/EpsilonEridani|235|0947c18f6655a847439b6059d0b9ba6071613bc3|api-design|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "d86ea96a862875898bbf8d95cd8bd35be8e04ea501ea511df196db9f3824ce8e",
+ "diff_sha256": "d86ea96a862875898bbf8d95cd8bd35be8e04ea501ea511df196db9f3824ce8e",
+ "duration_s": 326.2,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "roadmap/EpsilonEridaniRoadmaps/QuarkoniaAndExotics/README.md:901-902; Unitarity.lean:97, 137, 163, 191, 204 each repeat the diagonal literally.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Unitarity.lean",
+   "fix": "Add `noncomputable def phaseSpaceMatrix (\u03c1 : n \u2192 \u211d) : Matrix n n \u2102 := diagonal (fun i \u21a6 (\u03c1 i : \u2102))` with `phaseSpaceMatrix_def`/`_apply`, and state `sMatrix` and the four `sMatrix_mem_unitaryGroup_iff*` lemmas in terms of it.",
+   "issue": "Roadmap 4.2 asks to \"define the S-matrix and the T-matrix and the diagonal phase-space matrix `\u03c1`\". `sMatrix` is defined but the phase-space matrix is not: the anonymous `diagonal (fun i \u21a6 (\u03c1 i : \u2102))` is spelled out in four public statements (lines 137, 163, 191, 204) and `diagonal (fun i \u21a6 (\u221a(\u03c1 i) : \u2102))` twice inside `sMatrix` (line 97). Layer 4.5 (`T = K (1 \u2212 i \u03c1 K)\u207b\u00b9`, which must match these RHS syntactically) and any other consumer has to reproduce the raw lambda exactly.",
+   "line": 137
+  },
+  {
+   "evidence": "Unitarity.lean:139-143 vs 238 (same `Real.mul_self_sqrt` step); 117-118 vs 205-206 (identical `isHermitian_diagonal_of_self_adjoint _ (funext fun _ \u21a6 conj_ofReal _)`).",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Unitarity.lean",
+   "fix": "Expose them as public lemmas next to the phase-space-matrix definition, e.g. `sqrtPhaseSpaceMatrix_mul_self : diagonal (fun i \u21a6 (\u221a(\u03c1 i) : \u2102)) * diagonal (fun i \u21a6 (\u221a(\u03c1 i) : \u2102)) = phaseSpaceMatrix \u03c1` (hypothesis `0 \u2264 \u03c1 i`) and `isHermitian_phaseSpaceMatrix`, and use them in the four proofs.",
+   "issue": "The two facts characterizing the square-root diagonal are proved inline and never exposed: `diagonal \u221a\u03c1 * diagonal \u221a\u03c1 = diagonal \u03c1` as `hRR` (lines 139-143) and again as `h` (line 238), and `(diagonal (\u03c1 i : \u2102))\u1d34 = diagonal (\u03c1 i : \u2102)` as `hR` (lines 117-118) and again as `hD` (lines 205-206). A consumer that unfolds `sMatrix_def` \u2014 the only route to any `sMatrix` fact not already in the `_iff` list \u2014 must re-derive them.",
+   "line": 139
+  },
+  {
+   "evidence": "Unitarity.lean:108-111 (`= (1 : Matrix n n \u2102) i j + \u2026`); Unitarity.lean:239 `rw [sMatrix_apply, elasticSMatrix_def, one_apply_eq]`.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Unitarity.lean",
+   "fix": "Add `theorem sMatrix_apply_of_ne (h : i \u2260 j) : sMatrix \u03c1 T i j = 2 * I * \u221a(\u03c1 i) * T i j * \u221a(\u03c1 j)` (and either keep `sMatrix_apply` or restate its RHS as `(if i = j then 1 else 0) + \u2026`), matching `sMatrix_apply_same_eq_elasticSMatrix` on the diagonal.",
+   "issue": "`sMatrix_apply` is the file's entrywise characteristic lemma but leaves `(1 : Matrix n n \u2102) i j` unevaluated on the RHS, so it gives no usable off-diagonal entry; the author himself had to add `one_apply_eq` separately at line 239 to get the diagonal case. There is no `sMatrix_apply_of_ne`.",
+   "line": 108
+  }
+ ],
+ "head_sha": "0947c18f6655a847439b6059d0b9ba6071613bc3",
+ "merge_base_sha": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 235,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "f83079fc76b094a51158dc3f1dd52c607d14549c2d9b950c352841702538feb0",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "1a79533ce6c63c91f3d90a68ed9a134df60c759e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261205T223425Z-235-api-design-0d45fe",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-05T22:34:25Z",
+ "submitted_by": "wdconinc",
+ "summary": "The surface is minimal, bodies are unexposed, and the simp annotations are sound, but the roadmap's named phase-space matrix is never defined \u2014 four public statements inline `diagonal (fun i \u21a6 (\u03c1 i : \u2102))` and the `\u221a\u03c1`/`\u03c1` relation is re-proved inline instead of exposed \u2014 and `sMatrix_apply` ships an unevaluated `(1 : Matrix n n \u2102) i j`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/UnitaryGroup.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Unitarity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/UnitaryGroup.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/QuarkoniaAndExotics/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/LinearAlgebra/UnitaryGroup.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Matrix/UnitaryGroup/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Complex",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Complex",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/WilsonLine.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/Operator.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 25,
+  "trace_truncated": false
+ },
+ "transcript_blob": "1db8ad73a5bb2ac0142f6bb7997598a58f5b31bcd6e145c696de9b78b4d77e4f",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 120371,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 120371,
+  "cache_read_input_tokens": 1152002,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 32,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1663,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1663,
+    "cache_read_input_tokens": 100256,
+    "input_tokens": 2,
+    "output_tokens": 4068,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 26173,
+  "output_tokens_details": {
+   "thinking_tokens": 19712
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
