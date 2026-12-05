@@ -1,0 +1,214 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.5693165000000002,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 197.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 89817,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 89817,
+    "cache_read_input_tokens": 615573,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 22,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1468,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1468,
+      "cache_read_input_tokens": 76847,
+      "input_tokens": 2,
+      "output_tokens": 4191,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 14530,
+    "output_tokens_details": {
+     "thinking_tokens": 9951
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a7cbfc07242ae75856ac7e477efe084ab606770f",
+ "cost_usd": 1.569317,
+ "dedupe_key": "eic/EpsilonEridani|284|21b171724a2d1595dad29a55f0aec28d55919110|correctness|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "ba2e841b0e3605b103420573a8348acb29288ead4fecd76bc9cf3aa88c3c2b84",
+ "diff_sha256": "ba2e841b0e3605b103420573a8348acb29288ead4fecd76bc9cf3aa88c3c2b84",
+ "duration_s": 197.4,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "roadmap FeynmanIntegrals/README.md:364 \"together with a finite type `L` of external legs and an attachment `L \u2192 V(G)`\"; Basic.lean:73-74 `G.graph.degree v + (G.attach \u207b\u00b9' {v}).ncard`; Basic.lean:89 `sum_degree [Finite L]`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/FeynmanGraph/Basic.lean",
+   "fix": "Add a field `legs_finite : Finite L` (or `(L : Type*) [Finite L]`) to the structure and drop the ad-hoc `[Finite L]` in `sum_degree`/`sum_valenceProfile`.",
+   "issue": "`FeynmanGraph` requires `V(graph)` and `E(graph)` finite but not `L` finite; roadmap 0.1 defines a Feynman graph with \"a finite type `L` of external legs\". With infinitely many legs at `v`, `degree v = graph.degree v + (attach \u207b\u00b9' {v}).ncard` drops the leg term to 0 (`Set.ncard` of an infinite set is 0), contradicting the docstring of `degree` on line 71.",
+   "line": 51
+  },
+  {
+   "evidence": "Degree.lean:43-44 definition; `Set.ncard s = Nat.card s` is 0 on infinite `s`; `Graph \u03b1 \u03b2` imposes no local finiteness, so such a graph exists.",
+   "file": "EpsilonEridani/Mathematics/Graph/Degree.lean",
+   "fix": "State the convention truthfully (each of the two `ncard` terms degenerates to 0 separately, so the value is meaningless when `incidenceSet x` is infinite), in both the def docstring and the module docstring.",
+   "issue": "\"It is zero when infinitely many edges are incident to `x`\" (repeated at line 24-25) is false: `degree x = incidenceCount x + (loopSet x).ncard`, so a vertex with infinitely many non-loop incident edges and k \u2265 1 loops has `incidenceCount x = 0` and `degree x = k`.",
+   "line": 41
+  },
+  {
+   "evidence": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Regular.lean:74-75 `def IsRegularOfDegree (k : \u2115) : Prop := \u2200 x \u2208 V(G), (G.incidenceSet x).encard = k`, docstring \"a loop counts once\".",
+   "file": "EpsilonEridani/Mathematics/Graph/Degree.lean",
+   "fix": "Note the differing loop convention in the module docstring (and, if wanted, add the loopless-case bridge lemma relating `IsRegularOfDegree` to `degree`).",
+   "issue": "`Graph.degree` counts a self-loop twice, but the pre-existing `Graph.IsRegularOfDegree` in the same namespace counts a loop once, so `G.IsRegularOfDegree k` does not mean `\u2200 x \u2208 V(G), G.degree x = k` on graphs with loops \u2014 a trap for anyone combining the two.",
+   "line": 43
+  }
+ ],
+ "head_sha": "21b171724a2d1595dad29a55f0aec28d55919110",
+ "merge_base_sha": "a7cbfc07242ae75856ac7e477efe084ab606770f",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 284,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "baec0de62f3e5f4311183b909c2f31d35da922d0019d3d25440a49274543046a",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "correctness",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "1a79533ce6c63c91f3d90a68ed9a134df60c759e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261205T161829Z-284-correctness-ead8ec",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-05T16:18:29Z",
+ "submitted_by": "wdconinc",
+ "summary": "The handshake identities and example degrees are mathematically correct, but `FeynmanGraph` drops the finiteness of the leg type that the roadmap's Convention 2 requires, so `degree` silently undercounts legs on objects the structure admits, and two docstrings state a false degenerate-case convention.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Degree.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/FeynmanGraph/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Regular.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/FeynmanIntegrals/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/FeynmanIntegrals/README.md",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 15,
+  "trace_truncated": false
+ },
+ "transcript_blob": "cb4eb38f7e489b8f246a8a8da0e23f0a0e49a24c116f8f2efed3dba692bdbbd8",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 89817,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 89817,
+  "cache_read_input_tokens": 615573,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 22,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1468,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1468,
+    "cache_read_input_tokens": 76847,
+    "input_tokens": 2,
+    "output_tokens": 4191,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 14530,
+  "output_tokens_details": {
+   "thinking_tokens": 9951
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

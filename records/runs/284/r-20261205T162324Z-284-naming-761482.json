@@ -1,0 +1,243 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.0147405,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 218.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 121899,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 121899,
+    "cache_read_input_tokens": 766431,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 22,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1639,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1639,
+      "cache_read_input_tokens": 99326,
+      "input_tokens": 2,
+      "output_tokens": 3652,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 16497,
+    "output_tokens_details": {
+     "thinking_tokens": 10610
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a7cbfc07242ae75856ac7e477efe084ab606770f",
+ "cost_usd": 2.01474,
+ "dedupe_key": "eic/EpsilonEridani|284|21b171724a2d1595dad29a55f0aec28d55919110|naming|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "ba2e841b0e3605b103420573a8348acb29288ead4fecd76bc9cf3aa88c3c2b84",
+ "diff_sha256": "ba2e841b0e3605b103420573a8348acb29288ead4fecd76bc9cf3aa88c3c2b84",
+ "duration_s": 218.2,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Regular.lean:72-79 `/-- ... parallel edges count separately and a loop counts once. -/ def IsRegularOfDegree (k : \u2115) : Prop := \u2200 x \u2208 V(G), (G.incidenceSet x).encard = k`; Degree.lean:43 `def degree (x : \u03b1) : \u2115 := G.incidenceCount x + (G.loopSet x).ncard`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Degree.lean",
+   "fix": "Either disambiguate the new name (e.g. `Graph.endCount`), or keep `degree` and state the conflict explicitly in its docstring and the module docstring, cross-referencing `Graph.IsRegularOfDegree`/`Graph.IsRegularOfDegree.incidenceCount_eq` and noting that regularity is phrased with `incidenceCount`, not with `degree`.",
+   "issue": "`Graph.degree` puts a second, incompatible meaning of \"degree\" into the `Graph` namespace: TauCeti's `Graph.IsRegularOfDegree k` is `\u2200 x \u2208 V(G), (G.incidenceSet x).encard = k` (\"a loop counts once\"), so after this PR `G.IsRegularOfDegree k` is *not* `\u2200 x \u2208 V(G), G.degree x = k` whenever loops are present. The module docstring mentions `incidenceCount` but never this clash.",
+   "line": 43
+  },
+  {
+   "evidence": "Basic.lean:89-90 and 130-131 vs Degree.lean:108; upstream/mathlib/Mathlib/Combinatorics/SimpleGraph/DegreeSum.lean:101 `theorem sum_degrees_eq_twice_card_edges : \u2211 v, G.degree v = 2 * #G.edgeFinset`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/FeynmanGraph/Basic.lean",
+   "fix": "Rename to `sum_degree_eq_two_mul_ncard_edgeSet_add_card` and `sum_valenceProfile_eq_two_mul_ncard_edgeSet_add_card` (or another spelling of the RHS), matching the `Graph` lemma in this PR.",
+   "issue": "`sum_degree` names only the left-hand side, not the conclusion `= 2 * E(G.graph).ncard + Nat.card L`; the same PR spells the sibling identity out as `Graph.sum_degree_eq_two_mul_ncard_edgeSet`, and Mathlib's analogue is `SimpleGraph.sum_degrees_eq_twice_card_edges`. `sum_valenceProfile` (line 130) has the same defect.",
+   "line": 89
+  },
+  {
+   "evidence": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Regular.lean:126 `finite_edgeSet : E(G').Finite`; Mathlib fields `Mathlib/Order/Northcott.lean:37 finite_le`, `Mathlib/RingTheory/Grassmannian.lean:67 finite_quotient`; naming conventions, \"Predicates as suffixes\" (predicates go in front: `isClosed_Icc`, not `Icc_isClosed`).",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/FeynmanGraph/Basic.lean",
+   "fix": "Rename the fields to `finite_vertexSet` and `finite_edgeSet` (and update the three uses at Basic.lean:67, 69, 105, 116, 133 and the example constructors).",
+   "issue": "Fields `vertexSet_finite` / `edgeSet_finite` invert the predicate-prefix convention; the closest precedent, a structure field of the identical proposition on the same type, is TauCeti's `finite_edgeSet`.",
+   "line": 55
+  },
+  {
+   "evidence": "upstream/mathlib/Mathlib/Data/Finset/Attach.lean:45 `def attach (s : Finset \u03b1) : Finset { x // x \u2208 s }`; also `Mathlib/Data/Multiset/Defs.lean:283`, `Mathlib/Data/Sym/Basic.lean:400`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/FeynmanGraph/Basic.lean",
+   "fix": "Rename the field to `legVertex` (field `legVertex_mem`), and the lemmas to `noEdge_legVertex`, `banana_legVertex`, `bouquet_legVertex`.",
+   "issue": "The field `attach : L \u2192 \u03b1` reuses Mathlib's established `attach` idiom (attaching membership proofs) for an unrelated map, so `G.attach` reads wrong; the derived names `noEdge_attach`, `banana_attach`, `bouquet_attach` and the field `attach_mem` (cf. `Finset.mem_attach`) propagate it.",
+   "line": 59
+  },
+  {
+   "evidence": "Degree.lean:51-52 concludes `G.degree x = G.nonloopIncidenceCount x + 2 * (G.loopSet x).ncard`; upstream/TauCeti/TauCeti/Combinatorics/Graph/Incidence/Basic.lean:104 `theorem nonloopIncidenceCount_add_ncard_loopSet`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Degree.lean",
+   "fix": "Rename to `degree_eq_nonloopIncidenceCount_add_two_mul_ncard_loopSet`.",
+   "issue": "`degree_eq_nonloopIncidenceCount_add_two_mul` truncates mid-term: `two_mul` leaves the multiplicand (`(G.loopSet x).ncard`) unnamed, so the name does not convey the conclusion. TauCeti's sibling spells it out.",
+   "line": 51
+  }
+ ],
+ "head_sha": "21b171724a2d1595dad29a55f0aec28d55919110",
+ "merge_base_sha": "a7cbfc07242ae75856ac7e477efe084ab606770f",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 284,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "467589a44bfd2e085d8466125822d2db9671b0c54e561c48b0235afd80268eae",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "naming",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "1a79533ce6c63c91f3d90a68ed9a134df60c759e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261205T162324Z-284-naming-761482",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-05T16:23:24Z",
+ "submitted_by": "wdconinc",
+ "summary": "Graph.degree contradicts the meaning \"degree\" already has in the Graph namespace (TauCeti's IsRegularOfDegree counts a loop once), and three names depart from the conventions or from their nearest precedent: sum_degree/sum_valenceProfile name only their left-hand side, the finiteness fields invert the predicate-prefix order, and the leg map reuses Mathlib's attach idiom.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Degree.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/FeynmanGraph/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Incidence/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Regular.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Regular.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanDiagrams/TopologyEnumeration.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 18,
+  "trace_truncated": false
+ },
+ "transcript_blob": "812f04bc709ca3b8fb243a8c754e87de2a1271f85affd3c3f714baf1391d4e91",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 121899,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 121899,
+  "cache_read_input_tokens": 766431,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 22,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1639,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1639,
+    "cache_read_input_tokens": 99326,
+    "input_tokens": 2,
+    "output_tokens": 3652,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 16497,
+  "output_tokens_details": {
+   "thinking_tokens": 10610
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
