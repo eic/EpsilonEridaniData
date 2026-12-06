@@ -1,0 +1,152 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.9589249999999998,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 191.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 153369,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 153369,
+    "cache_read_input_tokens": 135410,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 11230,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 11230,
+      "cache_read_input_tokens": 126156,
+      "input_tokens": 2,
+      "output_tokens": 3856,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 14300,
+    "output_tokens_details": {
+     "thinking_tokens": 12330
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "67c886d54a293d361d27e4d1a4dad18ca23a95a4",
+ "cost_usd": 1.958925,
+ "dedupe_key": "eic/EpsilonEridani|246|e3dede477753236e30fa212380090e1720221203|generality|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "10fb92c67a947d483c8d6fc9714fa0562787bcbf702e49a649332183e676d46d",
+ "diff_sha256": "10fb92c67a947d483c8d6fc9714fa0562787bcbf702e49a649332183e676d46d",
+ "duration_s": 191.2,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 88: `theorem tIntegrate_eq_zero_of_ge (h : tHi \u2264 tLo) (f : \u211d \u2192 \u211d) : tIntegrate tLo tHi f = 0`, which holds for all `f`, so the map is constant on a degenerate range.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Diffractive/TIntegration.lean",
+   "fix": "Drop `h` and case split: `rcases lt_or_ge tLo tHi` \u2014 the first branch is the current proof, the second takes `hinj (by simp [tIntegrate_eq_zero_of_ge h] : tIntegrate tLo tHi 0 = tIntegrate tLo tHi (fun _ => 1))` to a contradiction. Signature: `theorem tIntegrate_not_injective (tLo tHi : \u211d) : \u00acFunction.Injective (tIntegrate tLo tHi)`.",
+   "issue": "`tIntegrate_not_injective` assumes `h : tLo < tHi`, but the conclusion holds for every range: when `tHi \u2264 tLo`, `tIntegrate_eq_zero_of_ge` (line 88) makes `tIntegrate tLo tHi` constantly `0`, so it is not injective either (`0` and `fun _ => 1` collide). The headline non-injectivity statement is therefore weaker than it needs to be.",
+   "line": "379"
+  },
+  {
+   "evidence": "Line 88 `tIntegrate_eq_zero_of_ge` applies to the subtraction profile directly; by contrast `tIntegrate_normalizedExpProfile_eq_one` (line 300) and `exists_continuous_not_ae_eq_zero_tIntegrate_eq_zero` (line 369) genuinely need `tLo < tHi` and should keep it.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Diffractive/TIntegration.lean",
+   "fix": "Remove `h` and case split, using `tIntegrate_eq_zero_of_ge` in the degenerate branch and the current proof otherwise; downstream uses (`exists_continuous_not_ae_eq_zero_tIntegrate_eq_zero`, line 374) keep their own `h` and are unaffected.",
+   "issue": "Same over-restriction in `tIntegrate_normalizedExpProfile_sub_eq_zero`: the kernel-membership conclusion `tIntegrate tLo tHi (fun t => \u2026 - \u2026) = 0` is immediate from `tIntegrate_eq_zero_of_ge` when `tHi \u2264 tLo`, so `h : tLo < tHi` is not needed for the statement.",
+   "line": "306"
+  }
+ ],
+ "head_sha": "e3dede477753236e30fa212380090e1720221203",
+ "merge_base_sha": "67c886d54a293d361d27e4d1a4dad18ca23a95a4",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 246,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "49ac331cb2c7da92585fa11ccd073db83a20047b0aaab84e17d1d20b77374440",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "1a79533ce6c63c91f3d90a68ed9a134df60c759e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261206T012829Z-246-generality-8062e5",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-06T01:28:29Z",
+ "submitted_by": "wdconinc",
+ "summary": "The file is generally at the right level: general lemmas are proved first and the exponential/normalised cases are derived from them, with no unused hypotheses. Two statements, however, assume `tLo < tHi` where they hold unconditionally, the degenerate range being covered by `tIntegrate_eq_zero_of_ge`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive/TIntegration.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "c0ce70f16f6818137171bd8774adaac39336d07ce3a2dc347e8898828fcfc8f0",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 153369,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 153369,
+  "cache_read_input_tokens": 135410,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11230,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 11230,
+    "cache_read_input_tokens": 126156,
+    "input_tokens": 2,
+    "output_tokens": 3856,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 14300,
+  "output_tokens_details": {
+   "thinking_tokens": 12330
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
