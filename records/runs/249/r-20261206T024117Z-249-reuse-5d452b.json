@@ -1,0 +1,315 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 3.3136119999999987,
+   "model": "claude-opus-5",
+   "returncode": 0,
+   "secs": 224.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 164082,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 164082,
+    "cache_read_input_tokens": 2443694,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 54,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1827,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1827,
+      "cache_read_input_tokens": 134097,
+      "input_tokens": 2,
+      "output_tokens": 3458,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 18027,
+    "output_tokens_details": {
+     "thinking_tokens": 10566
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "c942c1553b391a1baa670a0388fb35a74b6b629b",
+ "cost_usd": 3.313612,
+ "dedupe_key": "eic/EpsilonEridani|249|8bd705e7125f1a6c0d3949ffdeb7e5219be42858|reuse|claude-opus-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "d65bc42b07cf80da149fffd4888e9698a026aa554894c7da81ad4ad3474dcc55",
+ "diff_sha256": "d65bc42b07cf80da149fffd4888e9698a026aa554894c7da81ad4ad3474dcc55",
+ "duration_s": 224.5,
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`@[simp] theorem sin_neg (\u03b8 : Angle) : sin (-\u03b8) = -sin \u03b8` and `@[simp] theorem cos_neg (\u03b8 : Angle) : cos (-\u03b8) = cos \u03b8`; the new proof is literally `rw [cos_neg, sin_neg, mul_neg, neg_mul]`.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/Trigonometric/Angle.lean",
+   "fix": "Delete the module and close `AzimuthalFrame.sum_mul_cos_add_mul_sin_negOrientation` directly: `refine Finset.sum_congr rfl fun i _ => ?_; simp [zsmul_azimuth_add_zsmul_azimuth_negOrientation_eq_neg]` (the `-B i * sin` form follows from `mul_neg`/`neg_mul`, also simp).",
+   "issue": "`mul_cos_neg_add_mul_sin_neg` is a composite of Mathlib's `Real.Angle.cos_neg` and `Real.Angle.sin_neg`, both `@[simp]` (upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Trigonometric/Angle.lean:307,331), so `by simp` proves it; `sum_mul_cos_neg_add_mul_sin_neg` is just `Finset.sum_congr rfl` over it. The whole 44-line module adds no content over existing simp lemmas.",
+   "line": "32"
+  },
+  {
+   "evidence": "Each proof is `rw [azimuth_def, Orientation.oangle_*]` (lines 153-185); grep for `azimuth_zero`, `azimuth_smul_of_pos`, `azimuth_neg`, `azimuth_eq_zero_of_referenceDirection_eq_zero` in ./code returns only their own declaration sites and the module docstring.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/SIDIS/AzimuthalFrame.lean",
+   "fix": "Drop these four; users reach them in one step via `azimuth_def` plus the Mathlib lemma. Keep the ones that are used or add real content (`azimuth_referenceDirection`, `inner_eq_norm_mul_norm_mul_cos_azimuth`, `areaForm_eq_norm_mul_norm_mul_sin_azimuth`, `azimuth_negOrientation`, the coordinate forms).",
+   "issue": "Parallel API over `Orientation.oangle`: `azimuth_zero` (= `Orientation.oangle_zero_right`, Mathlib Oriented/Basic.lean:72), `azimuth_eq_zero_of_referenceDirection_eq_zero` (= `oangle_zero_left`, :68), `azimuth_smul_of_pos` (= `oangle_smul_right_of_pos`, :259) and `azimuth_neg` (= `oangle_neg_right`, :186) are one-`rw` restatements under `azimuth_def`, and none of the four has a consumer in the PR or the repo.",
+   "line": "153"
+  }
+ ],
+ "head_sha": "8bd705e7125f1a6c0d3949ffdeb7e5219be42858",
+ "merge_base_sha": "c942c1553b391a1baa670a0388fb35a74b6b629b",
+ "mode": "commit",
+ "model": "claude-opus-5",
+ "pr": 249,
+ "prices_sha": "bb78c23f3775",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "10254c362228110bc767244a84f8f9b7d426da44997576e52eae40220311aef1",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "1a79533ce6c63c91f3d90a68ed9a134df60c759e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261206T024117Z-249-reuse-5d452b",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-06T02:41:17Z",
+ "submitted_by": "wdconinc",
+ "summary": "The core material (oriented-angle sine lemmas, light-front longitudinal boosts, the Trento frame) is genuinely new and reuses upstream API. Two thin-wrapper layers are redundant: a new Real.Angle module whose content is Mathlib's cos_neg/sin_neg simp lemmas, and several azimuth lemmas that restate Mathlib Orientation.oangle lemmas with no consumer.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/InnerProductSpace/PiL2.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/InnerProductSpace/PiL2.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/SpaceAndTime/Space/Module.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Relativity/LorentzGroup/Boosts/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Geometry/Euclidean/Angle/Oriented/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/InnerProductSpace/TwoDim.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Geometry/Euclidean/Angle/Oriented",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Exclusive/Kinematics/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/TMD/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/SIDIS/Asymmetries/Harmonics.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/LightFront.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Relativity/LorentzGroup/Boosts/Apply.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/InnerProductSpace/Orientation.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Trigonometric/Angle.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/SIDIS/AzimuthalFrame.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/SIDIS/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Polarized/Kinematics.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Exclusive/DVCS/Interference.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/LightFront.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Relativity",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Geometry/Euclidean/Angle/Oriented/Basic.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 37,
+  "trace_truncated": false
+ },
+ "transcript_blob": "0cf815b6b8cfa2a82cc939336825069eaef42a6822c73253372dbe27b98aba4c",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 164082,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 164082,
+  "cache_read_input_tokens": 2443694,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 54,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1827,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1827,
+    "cache_read_input_tokens": 134097,
+    "input_tokens": 2,
+    "output_tokens": 3458,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 18027,
+  "output_tokens_details": {
+   "thinking_tokens": 10566
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
