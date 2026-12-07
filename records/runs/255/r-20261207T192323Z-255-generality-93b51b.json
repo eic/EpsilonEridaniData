@@ -1,0 +1,89 @@
+{
+ "arm": "shadow:agy-gemini-4-hydrogen-xhigh",
+ "attempts": [
+  {
+   "cost_estimated": true,
+   "cost_usd": 0.908075,
+   "model": "gemini-4-hydrogen-xhigh",
+   "returncode": 0,
+   "secs": 360.3,
+   "usage": {
+    "cache_read_tokens": 4033470,
+    "input_tokens": 254650,
+    "output_tokens": 80742,
+    "thinking_tokens": 76060,
+    "total_tokens": 335392
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "cost_estimated": true,
+ "cost_usd": 0.908075,
+ "dedupe_key": "eic/EpsilonEridani|255|5bac586b9365219f2f36ee676ad18eb9ae233cfa|generality|gemini-4-hydrogen-xhigh|30e3cfe49d22c07d|shadow:agy-gemini-4-hydrogen-xhigh|1",
+ "diff_blob": "934470db7e4a7f9919da0731ab3e7bccfca110e5fa1dc237c4767ddb3f35cc7d",
+ "diff_sha256": "934470db7e4a7f9919da0731ab3e7bccfca110e5fa1dc237c4767ddb3f35cc7d",
+ "duration_s": 360.3,
+ "effort": "xhigh",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 399 (`photonWaveFunctionSqL_zero_virtuality`) and 963 (`continuousAt_photonWaveFunctionSqT_zero_virtuality`) carry no `hz` hypothesis; for `z \u2209 Icc 0 1` and `m = 0`, `z * (1 - z) * Q2 \u2264 0` on `Ici 0`, and for `m \u2260 0`, `ContinuousAt.photonWaveFunctionSqL` applies.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Drop `hz : z \u2208 Icc 0 1` to state `ContinuousWithinAt (fun Q2 \u21a6 photonWaveFunctionSqL Nc \u03b1em e m Q2 z r) (Ici 0) 0` (and its radial counterpart), handling `z \u2209 Icc 0 1` via `m = 0` vs `m \u2260 0`.",
+   "issue": "`continuousWithinAt_photonWaveFunctionSqL_zero_virtuality` assumes `(hz : z \u2208 Icc 0 1)`, which is unused mathematically because `z \u2209 Icc 0 1` gives `\u03b5 = 0` identically on `Ici 0` when `m = 0`, and `\u03b5 = |m| > 0` at `Q2 = 0` when `m \u2260 0`.",
+   "line": 1018
+  },
+  {
+   "evidence": "Line 974 already proves `photonWaveFunctionSqLRadial_le_mul_sqrt_div` radially, yet line 1018 squeezes `photonWaveFunctionSqL`; line 963 repeats `rcases eq_or_ne r 0` and lines 939\u2013956 repeat `(photonEpsilon_nonneg m Q2 z).eq_or_lt` directly on the vector functions.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/PhotonWaveFunction.lean",
+   "fix": "Prove `continuousAt_photonWaveFunctionSq{T,L}Radial`, `continuousOn_photonWaveFunctionSq{T,L}Radial` (on `Ioi 0` or `{0}\u1d9c`), `continuousAt_photonWaveFunctionSqTRadial_zero_virtuality`, and `continuousWithinAt_photonWaveFunctionSqLRadial_zero_virtuality` first (reusing `photonWaveFunctionSqLRadial_le_mul_sqrt_div`), and derive the vector theorems via `photonWaveFunctionSq{T,L}_eq_radial_norm`.",
+   "issue": "Unlike lines 244\u2013921, `continuousAt_photonWaveFunctionSq{T,L}` (lines 924, 932), `continuousOn_photonWaveFunctionSq{T,L}` (lines 939, 950), `continuousAt_photonWaveFunctionSqT_zero_virtuality` (line 963), and `continuousWithinAt_photonWaveFunctionSqL_zero_virtuality` (line 1018) are proved only on the vector functions, repeating the `\u03b5 = 0`/`r = 0` splits and `Q2 \u2192 0\u207a` squeeze on `\u2016r\u2016` instead of deriving from radial statements.",
+   "line": 924
+  },
+  {
+   "evidence": "Lines 375 (`besselK_one_half`) and 421 (`besselK_le_sqrt_mul_exp_neg`) take arbitrary `x : \u211d` and vanish at `x = 0`; in line 433, `sq_sqrt (by positivity)` already closes `0 \u2264 \u03c0 / (2 * x)` from `0 \u2264 x`.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "fix": "Weaken the hypothesis to `(hx : 0 \u2264 x)`: `theorem besselK_sq_le_div_mul_exp_neg {\u03bd : \u211d} (h\u03bd : |\u03bd| \u2264 1 / 2) {x : \u211d} (hx : 0 \u2264 x) : besselK \u03bd x ^ 2 \u2264 \u03c0 / (2 * x) * exp (-(2 * x))`.",
+   "issue": "`besselK_sq_le_div_mul_exp_neg` assumes `(hx : 0 < x)` even though `x = 0` satisfies `0 \u2264 0` with the exact same proof body, contradicting the domain convention of `besselK_le_sqrt_mul_exp_neg` directly above it.",
+   "line": 428
+  },
+  {
+   "evidence": "Lines 34\u201335 state statements on `\u211d` omit domain hypotheses where `0` is harmless; at `PhotonWaveFunction.lean:541\u2013543` and `:567\u2013569`, both callers handle `\u03c1 \u2264 0` by `photonWaveFunctionSq{T,L}Radial_of_nonpos` and `positivity` solely because of `hb : 0 < b`.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/BesselK/Basic.lean",
+   "fix": "Drop `(hb : 0 < b)` in `mul_besselK_sq_le_add_inv_sq_mul_exp_neg` (handling `b \u2264 0` via `besselK_of_nonpos` and `positivity`), and remove the `rcases le_or_gt \u03c1 0` splits in `PhotonWaveFunction.lean` lines 541 and 567.",
+   "issue": "`mul_besselK_sq_le_add_inv_sq_mul_exp_neg` assumes `(hb : 0 < b)`, forcing both `photonWaveFunctionSqTRadial_le_add_inv_sq_mul_exp_neg` and `photonWaveFunctionSqLRadial_le_add_inv_sq_mul_exp_neg` to duplicate an `le_or_gt \u03c1 0` branch even though `b \u2264 0` makes `besselK \u03bd (a * b) = 0 \u2264 RHS`.",
+   "line": 533
+  }
+ ],
+ "head_sha": "5bac586b9365219f2f36ee676ad18eb9ae233cfa",
+ "merge_base_sha": "ae2219c568ae3728cef20aaae1b306d92ab958e6",
+ "mode": "manual",
+ "model": "gemini-4-hydrogen-xhigh",
+ "pr": 255,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "61b7d13b6677773808809fec84a9d328bea161cad50b4ad66d92d7b3941140b0",
+ "provider": "agy",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261207T192323Z-255-generality-93b51b",
+ "schema": "epsiloneridani.run/v1",
+ "source": "shadow",
+ "started_at": "2026-12-07T19:23:23Z",
+ "submitted_by": "wdconinc",
+ "summary": "Most of the new Bessel and wave-function API sits at the right level, but four issues remain: an unnecessary `[0, 1]` hypothesis on the longitudinal real-photon limit, four continuity/limit theorems proved only in vector form instead of radial-first, and two overly strong positivity hypotheses in `BesselK/Basic.lean`.",
+ "transcript_blob": "b4a0444843bca7b564d4f541131d99e5d7e0ba734c15644f2fd8d07f86d7d423",
+ "usage": {
+  "cache_read_tokens": 4033470,
+  "input_tokens": 254650,
+  "output_tokens": 80742,
+  "thinking_tokens": 76060,
+  "total_tokens": 335392
+ },
+ "verdict": "request_changes"
+}
