@@ -1,0 +1,158 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7590042,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 50.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 79215,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 79215,
+    "cache_read_input_tokens": 113361,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2256,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2256,
+      "cache_read_input_tokens": 54479,
+      "input_tokens": 2,
+      "output_tokens": 2770,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5129,
+    "output_tokens_details": {
+     "thinking_tokens": 3018
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "cost_usd": 0.759004,
+ "dedupe_key": "eic/EpsilonEridani|235|5646292682760ad9dcd6ea0dd9bf91aaf90910dc|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|3",
+ "diff_blob": "c591cbee064ce890ed3954e44095542d0f689647bb2d4119273fc854591c6117",
+ "diff_sha256": "c591cbee064ce890ed3954e44095542d0f689647bb2d4119273fc854591c6117",
+ "duration_s": 50.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "In this file, `sMatrix_mem_unitaryGroup_iff_isHermitian` has to rewrite with `(isHermitian_phaseSpaceMatrix \u03c1).eq` explicitly; `phaseSpaceMatrix` is a plain `noncomputable def` with no `@[expose]`.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Unitarity.lean",
+   "fix": "Add `@[simp] theorem conjTranspose_phaseSpaceMatrix (\u03c1) : (phaseSpaceMatrix \u03c1)\u1d34 = phaseSpaceMatrix \u03c1 := (isHermitian_phaseSpaceMatrix \u03c1).eq`.",
+   "issue": "`phaseSpaceMatrix` is opaque, so Mathlib's simp lemma `diagonal_conjTranspose` cannot fire on it, and the only conjugate-transpose fact is the non-simp `isHermitian_phaseSpaceMatrix`. A consumer simplifying `(T\u207b\u00b9 + I \u2022 phaseSpaceMatrix \u03c1)\u1d34`, for example the K-matrix layer, has to apply `.eq` by hand.",
+   "line": 122
+  },
+  {
+   "evidence": "`conjTranspose_sMatrix` passes `(isHermitian_sqrtPhaseSpaceMatrix \u03c1).eq` to `simp only` by hand.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Unitarity.lean",
+   "fix": "Add `@[simp] theorem conjTranspose_sqrtPhaseSpaceMatrix (\u03c1) : (sqrtPhaseSpaceMatrix \u03c1)\u1d34 = sqrtPhaseSpaceMatrix \u03c1 := (isHermitian_sqrtPhaseSpaceMatrix \u03c1).eq`, and use it in `conjTranspose_sMatrix`.",
+   "issue": "`sqrtPhaseSpaceMatrix` has the same gap: there is no simp lemma for `(sqrtPhaseSpaceMatrix \u03c1)\u1d34`, and since the definition is opaque, `simp` cannot get to it through `phaseSpaceMatrix` either.",
+   "line": 147
+  }
+ ],
+ "head_sha": "5646292682760ad9dcd6ea0dd9bf91aaf90910dc",
+ "merge_base_sha": "b4e9a408ccf864ee810f4d11639b77a6943cc43e",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 235,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "2fc367d31e866b461a664e45907479453a0e8f4ce4eb386f9f0b2de60c569c54",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 3,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261208T064549Z-235-api-design-d75594",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-08T06:45:49Z",
+ "submitted_by": "wdconinc",
+ "summary": "The new opaque `phaseSpaceMatrix` and `sqrtPhaseSpaceMatrix` have no `@[simp]` conjugate-transpose lemma, so `simp` cannot reduce `(phaseSpaceMatrix \u03c1)\u1d34` even though every unitarity statement here is built from `\u1d34`. The rest of the surface is minimal, hidden behind `(rfl)` `_def` lemmas, correctly annotated, and duplicates nothing in Mathlib, TauCeti or Physlib.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/UnitaryGroup.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "72e65d894e8b1cc1c0642246dcfc6ef4a28225292741b5f978a81021719bd09b",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 79215,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 79215,
+  "cache_read_input_tokens": 113361,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2256,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2256,
+    "cache_read_input_tokens": 54479,
+    "input_tokens": 2,
+    "output_tokens": 2770,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5129,
+  "output_tokens_details": {
+   "thinking_tokens": 3018
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
