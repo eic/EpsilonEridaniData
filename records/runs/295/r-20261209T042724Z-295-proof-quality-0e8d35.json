@@ -1,0 +1,185 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6271326,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 68.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 58071,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 58071,
+    "cache_read_input_tokens": 93463,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1337,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1337,
+      "cache_read_input_tokens": 43424,
+      "input_tokens": 2,
+      "output_tokens": 2757,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7192,
+    "output_tokens_details": {
+     "thinking_tokens": 3726
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "93919ab21ddbfa6419b016feec9ab4f1829ef056",
+ "cost_usd": 0.627133,
+ "dedupe_key": "eic/EpsilonEridani|295|5e9d74a5b88265446c3aed25a9f9b152e3451668|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "20e802d68f7b841047a18e1bbf8c0b16ab3b3bf2054514730cee29a25e952613",
+ "diff_sha256": "20e802d68f7b841047a18e1bbf8c0b16ab3b3bf2054514730cee29a25e952613",
+ "duration_s": 68.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib/Algebra/GroupWithZero/Units/Basic.lean:119 `theorem inverse_mul_cancel_left (x y : M\u2080) (h : IsUnit x) : x\u207b\u00b9\u02b3 * (x * y) = y`.",
+   "file": "EpsilonEridani/Mathematics/InnerProductSpace/Tikhonov.lean",
+   "fix": "Prove the reverse direction with `Ring.inverse_mul_cancel_left _ _ (R.isUnit_adjoint_comp_add_smul_one h\u03bc)` (or add a left-inverse lemma `Ring.inverse T \u2218L T = 1`) and delete `hinj`.",
+   "issue": "`hinj` proves injectivity of `R\u2020 R + \u03bc` again from the norm lower bound and cancels `\u03bc`, ignoring the `IsUnit` already proved in `isUnit_adjoint_comp_add_smul_one`. The same bound-then-cancel step is repeated at lines 208-212.",
+   "line": 104
+  },
+  {
+   "evidence": "Lines 102-103 and 204-205 are the same `rw [\u2190 comp_apply, R.adjoint_comp_add_smul_one_comp_tikhonovInverse h\u03bc]` proof.",
+   "file": "EpsilonEridani/Mathematics/InnerProductSpace/Tikhonov.lean",
+   "fix": "Add one `@[simp]` lemma `adjoint_comp_add_smul_one_apply_tikhonovInverse_apply` and use it in both places.",
+   "issue": "The `key` statement `(R\u2020 R + \u03bc)(R_\u03bc\u207b\u00b9 y) = R\u2020 y` is restated and reproved here, after already appearing at line 102. The pointwise lemma `adjoint_apply_apply_tikhonovInverse_apply_add_smul` states the same fact.",
+   "line": 204
+  },
+  {
+   "evidence": "Line 203 `he : (R\u2020 \u2218L R + \u03bc \u2022 1) e = -(\u03bc \u2022 v)`; line 217 `he : R_\u03bc\u207b\u00b9 (R (R\u2020 w)) - R\u2020 w = R_\u03bc\u207b\u00b9 (-(\u03bc \u2022 w))`. These are the same identity applied to `v` and to `R\u2020 w`.",
+   "file": "EpsilonEridani/Mathematics/InnerProductSpace/Tikhonov.lean",
+   "fix": "State `tikhonovInverse_comp_sub_one (h\u03bc) : R.tikhonovInverse \u03bc \u2218L R - 1 = -(\u03bc : \ud835\udd5c) \u2022 Ring.inverse (R\u2020 \u2218L R + (\u03bc : \ud835\udd5c) \u2022 1)` and derive both bias bounds from it.",
+   "issue": "The bias identity `R_\u03bc\u207b\u00b9 R - 1 = -\u03bc (R\u2020 R + \u03bc)\u207b\u00b9` is hidden: both `he` blocks (lines 203 and 217) work it out inline in different forms, line 217 through `linear_combination (norm := module)`.",
+   "line": 203
+  },
+  {
+   "evidence": "Lines 136-137, 209 and 227 of the diff.",
+   "file": "EpsilonEridani/Mathematics/InnerProductSpace/Tikhonov.lean",
+   "fix": "Replace with one `simp [inner_sub_left, inner_add_left, inner_smul_left, adjoint_inner_left]` and `simp [norm_smul, abs_of_pos h\u03bc]`, or remove these steps once the bias lemma above exists.",
+   "issue": "Fragile named-rewrite chains: six inner-product rewrites followed by `simp only` (line 136), and the chain `norm_neg, norm_smul, norm_ofReal, abs_of_pos h\u03bc` repeated at lines 209 and 227.",
+   "line": 136
+  },
+  {
+   "evidence": "Lines 239-244. The statement does not involve Tikhonov at all.",
+   "file": "EpsilonEridani/Mathematics/InnerProductSpace/Tikhonov.lean",
+   "fix": "Move it out as a standalone lemma (e.g. `apply_starProjection_orthogonal_ker`) and call it from `tendsto_tikhonovInverse_apply_apply`.",
+   "issue": "`hRp` buries a general fact, `R (R.ker\u15ee.starProjection x) = R x`, inside the consistency proof, proved by a four-step rewrite through `orthogonal_orthogonal_eq_closure` and `submodule_topologicalClosure_eq`.",
+   "line": 239
+  },
+  {
+   "evidence": "Mathlib/Analysis/Normed/Operator/Basic.lean:245 `theorem le_of_opNorm_le {c : \u211d} (h : \u2016f\u2016 \u2264 c) (x : E) : \u2016f x\u2016 \u2264 c * \u2016x\u2016`.",
+   "file": "EpsilonEridani/Mathematics/InnerProductSpace/Tikhonov.lean",
+   "fix": "Use `by simpa using le_of_opNorm_le _ (R.norm_tikhonovInverse_comp_sub_one_le h\u03bc) (p - (R\u2020) w)`.",
+   "issue": "`h1` reaches a stock bound through `le_opNorm` plus `simpa using mul_le_mul_of_nonneg_right ...`.",
+   "line": 265
+  }
+ ],
+ "head_sha": "5e9d74a5b88265446c3aed25a9f9b152e3451668",
+ "merge_base_sha": "93919ab21ddbfa6419b016feec9ab4f1829ef056",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 295,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "1b5c5e7513216ff6bee83c257255c6486015ead6ade1d76973e11c159e5931e3",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261209T042724Z-295-proof-quality-0e8d35",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-09T04:27:24Z",
+ "submitted_by": "wdconinc",
+ "summary": "Proofs compile but repeat the same reasoning in several places (normal equation, injectivity of the shift, the bias identity) and leave reusable facts as inline `have`s with long chains of named rewrites. Factor these into lemmas and use the `IsUnit` result the file already proves.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/InnerProductSpace",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Normed/Operator",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/InnerProductSpace/Tikhonov.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3496e5db4785d8512d0332ee7cda7a90c3e127165586d4b22bd19ea87f7f9e2c",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 58071,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 58071,
+  "cache_read_input_tokens": 93463,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1337,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1337,
+    "cache_read_input_tokens": 43424,
+    "input_tokens": 2,
+    "output_tokens": 2757,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7192,
+  "output_tokens_details": {
+   "thinking_tokens": 3726
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
