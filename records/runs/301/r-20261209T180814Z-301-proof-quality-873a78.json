@@ -1,0 +1,182 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6933272,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 36.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 70877,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 70877,
+    "cache_read_input_tokens": 198776,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3504,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3504,
+      "cache_read_input_tokens": 49713,
+      "input_tokens": 2,
+      "output_tokens": 1844,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4325,
+    "output_tokens_details": {
+     "thinking_tokens": 1344
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "789e41c1506fd7ae7a7372ca2c2c80a0158db1e0",
+ "cost_usd": 0.693327,
+ "dedupe_key": "eic/EpsilonEridani|301|72cd8cd4be788792c5a4cf558cca623a4ff86aa0|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "a77eb9aad754094a9ca305d3b2fd7a67ee1e390a9b6ed969bcb77cb44d9f0d86",
+ "diff_sha256": "a77eb9aad754094a9ca305d3b2fd7a67ee1e390a9b6ed969bcb77cb44d9f0d86",
+ "duration_s": 36.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib/Algebra/Module/Defs.lean:109 `theorem smul_add_one_sub_smul ... r \u2022 m + (1 - r) \u2022 m = m := by rw [\u2190 add_smul, add_sub_cancel, one_smul]`; Observable/Recombination.lean:352 `simp [smul_add_one_sub_smul]`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Recombination.lean",
+   "fix": "Delete both `hsum` definitions and use `smul_add_one_sub_smul` directly, as `isCollinearExact_eScheme` already does.",
+   "issue": "`hsum : z \u2022 p + (1 - z) \u2022 p = p` re-proves Mathlib's `smul_add_one_sub_smul`, here and again at line 303 in `isCollinearExactOn_e0Scheme`, using the same three-lemma proof as Mathlib.",
+   "line": 168
+  },
+  {
+   "evidence": "grep `spatialNorm_eq_abs_energy_of_massless` finds Recombination.lean:182 (`abs_of_nonneg hp.2`), :305 (`abs_of_pos hE`), :392 (`abs_of_pos hE`).",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Recombination.lean",
+   "fix": "Add `Frame.spatialNorm_eq_energy_of_massless (hg) (hp : g p p = 0) (hE : 0 \u2264 F.energy p) : F.spatialNorm p = F.energy p` to Frame/Basic.lean and use it at all three sites.",
+   "issue": "The step `F.spatialNorm_eq_abs_energy_of_massless hg hp` plus `abs_of_nonneg`/`abs_of_pos` is repeated three times (lines 182, 305, 392). The reusable fact behind it, that a massless momentum of nonnegative energy has spatial norm equal to its energy, never becomes a lemma.",
+   "line": 182
+  },
+  {
+   "evidence": "Frame/Basic.lean marks all of these `@[simp]`: lines 119\u2013120 `energy_n`, 165\u2013166 `energy_spatialPart`, 169\u2013170 `spatialPart_n`, 177\u2013178 `spatialPart_spatialPart`, 232\u2013233 `spatialNorm_n`, 237\u2013238 `spatialNorm_spatialPart`, 245\u2013246 `spatialNorm_smul`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Recombination.lean",
+   "fix": "Replace each chain with `simp [pScheme_merge/e0Scheme_merge, (Real.sqrt_pos.2 F.timelike).ne']` or similar, keeping at most one targeted `rw`.",
+   "issue": "Brittle chains of named-lemma rewrites, where every lemma used (`energy_n`, `energy_spatialPart`, `spatialPart_n`, `spatialPart_spatialPart`, `spatialNorm_spatialPart`, `spatialNorm_smul`, `spatialNorm_n`) is already `@[simp]`. Sites: `energy_pScheme_merge` (97), `spatialPart_pScheme_merge` (104), `energy_e0Scheme_merge` (202, nine rewrites), `spatialPart_e0Scheme_merge` (209), `spatialNorm_e0Scheme_merge` (217), `hk` in `isAdditive_e0Scheme_iff` (~269), and Witness.lean `pScheme_merge_backToBack_restFrameWit` (71) and `e0Scheme_merge_backToBack_restFrameWit` (79, ten rewrites).",
+   "line": 202
+  },
+  {
+   "evidence": "Recombination.lean:233\u2013236; `spatialNorm_e0Scheme_merge` (line 217) already gives the merged spatial norm as `|E(a+b)|`, which is the fact this proof re-derives by hand.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Recombination.lean",
+   "fix": "State the key identity as a `have`, e.g. `g m_s m_s = -(E(a+b))^2` from `spatialNorm_e0Scheme_merge`, then close with `linarith`/`nlinarith`. Or reuse `spatialNorm_e0Scheme_merge` together with `spatialNorm_eq_sqrt_energy_sq_sub`.",
+   "issue": "`apply_e0Scheme_merge_self_eq_zero` hides its reasoning behind the `rw` trick `\u2190 neg_neg (g (F.spatialPart (a + b)) _), \u2190 hsq`, followed by `field_simp` and `linarith`. A reader cannot see that the proof is `E\u00b2 - (E/|s|)\u00b2\u00b7|s|\u00b2 = 0`.",
+   "line": 234
+  }
+ ],
+ "head_sha": "72cd8cd4be788792c5a4cf558cca623a4ff86aa0",
+ "merge_base_sha": "789e41c1506fd7ae7a7372ca2c2c80a0158db1e0",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 301,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "70f8e9b1f3727a7f3d069609361baa86cfa5a752b21a9ed6335e92ef112e495a",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261209T180814Z-301-proof-quality-873a78",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-09T18:08:14Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs re-prove a Mathlib lemma in two places, copy the 'massless with nonnegative energy gives spatial norm = energy' step three times instead of factoring it out, and use long named-lemma `rw` chains where every lemma involved is already `@[simp]`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Observable/Recombination.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "2af2db9f3257264054f79a093991f7a1ebb998c76b3817e3744f445d8e8f4f81",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 70877,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 70877,
+  "cache_read_input_tokens": 198776,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3504,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3504,
+    "cache_read_input_tokens": 49713,
+    "input_tokens": 2,
+    "output_tokens": 1844,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4325,
+  "output_tokens_details": {
+   "thinking_tokens": 1344
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
