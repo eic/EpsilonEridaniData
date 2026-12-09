@@ -1,0 +1,179 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.3740839999999999,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 54.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 149595,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 149595,
+    "cache_read_input_tokens": 252420,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 5291,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 5291,
+      "cache_read_input_tokens": 125920,
+      "input_tokens": 2,
+      "output_tokens": 3758,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6340,
+    "output_tokens_details": {
+     "thinking_tokens": 3195
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "06a122074be5f2683362bb2179b8fbabf07d02b7",
+ "cost_usd": 1.374084,
+ "dedupe_key": "eic/EpsilonEridani|298|74a6b26155e067e2a10c2479bc4627304c1fcd06|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "266c5562da6de26f202a13620826053b07f5ae2a6ac59c1608350c04eff3dd5d",
+ "diff_sha256": "266c5562da6de26f202a13620826053b07f5ae2a6ac59c1608350c04eff3dd5d",
+ "duration_s": 54.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Breit.lean `IsBreit.spatialPart_p`: `show c * g (pTransverse g K) (pTransverse g K) / (c * (c * g ...)) * c = 1 by field_simp`; Frame/Basic.lean:336 `spatialPart_eq_of_n_eq_smul`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Breit.lean",
+   "fix": "Show `F.spatialPart (pTransverse g K) = 0` from `hn`, `hc.ne'` and `spatialPart_n` (or `ker_spatialPart`). Then rewrite `K.p = pTransverse g K + (g K.p K.q / g K.q K.q) \u2022 K.q` (from `pTransverse_eq_sub_smul`) and finish with `map_add`, `map_smul` and `hF.spatialPart_q`.",
+   "issue": "`IsBreit.spatialPart_p` cancels the rescaling factor `c` by hand: it is a 13-step `rw` with an inline `show c * G / (c * (c * G)) * c = 1 by field_simp`. This repeats what `Frame.spatialPart_eq_of_n_eq_smul` already does and hides why the result holds.",
+   "line": 0
+  },
+  {
+   "evidence": "Frame/Basic.lean:327 `energy_eq_of_n_eq_smul_of_pos`; Longitudinal.lean:239 `Q2_mul_pTransverse_self` is the division-free form that `hT` is derived from inline.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Breit.lean",
+   "fix": "Add `hT` as a lemma next to `Q2_mul_pTransverse_self` in Tensors/Longitudinal.lean. Then prove `energy_p` by reducing to the frame with `n = p_T`, either through `hF.energy_eq (isBreit_breit ..)` or directly with `energy_apply`, `apply_p_pTransverse` and `Real.div_sqrt`.",
+   "issue": "`IsBreit.energy_p` uses a 16-lemma `rw` chain (`map_smul \u00d73, smul_eq_mul \u00d73, \u2190 mul_assoc, Real.sqrt_mul, Real.sqrt_mul_self, mul_div_mul_left, Real.div_sqrt`) to cancel `c`. `Frame.energy_eq_of_n_eq_smul_of_pos` already covers this. The proof also hides the reusable identity `hT : g p_T p_T = M\u00b2 + (p\u00b7q)\u00b2/Q\u00b2`.",
+   "line": 0
+  },
+  {
+   "evidence": "Longitudinal.lean:293 `theorem pTransverse_self_eq ... = g K.p K.q ^ 2 / K.Q2 g * (1 + 4 * g K.p K.p * K.xBj g ^ 2 / K.Q2 g)`; TargetMass.lean:69 `gammaSq := 4 * K.M2 g * K.xBj g ^ 2 / K.Q2 g`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Breit.lean",
+   "fix": "Start from `pTransverse_self_eq` together with `gammaSq_def` and `M2_def` (with `energy_p` stated as `\u221a(g p_T p_T)`), and drop the hand-rolled `hT`.",
+   "issue": "In `IsBreit.energy_xBj_smul_p`, the local `hT : M\u00b2 + (p\u00b7q)\u00b2/Q\u00b2 = (p\u00b7q/\u221aQ\u00b2)\u00b2 (1 + \u03b3\u00b2)` uses `field_simp` and `ring` to rederive what `pTransverse_self_eq` already states, namely `g p_T p_T = (p\u00b7q)\u00b2/Q\u00b2 \u00b7 (1 + 4 M\u00b2 x\u00b2/Q\u00b2)`.",
+   "line": 0
+  },
+  {
+   "evidence": "Breit.lean `breitLongitudinal_spatialPart`: `rw [breitLongitudinal_apply, breitLongitudinal_apply, spatialPart_apply, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, hg.eq F.n K.q, hF.apply_q_n, smul_zero, sub_zero]`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Breit.lean",
+   "fix": "Replace each chain with `simp [breitLongitudinal_apply, spatialPart_apply, hg.eq F.n K.q, hF.apply_q_n]`, or with `simp only [map_add, map_smul, ...]` followed by `field_simp`/`module`.",
+   "issue": "Two more proofs use long named-lemma `rw` chains that will break on upstream renames. `IsBreit.spatialPart_eq_breitLongitudinal_smul_breitAxis` rewrites about 17 lemmas and then runs `congr 1; field_simp`. `IsBreit.breitLongitudinal_spatialPart` rewrites 12 lemmas (`map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, ...`).",
+   "line": 0
+  },
+  {
+   "evidence": "Breit.lean `private theorem exists_n_eq_smul_pTransverse (hg) (hq) (h0 : g K.q F.n = 0) (hspan : F.n \u2208 ...)`: the proof never uses `F` beyond `F.n`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Breit.lean",
+   "fix": "Restate it for an arbitrary `v : V` (`g K.q v = 0 \u2192 v \u2208 span{p,q} \u2192 \u2203 a, v = a \u2022 p_T`) as a public lemma in Tensors/Basic.lean next to the new `pTransverse_mem_span`, and use it in `isBreit_iff`.",
+   "issue": "The private `exists_n_eq_smul_pTransverse` states a frame-independent fact about `p_T`: inside span{p, q}, the vectors orthogonal to `q` are exactly the multiples of `p_T`. Hemispheres (1.3) are likely to need it, but making it private and frame-specific hides it.",
+   "line": 0
+  }
+ ],
+ "head_sha": "74a6b26155e067e2a10c2479bc4627304c1fcd06",
+ "merge_base_sha": "b5102fd7af64937be4cf519ed04470d8abf2f587",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 298,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "d914c83b99d13ee9722e924ec446b10779f8f911f1ea22b488355ca21f35d7ee",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261209T121941Z-298-proof-quality-a576d8",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-09T12:19:41Z",
+ "submitted_by": "wdconinc",
+ "summary": "Four Breit-frame proofs redo algebra already packaged in existing lemmas (the `Frame` rescaling lemmas in `Frame/Basic.lean` and `pTransverse_self_eq`), and they hide reusable facts about `p_T` inside long, brittle `rw` chains. Factor those facts out and use the existing lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Longitudinal.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Longitudinal.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Basic.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "abb9bdbe9155f6441609c550495bbd44b528a021bd8b9ca82a4f067161862aad",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 149595,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 149595,
+  "cache_read_input_tokens": 252420,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5291,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 5291,
+    "cache_read_input_tokens": 125920,
+    "input_tokens": 2,
+    "output_tokens": 3758,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6340,
+  "output_tokens_details": {
+   "thinking_tokens": 3195
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
