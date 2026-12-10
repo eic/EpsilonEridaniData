@@ -1,0 +1,170 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2573645999999998,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 46.7,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 137379,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 137379,
+    "cache_read_input_tokens": 237863,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2537,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2537,
+      "cache_read_input_tokens": 118028,
+      "input_tokens": 2,
+      "output_tokens": 2298,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5536,
+    "output_tokens_details": {
+     "thinking_tokens": 2400
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "f898fd81241dd040ba5d4af028ea62e403e26633",
+ "cost_usd": 1.257365,
+ "dedupe_key": "eic/EpsilonEridani|306|f627aa2d5131440639fbd5b0e899c252e3895801|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "4dbce74000bc90e6da4b3cf68d3ebe4a2b3db961c7d2f1d389d088b5ea74d7cc",
+ "diff_sha256": "4dbce74000bc90e6da4b3cf68d3ebe4a2b3db961c7d2f1d389d088b5ea74d7cc",
+ "duration_s": 46.7,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep `map_comp_comm_eq` in TensorOperator.lean hits lines 174, 196 and 230, each wrapped in `Module.End.mul_eq_comp` rewrites; `Symmetrizer/Basic.lean:90` has only the `rTensor + lTensor` version.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/TensorOperator.lean",
+   "fix": "Add `commute_map_self_comm (f : Module.End R M) : Commute (map f f) (TensorProduct.comm R M M).toLinearMap` to `Symmetrizer/Basic.lean`, next to `commute_rTensor_add_lTensor_comm`, and use it at all three places.",
+   "issue": "The fact that `map f f` commutes with `P\u2081\u2082` is proved inline three times with the same rewrite chain: `hB` (line 174), the rewrite on `h` (line 196), and `hPB` (line 230). It is a general tensor-product fact that is never stated as a lemma.",
+   "line": 174
+  },
+  {
+   "evidence": "grep `vectorMatrix` in upstream Physlib finds only `vectorMatrix_anticommutator`, `vectorMatrix_commutator`, `vectorMatrix_mul_vectorMatrix` and `vectorMatrix_sq`; there are no add, smul, zero or conjTranspose lemmas.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/TensorOperator.lean",
+   "fix": "Add `vectorMatrix_zero`, `vectorMatrix_add`, `vectorMatrix_smul` (all `@[simp]`) and a lemma stating `(vectorMatrix c)\u1d34 = vectorMatrix c` to `SelfAdjointExtensions.lean`, and use them in place of the local `have`s.",
+   "issue": "Linearity of `vectorMatrix` is proved ad hoc three times: `hv` for scaling (line 135), `h0` for the zero vector (line 319), and `hv` for addition (line 332). The self-adjointness fact `h\u03c3` (line 145) is also local to one proof.",
+   "line": 135
+  },
+  {
+   "evidence": "`Symmetrizer/Basic.lean:328-330`: `commute_rTensor_add_lTensor_antisymmetrizer := (commute_halfOneAdd R (commute_rTensor_add_lTensor_comm f).symm.neg_left).symm` is the same pattern.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/TensorOperator.lean",
+   "fix": "Build `Commute (tensorOperator a) (antisymmetrizer \u2102 \u2102\u00b2)` from `commute_tensorOperator_comm` with `commute_halfOneAdd`, as `commute_rTensor_add_lTensor_antisymmetrizer` does, then derive the lemma from `tensorOperator_mul_antisymmetrizer`.",
+   "issue": "`antisymmetrizer_mul_tensorOperator` repeats the whole `simp only \u2026 module` calculation of `tensorOperator_mul_antisymmetrizer` instead of using the fact that `S\u2081\u2082` commutes with `P\u2081\u2082`, which hides why the lemma holds.",
+   "line": 193
+  }
+ ],
+ "head_sha": "f627aa2d5131440639fbd5b0e899c252e3895801",
+ "merge_base_sha": "f898fd81241dd040ba5d4af028ea62e403e26633",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 306,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "84b8576a6f1f984d3256885624d174af33b0dd4d30620acc0a1e385ca9f4880b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261210T041326Z-306-proof-quality-890140",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-10T04:13:26Z",
+ "submitted_by": "wdconinc",
+ "summary": "Three reusable facts are proved inline repeatedly instead of being stated as lemmas, and one singlet lemma repeats a full calculation instead of using the commutation result the file already proves.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/TensorProduct/Symmetrizer/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/TensorOperator.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/TensorProduct/Symmetrizer",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "daa861018f7c8b9cd0e150d7070f2396a1191ec27019efaf91c11bfd26478d97",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 137379,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 137379,
+  "cache_read_input_tokens": 237863,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2537,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2537,
+    "cache_read_input_tokens": 118028,
+    "input_tokens": 2,
+    "output_tokens": 2298,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5536,
+  "output_tokens_details": {
+   "thinking_tokens": 2400
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
