@@ -1,0 +1,150 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7125146000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 34.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 78802,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 78802,
+    "cache_read_input_tokens": 60173,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 862,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 862,
+      "cache_read_input_tokens": 51871,
+      "input_tokens": 2,
+      "output_tokens": 2338,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 3502,
+    "output_tokens_details": {
+     "thinking_tokens": 1505
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "8f707b03a7ece8daa898a7ece39552667ef9f609",
+ "cost_usd": 0.712515,
+ "dedupe_key": "eic/EpsilonEridani|298|810508c86d4fe0b100af5488db8ae40fae67afa4|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "cfe2273850b7bd687c3942255f542ad5d9740c26514c21f4f1e7bb65a5865520",
+ "diff_sha256": "cfe2273850b7bd687c3942255f542ad5d9740c26514c21f4f1e7bb65a5865520",
+ "duration_s": 34.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep `apply_p_eq_apply_pTransverse` finds only Tensors/Basic.lean:438 (the definition), ParityOdd.lean:200, and Breit.lean:206, 214, 359; no `p \u00b7 p_T = p_T \u00b7 p_T` lemma exists.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Breit.lean",
+   "fix": "Add `Hadronic.apply_p_pTransverse_eq_apply_pTransverse_self (hSymm) (hQ2) : g K.p (pTransverse g K) = g (pTransverse g K) (pTransverse g K)` next to `apply_p_eq_apply_pTransverse` and use it at all three sites.",
+   "issue": "The term `apply_p_eq_apply_pTransverse (W := g) (by rw [hg.eq]; exact pTransverse_orthogonal_q g K hq)`, which proves `g p p_T = g p_T p_T`, is repeated inline at lines 206, 214 and 359. The PR description says `Tensors/Basic.lean` gains this fact, but the diff does not add it.",
+   "line": 206
+  },
+  {
+   "evidence": "Diff lines: `rw [div_eq_mul_inv, mul_assoc, inv_mul_cancel\u2080 h2P, mul_one]` / `unfold xBj` / `linear_combination hcancel`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/Basic.lean",
+   "fix": "Replace it with `rw [xBj_def]; field_simp` (keeping `hpq` in context).",
+   "issue": "`two_xBj_mul_pq` uses `unfold xBj` even though `xBj_def` is stated just above, then cancels by hand with `div_eq_mul_inv, mul_assoc, inv_mul_cancel\u2080 h2P, mul_one`. This is a brittle rewrite chain.",
+   "line": 95
+  },
+  {
+   "evidence": "Diff: `congr 1` followed by `rw [\u2190 breitLongitudinal_apply, \u2190 smul_eq_mul, \u2190 map_smul]`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Breit.lean",
+   "fix": "Rewrite the lemma forward instead: `have := breitLongitudinal_xBj_smul_p K hQ hpq.ne'; rw [map_smul, breitLongitudinal_apply, smul_eq_mul] at this; linarith`, or use `field_simp` with `two_xBj_mul_pq`.",
+   "issue": "`IsBreit.energy_xBj_smul_p` rewrites backwards with `rw [\u2190 breitLongitudinal_apply, \u2190 smul_eq_mul, \u2190 map_smul]` to fold the goal back into `breitLongitudinal_xBj_smul_p`. This depends on the exact goal shape after `congr 1`.",
+   "line": 384
+  }
+ ],
+ "head_sha": "810508c86d4fe0b100af5488db8ae40fae67afa4",
+ "merge_base_sha": "8f707b03a7ece8daa898a7ece39552667ef9f609",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 298,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "36b2ba743819d4da653f9611cc861787c7f21e51fa2b68c7fd7f4d716144f67e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261210T123717Z-298-proof-quality-7fbde6",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-10T12:37:17Z",
+ "submitted_by": "wdconinc",
+ "summary": "The Breit-frame proofs are short and mostly robust, but one argument is copied in three places instead of being a lemma, and two proofs use brittle rewrite chains where `field_simp` or a forward rewrite would do.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 2,
+  "trace_truncated": false
+ },
+ "transcript_blob": "da3b2cf5bcc3cf449c9ff1192dcb70fc63c4ff942907f7f5001049d3b2238592",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 78802,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 78802,
+  "cache_read_input_tokens": 60173,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 862,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 862,
+    "cache_read_input_tokens": 51871,
+    "input_tokens": 2,
+    "output_tokens": 2338,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 3502,
+  "output_tokens_details": {
+   "thinking_tokens": 1505
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
