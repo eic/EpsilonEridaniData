@@ -1,0 +1,153 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.661904,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 43.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 66436,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 66436,
+    "cache_read_input_tokens": 154680,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1241,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1241,
+      "cache_read_input_tokens": 49592,
+      "input_tokens": 2,
+      "output_tokens": 1376,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4972,
+    "output_tokens_details": {
+     "thinking_tokens": 2949
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "93919ab21ddbfa6419b016feec9ab4f1829ef056",
+ "cost_usd": 0.661904,
+ "dedupe_key": "eic/EpsilonEridani|295|7daac89234797116bea09ffd4309b7f6ab9aec5c|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|2",
+ "diff_blob": "850d6d7161b4e72aea85306ea09a6c49e89e131ff174adcbc253153488226eb3",
+ "diff_sha256": "850d6d7161b4e72aea85306ea09a6c49e89e131ff174adcbc253153488226eb3",
+ "duration_s": 43.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 108: `((show IsSelfAdjoint (\u03bc : \ud835\udd5c) from conj_ofReal \u03bc).smul (.one _))`. `RCLike.conj_ofReal` is stated for `conj` (`starRingEnd`), while `IsSelfAdjoint` is defined with `star`. A grep of Mathlib for `isSelfAdjoint_ofReal`/`star_ofReal` found no lemma bridging the two.",
+   "file": "EpsilonEridani/Mathematics/InnerProductSpace/Tikhonov.lean",
+   "fix": "Give the fact by a named route, e.g. `(isSelfAdjoint_iff.2 (by simp))` or `(by simp [IsSelfAdjoint])`. Better, factor out a lemma `isSelfAdjoint_adjoint_comp_self_add_smul_one : IsSelfAdjoint (R\u2020 \u2218L R + (\u03bc : \ud835\udd5c) \u2022 1)` and build `hA` from it.",
+   "issue": "`show IsSelfAdjoint (\u03bc : \ud835\udd5c) from conj_ofReal \u03bc` has no comment. It only typechecks because `starRingEnd \ud835\udd5c \u2191\u03bc` (`conj`) unfolds to `star \u2191\u03bc`; it is a definitional equality through a ring-hom coercion, and no stated lemma covers it.",
+   "line": 108
+  },
+  {
+   "evidence": "Line 228: `rw [R.tikhonovInverse_comp_sub_one h\u03bc, norm_smul, norm_neg, norm_ofReal, abs_of_pos h\u03bc]`. Line 241: `rw [R.tikhonovInverse_apply_apply_sub h\u03bc, he, norm_smul, norm_neg, norm_ofReal, abs_of_pos h\u03bc]`.",
+   "file": "EpsilonEridani/Mathematics/InnerProductSpace/Tikhonov.lean",
+   "fix": "Replace both chains with `simp only [norm_smul, norm_neg, norm_ofReal, abs_of_pos h\u03bc]`, or add a one-line `simp` helper for `\u2016-(\u03bc : \ud835\udd5c) \u2022 v\u2016 = \u03bc * \u2016v\u2016` and use it at both sites.",
+   "issue": "The same four-step rewrite chain `norm_smul, norm_neg, norm_ofReal, abs_of_pos h\u03bc` appears at lines 228 and 241. Each use computes `\u2016-(\u03bc : \ud835\udd5c) \u2022 v\u2016 = \u03bc * \u2016v\u2016`, and a rename of any one of these lemmas upstream would break both proofs.",
+   "line": 228
+  }
+ ],
+ "head_sha": "7daac89234797116bea09ffd4309b7f6ab9aec5c",
+ "merge_base_sha": "93919ab21ddbfa6419b016feec9ab4f1829ef056",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 295,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "765836970292a13bfa99c35ac3c9297b6178c1f5c95aacf596f798d69ed1752f",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261210T140401Z-295-proof-quality-0552f6",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-10T14:04:01Z",
+ "submitted_by": "wdconinc",
+ "summary": "The earlier duplication findings are fixed: the bias identity, the pointwise normal equation and `hRp` now use lemmas, and `h1` uses `le_of_opNorm_le`. Two problems remain: an uncommented `show` at line 108 that only works because `star` and `conj` unfold to the same thing, and a chain of norm rewrites repeated at lines 228 and 241.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/InnerProductSpace/Tikhonov.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "426a78a19e73512edcce7a8c3f4d7a2ca613b748a451bc2ad532a56ee2240541",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 66436,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 66436,
+  "cache_read_input_tokens": 154680,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1241,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1241,
+    "cache_read_input_tokens": 49592,
+    "input_tokens": 2,
+    "output_tokens": 1376,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4972,
+  "output_tokens_details": {
+   "thinking_tokens": 2949
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
