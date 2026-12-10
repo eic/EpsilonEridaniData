@@ -1,0 +1,168 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.1998503999999999,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 55.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 124025,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 124025,
+    "cache_read_input_tokens": 444472,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1704,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1704,
+      "cache_read_input_tokens": 111524,
+      "input_tokens": 2,
+      "output_tokens": 1913,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5935,
+    "output_tokens_details": {
+     "thinking_tokens": 3330
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "f898fd81241dd040ba5d4af028ea62e403e26633",
+ "cost_usd": 1.19985,
+ "dedupe_key": "eic/EpsilonEridani|307|47bdc0a9219218e7bdeeaade7e265fcebbaae0de|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "4cf31a7801544fa1ab95beda8b8d128f76dfd389ae59c8975fa2f186bc729c78",
+ "diff_sha256": "4cf31a7801544fa1ab95beda8b8d128f76dfd389ae59c8975fa2f186bc729c78",
+ "duration_s": 55.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "A grep of upstream/mathlib/Mathlib/Topology/MetricSpace/Contracting.lean for `mono|weaken|of_le` finds nothing. Roadmap README.md:870 and the example-10 text both ask for 'a contraction with the stated constant'.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Normed/Operator/NeumannIteration.lean",
+   "fix": "State it for a general constant: `{q : \u211d\u22650} (hC : \u2016C\u2016\u208a \u2264 q) (hq : q < 1) : ContractingWith q (fun x \u21a6 y - C x)`, for example via `LipschitzWith.weaken`. Then use it in `norm_le_div_of_add_apply_eq` and `fixedPoint_sub_apply_eq_ringInverse_apply`.",
+   "issue": "`contractingWith_sub_apply` only gives `ContractingWith \u2016C\u2016\u208a`. Every other bound in the file (`norm_neumannIterate_succ_sub_le`, `norm_le_div_of_add_apply_eq`, `norm_neumannIterate_sub_le`) takes any `q \u2265 \u2016C\u2016`. Example 10 needs a contraction 'with the stated constant' `c \u03b1 (1 + L)`, and Mathlib has no lemma to raise a `ContractingWith` constant, so downstream code would have to rebuild it by hand.",
+   "line": 163
+  },
+  {
+   "evidence": "Line 208: `have hu : IsUnit (1 + C) := by simpa only [sub_neg_eq_add] using isUnit_one_sub_of_norm_lt_one (x := -C) ...`. A grep of upstream for `isUnit_one_add.*norm|one_add_of_norm_lt_one` finds no normed-ring version.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Normed/Operator/NeumannIteration.lean",
+   "fix": "Expose a public lemma such as `ContinuousLinearMap.isUnit_one_add_of_norm_lt_one [HasSummableGeomSeries (E \u2192L[\ud835\udd5c] E)] (hC : \u2016C\u2016 < 1) : IsUnit (1 + C)`, or state it for a general normed ring, and use it in `ringInverse_one_add_apply_add_apply`.",
+   "issue": "The proof that `1 + C` is a unit when `\u2016C\u2016 < 1` exists only as an inline `have hu` inside `ringInverse_one_add_apply_add_apply`. Example 10 explicitly asks that 'the correction operator is invertible', and every `Ring.inverse (1 + C)` statement in this file depends on that fact. Upstream only states it for `1 - x`.",
+   "line": 208
+  }
+ ],
+ "head_sha": "47bdc0a9219218e7bdeeaade7e265fcebbaae0de",
+ "merge_base_sha": "f898fd81241dd040ba5d4af028ea62e403e26633",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 307,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "13aae7c79ca39e8f3a0f1f5582a859c9e980103142db9f5d8a816aad2f89de7d",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261210T171340Z-307-api-design-81b964",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-10T17:13:40Z",
+ "submitted_by": "wdconinc",
+ "summary": "The definition's body is hidden and its characteristic lemmas are fine, but the contraction is only stated with constant `\u2016C\u2016\u208a` while the rest of the file uses a general `q`, and the invertibility of `1 + C` is buried inside a proof. Example 10 needs both as public statements.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/RadiativeCorrections/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/RadiativeCorrections/Suggested.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Topology/MetricSpace/Contracting.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Topology/MetricSpace/Contracting.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "67ce30f87d0ab1d69a952d54a0a3ddc4b9a32291bc375a1c38c8cb59e98eb8af",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 124025,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 124025,
+  "cache_read_input_tokens": 444472,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1704,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1704,
+    "cache_read_input_tokens": 111524,
+    "input_tokens": 2,
+    "output_tokens": 1913,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5935,
+  "output_tokens_details": {
+   "thinking_tokens": 3330
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
