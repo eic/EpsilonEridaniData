@@ -1,0 +1,156 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8245576000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 46.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 87931,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 87931,
+    "cache_read_input_tokens": 119988,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4182,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4182,
+      "cache_read_input_tokens": 57474,
+      "input_tokens": 2,
+      "output_tokens": 1924,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4854,
+    "output_tokens_details": {
+     "thinking_tokens": 2644
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "d6c8164394b400c40d4064fafa08cee807c56de5",
+ "cost_usd": 0.824558,
+ "dedupe_key": "eic/EpsilonEridani|309|aa31d74575aadb69043ffb6ab0c182a19af78fa0|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|3",
+ "diff_blob": "8cfff560364052495e6ebc3642cce5b859af1097af40ad0a66d723af1520ba92",
+ "diff_sha256": "8cfff560364052495e6ebc3642cce5b859af1097af40ad0a66d723af1520ba92",
+ "duration_s": 46.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Isospin.lean in the diff has `variable ... {M : Type*} [AddCommGroup M] [Module \u211d M]` and `def nucleonAverage (nuc : Nucleus) (p n : M) : M`, but `def isoscalarAverage (p n : Pdf Flavor) : Pdf Flavor := midpoint \u211d n p`. Ratio.lean has `lemma f2LO_isoscalarAverage ... = midpoint \u211d (f2LO e n) (f2LO e p)`, and its four midpoint theorems all state `structureFunctionRatio nuc F2A (midpoint \u211d F2n F2p) x Q2`. `Pdf` is `abbrev Pdf (Flavor : Type) : Type := Flavor \u2192 \u211d \u2192 \u211d \u2192 \u211d` (PDF/Basic.lean:32), so making `isoscalarAverage` generic loses nothing for densities.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Nuclear/Isospin.lean",
+   "fix": "Generalise `isoscalarAverage` to `(p n : M)`. Add `pi_isoscalarAverage_apply` and a scalar `isoscalarAverage_eq_div` (`= (a + b) / 2`), matching `pi_nucleonAverage_apply` and `nucleonAverage_eq_div`. Generalise `nucleonAverage_eq_isoscalarAverage` to `M`, then restate the five structure-function results above in terms of `isoscalarAverage F2p F2n`.",
+   "issue": "`isoscalarAverage (p n : Pdf Flavor)` stays restricted to densities, although `nucleonAverage` next to it was widened to any `[AddCommGroup M] [Module \u211d M]` so it could also average structure functions. So `f2LO_isoscalarAverage` ends in `midpoint \u211d (f2LO e n) (f2LO e p)` rather than `isoscalarAverage (f2LO e p) (f2LO e n)`, while `f2LO_nucleonAverage` keeps `nucleonAverage` on both sides. The same applies to `isoscalarCorrectedRatio_eq_structureFunctionRatio_midpoint_of_isIsoscalar_or_eq`, `_of_isIsoscalar`, `_midpoint_iff` and `isoscalarCorrectedRatio_lead208_ne`. Users get two spellings of one reference with opposite argument order (`isoscalarAverage p n` vs `midpoint \u211d n p`), and `nucleonAverage_eq_isoscalarAverage` cannot be used for structure functions.",
+   "line": 215
+  }
+ ],
+ "head_sha": "aa31d74575aadb69043ffb6ab0c182a19af78fa0",
+ "merge_base_sha": "d6c8164394b400c40d4064fafa08cee807c56de5",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 309,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "b3e24f761a3f30291021f01c4d22d6880a02ffab354e92fad552ccd31d58ff20",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 3,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261211T081323Z-309-api-design-ef363f",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-11T08:13:23Z",
+ "submitted_by": "wdconinc",
+ "summary": "The earlier private-midpoint gap is fixed: `midpoint_eq_add_div_two` is now public in `MidpointExtensions.lean`. `nucleonAverage` now works in any real vector space, but `isoscalarAverage` still only accepts `Pdf Flavor`. So the isoscalar reference for structure functions is written as a bare `midpoint \u211d F2n F2p`, with the arguments swapped relative to `isoscalarAverage p n`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "a6523e917a326dc4fd84b994d28fad4efd8fc3b77118597cf35b66371d5affcb",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 87931,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 87931,
+  "cache_read_input_tokens": 119988,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4182,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4182,
+    "cache_read_input_tokens": 57474,
+    "input_tokens": 2,
+    "output_tokens": 1924,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4854,
+  "output_tokens_details": {
+   "thinking_tokens": 2644
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
