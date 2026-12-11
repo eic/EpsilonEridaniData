@@ -1,0 +1,153 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.9408698,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 69.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 93717,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 93717,
+    "cache_read_input_tokens": 195429,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1850,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1850,
+      "cache_read_input_tokens": 68347,
+      "input_tokens": 2,
+      "output_tokens": 1977,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7600,
+    "output_tokens_details": {
+     "thinking_tokens": 5486
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "321e4121f892dccd8cfd06efc81e4ebb4788dfee",
+ "cost_usd": 0.94087,
+ "dedupe_key": "eic/EpsilonEridani|318|a9a95e945fe176220225baef694efd8abb00bdea|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "9450bad1c264146292e0a0236378effc4bf9d903b163d4ba6dd9948e6201157b",
+ "diff_sha256": "9450bad1c264146292e0a0236378effc4bf9d903b163d4ba6dd9948e6201157b",
+ "duration_s": 69.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 241, 250 and 260 each use `simp only [\u2190 trueInvariants_addSMul, \u2026] at h`. The sigma and mixed helpers (lines 318, 351) already use the forward `hfun`/`funext` + `rw` style.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/FirstOrderShift.lean",
+   "fix": "Use the forward pattern the rest of the file already uses: prove `hfun : (fun t => ((e.addSMul \u03b4 t).trueInvariants g l).x) = fun t => (ofTransfer g \u2026).x` with `funext t; rw [\u2190 TrueInvariants.toReconstructedInvariants_x, trueInvariants_addSMul]`. Then finish with `rw [hfun]; refine (hasDerivAt_ofTransfer_x \u2026).congr_deriv ?_` and the Born-point rewrite. Apply the same change to the Q2 and y helpers.",
+   "issue": "`hasDerivAt_trueInvariants_x_addSMul` gets its statement by rewriting the hypothesis with lemmas used backwards: `simp only [\u2190 trueInvariants_addSMul, \u2190 trueInvariants_toReconstructedInvariants_eq_ofTransfer, TrueInvariants.toReconstructedInvariants_x] at h; exact h`. This only works if simp finds the `ofTransfer g (e.leptonIn l + t \u2022 \u03b4.leptonIn l) \u2026` right-hand side word for word inside the lambda, and then cancels it against a forward lemma. The same pattern appears at lines 250 (`_Q2_addSMul`) and 260 (`_y_addSMul`).",
+   "line": 241
+  },
+  {
+   "evidence": "Every theorem from line 374 to line 581 repeats `simp only [trueInvariants_x_of_photon_eq_zero g h0 \u2026]` followed by `set q := e.pX - e.p`, `set dq := \u03b4.pX - \u03b4.p` and `ring` (grep: `constructor <;> ring` at lines 389, 412, 435, 480, 531, 553, 576).",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/FirstOrderShift.lean",
+   "fix": "Write the true-invariant helpers' coefficients with the same Born values the method helpers use (`ofTransfer g e.k e.p (e.pX - e.p)`), or apply `trueInvariants_*_of_photon_eq_zero` once inside the helpers. Add one combinator, e.g. `HasDerivAt.shiftXQ2`/`shiftXY` (from component derivatives `hx`, `hQ`/`hy` to the `\u211d \u00d7 \u211d` derivative). Optionally add per-component lemmas saying that the method's derivative minus the truth's derivative is the photon-only term. Each public theorem then becomes a short application.",
+   "issue": "All ten public `hasDerivAt_shift*_addSMul` theorems close the same way: `simp only [ReconstructedInvariants.shift\u2026]; refine (hx.prodMk h\u2026).congr_deriv ?_; simp only [trueInvariants_x_of_photon_eq_zero g h0, \u2026]; set q \u2026; set dq \u2026; simp only [map_add, \u2026, Prod.mk.injEq]; constructor <;> ring`. The bridge is needed because the method helpers state coefficients with `(ofTransfer g e.k e.p (e.pX - e.p)).x/.y`, while the true-invariant helpers use `(e.trueInvariants g l).x/.y`. Each copy also re-cancels the recoil terms `\u03b4.pX - \u03b4.p` by `ring`, so the central fact (the method and the truth share the hadronic transfer) is never stated. The same closing appears at lines 395, 418, 440, 462, 486, 512, 536, 559 and 581.",
+   "line": 374
+  }
+ ],
+ "head_sha": "a9a95e945fe176220225baef694efd8abb00bdea",
+ "merge_base_sha": "321e4121f892dccd8cfd06efc81e4ebb4788dfee",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 318,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "4c9ca502abd6aeb1c60ee179494c5d47c66763bff45f279cb4862d337f690158",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261211T171451Z-318-proof-quality-c3e2a4",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-11T17:14:51Z",
+ "submitted_by": "wdconinc",
+ "summary": "Three true-invariant derivative helpers build their result by running simp lemmas backwards (`simp only [\u2190 \u2026] at h; exact h`), which is fragile. All ten public theorems repeat the same closing steps because the helpers state their coefficients in two different forms, so the reason the recoil cancels is never stated as a lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/Radiative.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/AccessMethods.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/FirstOrderShift.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "cd8e41736629e01133ee046570500dab816e8cbdeecc35acad6f46e6ba10cb0a",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 93717,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 93717,
+  "cache_read_input_tokens": 195429,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1850,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1850,
+    "cache_read_input_tokens": 68347,
+    "input_tokens": 2,
+    "output_tokens": 1977,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7600,
+  "output_tokens_details": {
+   "thinking_tokens": 5486
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
