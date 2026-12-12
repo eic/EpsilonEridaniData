@@ -1,0 +1,153 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.4468576,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 59.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 156739,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 156739,
+    "cache_read_input_tokens": 275668,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2553,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2553,
+      "cache_read_input_tokens": 134857,
+      "input_tokens": 2,
+      "output_tokens": 1672,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6889,
+    "output_tokens_details": {
+     "thinking_tokens": 4687
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "321e4121f892dccd8cfd06efc81e4ebb4788dfee",
+ "cost_usd": 1.446858,
+ "dedupe_key": "eic/EpsilonEridani|321|e5e8a6cc31d93668f79c933fa214dbbe4a3e3925|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "5e27b80aef7b6e94b1d522de24fa2f120b8e45f9dc221153a396fdbad1981136",
+ "diff_sha256": "5e27b80aef7b6e94b1d522de24fa2f120b8e45f9dc221153a396fdbad1981136",
+ "duration_s": 59.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep shows `one_sub_mul_nonsing_inv_one_add` has exactly one use (KMatrix.lean:163), and its `1 + M` orientation is what forces the `sub_eq_add_neg` rewrites at line 162 and again inside the chain at 163\u2013164.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/KMatrix.lean",
+   "fix": "State the helper in the form it is used: `1 + M * (1 - M)\u207b\u00b9 = (1 - M)\u207b\u00b9` for `IsUnit (1 - M).det`, with `M = I \u2022 (D * K)`. The proof then becomes `rw [kMatrixAmplitude_def, Matrix.smul_mul ..., Matrix.mul_assoc]` plus one application, or `simp only [...]` closed by the lemma, with no `sub_eq_add_neg` round-trip.",
+   "issue": "`one_add_I_smul_mul_kMatrixAmplitude` reaches the `1 + M` form of `one_sub_mul_nonsing_inv_one_add` by `rw [sub_eq_add_neg] at hK \u22a2` and then an 8-step rewrite chain (`sub_eq_add_neg, neg_mul, sub_neg_eq_add, Matrix.smul_mul, Matrix.mul_assoc`). Which subtraction `sub_eq_add_neg` rewrites depends on traversal order, so the proof breaks if the goal's shape changes.",
+   "line": 163
+  },
+  {
+   "evidence": "KMatrix.lean:423\u2013426: the manual division rewrites come just before a `field_simp` that already clears denominators when given the nonzero facts, and `linear_combination` does not depend on the goal's normal form.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/KMatrix.lean",
+   "fix": "After `rw [phaseShiftAmplitude_def, hden i h\u03c1i, tan_eq_sin_div_cos]`, call `field_simp [hsub i, h\u03c1i, h\u03b4 i (ofReal_ne_zero.1 h\u03c1i)]` directly and finish with `linear_combination`, dropping the manual `div_div_eq_mul_div`/`div_eq_div_iff` steps.",
+   "issue": "`kMatrixAmplitude_diagonal_tan` closes each entry with `rw [phaseShiftAmplitude_def, hden i h\u03c1i, tan_eq_sin_div_cos, div_div_eq_mul_div, div_eq_div_iff (hsub i) h\u03c1i]` before `field_simp` and `linear_combination`. `div_div_eq_mul_div` and `div_eq_div_iff` only fire on one specific normal form, so the chain is brittle.",
+   "line": 423
+  }
+ ],
+ "head_sha": "e5e8a6cc31d93668f79c933fa214dbbe4a3e3925",
+ "merge_base_sha": "321e4121f892dccd8cfd06efc81e4ebb4788dfee",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 321,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "a16d76670c6ea98b2ca6bdfd3309753bcddd06a9c721114e18c5bd31354e28b6",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261212T035747Z-321-proof-quality-fcba77",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-12T03:57:47Z",
+ "submitted_by": "wdconinc",
+ "summary": "Proofs are short and mostly well commented, but two rely on brittle named-lemma rewrite chains whose behaviour depends on the exact shape of the goal. The general helper lemma is stated in a form opposite to its only use, which forces sign-juggling rewrites.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Unitarity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/Matrix",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "6cdd44b124996c554f789e1421c7ed8750fcadeb56b7e91bccaaf89ce6394fd0",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 156739,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 156739,
+  "cache_read_input_tokens": 275668,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2553,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2553,
+    "cache_read_input_tokens": 134857,
+    "input_tokens": 2,
+    "output_tokens": 1672,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6889,
+  "output_tokens_details": {
+   "thinking_tokens": 4687
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
