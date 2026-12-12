@@ -1,0 +1,180 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.4399812,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 64.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 141231,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 141231,
+    "cache_read_input_tokens": 839606,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 18,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1588,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1588,
+      "cache_read_input_tokens": 124478,
+      "input_tokens": 2,
+      "output_tokens": 2117,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7107,
+    "output_tokens_details": {
+     "thinking_tokens": 3679
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "880a68c09710a8f43bb9780aa186650389dfb7d6",
+ "cost_usd": 1.439981,
+ "dedupe_key": "eic/EpsilonEridani|331|dbe8fedd3e2c27913f6a15e23118069a5827d83d|generality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "2b537921e5e23c93a91a6c183b6c5219974bc822780f3343ad9c4fabf4ed616b",
+ "diff_sha256": "2b537921e5e23c93a91a6c183b6c5219974bc822780f3343ad9c4fabf4ed616b",
+ "duration_s": 64.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Both bodies are `(hp.hasScalingLE.isBigO_bilinForm_self hB).trans <| ((isBigO_refl _ _).mul{_isLittleO} (\u2026rpow_rpow_nhdsGT_zero_of_{lt,le} (by norm_num : collinearPlus.plus + X.minus {<,\u2264} collinearPlus.virtExp))).trans{_isBigO} (hp.isTheta_two_mul_plus_mul_minus hk).symm.isBigO`; nothing in them uses collinearPlus, soft or ultrasoft except the `norm_num` step.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Denominator.lean",
+   "fix": "Add `HasScaling.isLittleO_bilinForm_self_two_mul_plus_mul_minus (hB : B.IsRefl) (hp : HasScaling L t Q p) (hk : HasScaling L s Q k) (h : t.plus + s.minus < t.virtExp)` and an `isBigO_\u2026` version with `h : t.plus + s.minus \u2264 t.virtExp`. Derive the soft and ultrasoft cases from them with `(by norm_num)`, the same pattern the PR already uses for `HasScaling.bilinForm_add_sub_bilinForm_isEquivalent_two_mul_plus_mul_minus`.",
+   "issue": "`HasScaling.isLittleO_bilinForm_self_two_mul_plus_mul_minus_of_soft` (l.258) and `HasScaling.isBigO_bilinForm_self_two_mul_plus_mul_minus_of_ultrasoft` (l.271) repeat the same proof for two specific scalings. Only the exponent comparison (`<` vs `\u2264`, closed by `norm_num`) differs; no general version exists.",
+   "line": 258
+  },
+  {
+   "evidence": "In the proof, `hs` appears only as `(mem_glauber.1 hs).1` and `collinearPlus` only as `collinearPlus_plus`, both inside `hexp`; the rest is generic in `t`, `s`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Denominator.lean",
+   "fix": "State the general theorem `HasScaling.not_isLittleO_bilinForm_transverseProj_two_mul_plus_mul_minus (hp : HasScaling L t Q p) (hk : HasScaling L s Q k) (h : 2 * s.transverse \u2264 t.plus + s.minus) (hQ : Q \u2260 0)`. Derive the Glauber corollary from it, with `h` discharged from `mem_glauber` and `hb` by `linarith`.",
+   "issue": "`HasScaling.not_isLittleO_bilinForm_transverseProj_two_mul_plus_mul_minus_of_mem_glauber` is proved only for `t = collinearPlus` and `s \u2208 glauber`. The proof uses only `collinearPlus.plus = 0` and `(mem_glauber.1 hs).1 : s.transverse = 1`, through `hexp : 2 * s.transverse \u2264 collinearPlus.plus + s.minus`. The `2 < s.plus + s.minus` half of `s \u2208 glauber` is unused.",
+   "line": 286
+  },
+  {
+   "evidence": "l.121 proof: `rw [collinearPlus_transverse, (mem_glauber.1 hs).1] at h; linarith`. l.130 proof: only calls l.121. Neither proof uses `(mem_glauber.1 hs).2`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Denominator.lean",
+   "fix": "Add `Scaling.not_plus_add_minus_lt_eikonalRemainderExp (h : t.transverse + s.transverse \u2264 t.plus + s.minus) : \u00ac t.plus + s.minus < t.eikonalRemainderExp s`, a one-line consequence of `eikonalRemainderExp_le_transverse_add_transverse`. Derive the Glauber case from it. Alternatively, weaken the hypothesis to `hs : s.transverse = 1`.",
+   "issue": "`eikonalRemainderExp_collinearPlus_le_two_of_mem_glauber` (l.121) and `not_collinearPlus_plus_add_minus_lt_eikonalRemainderExp_of_mem_glauber` (l.130) assume all of `s \u2208 glauber`, but only `s.transverse = 1` is used. The fact behind them is the general one that dominance fails once the transverse exponent is reached.",
+   "line": 121
+  }
+ ],
+ "head_sha": "dbe8fedd3e2c27913f6a15e23118069a5827d83d",
+ "merge_base_sha": "880a68c09710a8f43bb9780aa186650389dfb7d6",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 331,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "36c3e38d9473626f8f75efdf64f3a160cb6cc71f87cdef6e84a451ffb4b1687f",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261212T122423Z-331-generality-94fea2",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-12T12:24:23Z",
+ "submitted_by": "wdconinc",
+ "summary": "The general mixed-denominator lemma and eikonal dominance are at the natural level. The p\u00b2-vs-eikonal corollaries duplicate one proof per scaling, and the Glauber results are stated only for the special case while assuming the full `s \u2208 glauber`, half of which the proofs never use.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/InfraredStructure",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/InfraredStructure/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/InfraredStructure/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/InfraredStructure/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Scaling.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Denominator.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 8,
+  "trace_truncated": false
+ },
+ "transcript_blob": "a13aa82da6c263648dcb21bcddbeb8e7b6750746c364171e9c34da08a61170b2",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 141231,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 141231,
+  "cache_read_input_tokens": 839606,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 18,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1588,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1588,
+    "cache_read_input_tokens": 124478,
+    "input_tokens": 2,
+    "output_tokens": 2117,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7107,
+  "output_tokens_details": {
+   "thinking_tokens": 3679
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
