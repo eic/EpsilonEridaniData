@@ -1,0 +1,205 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.9603762,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 85.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 193587,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 193587,
+    "cache_read_input_tokens": 1040001,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 20,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2840,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2840,
+      "cache_read_input_tokens": 161937,
+      "input_tokens": 2,
+      "output_tokens": 2329,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 10180,
+    "output_tokens_details": {
+     "thinking_tokens": 5458
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "321e4121f892dccd8cfd06efc81e4ebb4788dfee",
+ "cost_usd": 1.960376,
+ "dedupe_key": "eic/EpsilonEridani|318|b53a8df282402ea977c5d1d322e29aa796277a1f|reuse|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "1164b81225ae5107c9f3885ef530579f890e18b6859a146cf0e2a75f35d7bec2",
+ "diff_sha256": "1164b81225ae5107c9f3885ef530579f890e18b6859a146cf0e2a75f35d7bec2",
+ "duration_s": 85.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "AccessMethods.lean:200 `hadronicMethod_eq_ofTransfer ... := (rfl)`; AccessMethods.lean:154-157 `ofTransfer` has `x := -g q q / (2 * g p q)` and `Q2 := -g q q`, with no `k`; Radiative.lean:269-277 already gives `(hadronicMethod g e.k e.p e.pX).{x,Q2} = (e.trueInvariants g l).{x,Q2}` for every `l`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/Radiative.lean",
+   "fix": "Delete both lemmas. In `trueInvariants_{x,Q2}_addSMul` and `hasDerivAt_trueInvariants_x_addSMul`, use `rw [\u2190 hadronicMethod_x_eq_trueInvariants_x _ g l, hadronicMethod_eq_ofTransfer, addSMul_k, addSMul_p, addSMul_pX_sub_p]` (and the same with `_Q2_`). Keep only `trueInvariants_y_eq_ofTransfer_y`, where the lepton argument does matter.",
+   "issue": "`trueInvariants_x_eq_ofTransfer_x` and `trueInvariants_Q2_eq_ofTransfer_Q2` (line 239) restate, up to defeq, the existing `hadronicMethod_x_eq_trueInvariants_x` and `hadronicMethod_Q2_eq_trueInvariants_Q2` (Radiative.lean:274, :269). `hadronicMethod_eq_ofTransfer` holds by `rfl`, and the x and Q2 fields of `ofTransfer` do not depend on the lepton argument, so `leptonIn l` versus `k` makes no difference.",
+   "line": 231
+  },
+  {
+   "evidence": "grep for `trueInvariants_toReconstructedInvariants_eq_ofTransfer` finds only its own definition. Existing lemmas: Radiative.lean:206 `trueInvariants_toReconstructedInvariants_eq_xBj_Q2_yInel` and AccessMethods.lean:161 `ofTransfer_eq_xBj_Q2_yInel`, where `hardKinematics` has `k = leptonIn l`, `p = e.p`, `q = pX - p`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/Radiative.lean",
+   "fix": "Delete it. If it is wanted, prove it as `by rw [trueInvariants_toReconstructedInvariants_eq_xBj_Q2_yInel, \u2190 ReconstructedInvariants.ofTransfer_eq_xBj_Q2_yInel]; rfl`, applying `ofTransfer_eq_xBj_Q2_yInel` to `e.hardKinematics l`, rather than through new component lemmas.",
+   "issue": "`trueInvariants_toReconstructedInvariants_eq_ofTransfer` just bundles the three new component lemmas into one equation and has no consumer anywhere in the repo. It also follows directly from two existing lemmas.",
+   "line": 253
+  },
+  {
+   "evidence": "Radiative.lean:274 `hadronicMethod_x_eq_trueInvariants_x (l)` has no photon hypothesis; Radiative.lean:367 `hadronicMethod_eq_trueInvariants_of_photon_eq_zero (h : e.photon = 0) : hadronicMethod g e.k e.p e.pX = (e.trueInvariants g l).toReconstructedInvariants`; AccessMethods.lean:200 `hadronicMethod_eq_ofTransfer := (rfl)`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/FirstOrderShift.lean",
+   "fix": "Delete both private lemmas. At their uses (lines 230, 247, 262, 299), rewrite with `\u2190 hadronicMethod_x_eq_trueInvariants_x _ g l` for x, and with `\u2190 TrueInvariants.toReconstructedInvariants_y, \u2190 hadronicMethod_eq_trueInvariants_of_photon_eq_zero g l h0` for y, followed by `hadronicMethod_eq_ofTransfer`. Get `hy0` the same way plus `ofTransfer_y`.",
+   "issue": "The private `trueInvariants_x_of_photon_eq_zero` is, up to defeq, `(hadronicMethod_x_eq_trueInvariants_x _ g l).symm`, so it needs no `photon = 0` hypothesis. The private `trueInvariants_y_of_photon_eq_zero` (line 205) is the y projection of the existing `hadronicMethod_eq_trueInvariants_of_photon_eq_zero`. The `hy0` step at line 275 re-derives the same y fact a third time.",
+   "line": 199
+  }
+ ],
+ "head_sha": "b53a8df282402ea977c5d1d322e29aa796277a1f",
+ "merge_base_sha": "321e4121f892dccd8cfd06efc81e4ebb4788dfee",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 318,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "79375143be3704c7bab356577f089ce9f27f9ce23e2db2d3d136438afe0ae5f4",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261212T040150Z-318-reuse-87d563",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-12T04:01:50Z",
+ "submitted_by": "wdconinc",
+ "summary": "The first-order shift theorems and the algebraic bilinear product rule are new (Mathlib and TauCeti only have versions for continuous maps on normed spaces), but several new `trueInvariants` lemmas restate existing hadronic-method lemmas up to definitional equality, and one bundled lemma is never used.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/Radiative.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/Radiative.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/AccessMethods.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Calculus/Bilinear.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Calculus/Bilinear.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/FirstOrderShift.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 13,
+  "trace_truncated": false
+ },
+ "transcript_blob": "644deffbfbcfdffbbe717e9557919412385f49e170b73433bef7ce158978690d",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 193587,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 193587,
+  "cache_read_input_tokens": 1040001,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 20,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2840,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2840,
+    "cache_read_input_tokens": 161937,
+    "input_tokens": 2,
+    "output_tokens": 2329,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 10180,
+  "output_tokens_details": {
+   "thinking_tokens": 5458
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
