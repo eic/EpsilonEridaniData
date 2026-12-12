@@ -1,0 +1,167 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6569592000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 51.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 64789,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 64789,
+    "cache_read_input_tokens": 102476,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 757,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 757,
+      "cache_read_input_tokens": 48157,
+      "input_tokens": 2,
+      "output_tokens": 1774,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5906,
+    "output_tokens_details": {
+     "thinking_tokens": 3373
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "75f6311ebea5b045f6cc2ced920a1d762aae06a5",
+ "cost_usd": 0.656959,
+ "dedupe_key": "eic/EpsilonEridani|338|f959a4cad9b846cf06b8b83769298e52bbb9c92a|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "97516fcdba7f58d4438dfc88b162a529bf6a533d8a6c6485f8f6fb3bac8495f5",
+ "diff_sha256": "97516fcdba7f58d4438dfc88b162a529bf6a533d8a6c6485f8f6fb3bac8495f5",
+ "duration_s": 51.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 265: `rw [show \u03c6.reflect = \u03c6 from h, hn.neg_one_pow] at h'`. `def IsReflectionInvariant : Prop := \u03c6.reflect = \u03c6`.",
+   "file": "EpsilonEridani/Particles/Meson/DistributionAmplitude/Basic.lean",
+   "fix": "Add `theorem IsReflectionInvariant.reflect_eq (h : \u03c6.IsReflectionInvariant) : \u03c6.reflect = \u03c6 := h` next to the definition, or write `rw [IsReflectionInvariant] at h`, and then `rw [h.reflect_eq, \u2026]`.",
+   "issue": "`rw [show \u03c6.reflect = \u03c6 from h, \u2026]` unfolds `IsReflectionInvariant` by definitional equality without a comment. It breaks if the definition is ever restated, for example through `isReflectionInvariant_iff`.",
+   "line": 265
+  },
+  {
+   "evidence": "Mathlib `Polynomial.Sequence.span : span R (Set.range S) = \u22a4` (Sequence.lean:164). Line 54 is `trivial`.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/Gegenbauer/Determinacy.lean",
+   "fix": "Replace it with `exact Submodule.mem_top`.",
+   "issue": "After `rw [S.span \u2026]` the goal is `q \u2208 \u22a4`. `trivial` closes it only because membership in `\u22a4` unfolds by definition to `True` through the `Submodule` coercion.",
+   "line": 54
+  },
+  {
+   "evidence": "Lines 310\u2013322 compute \u222b\u2080\u00b9 6x(1-x) by hand. Moments.lean:247 gives `\u222b C_n(2u-1) \u2202gegenbauerThreeHalvesUnitIntervalMeasure = if n = 0 then 1/6 else 0`.",
+   "file": "EpsilonEridani/Particles/Meson/DistributionAmplitude/Basic.lean",
+   "fix": "Move the inner `h` of `gegenbauerCoeff_asymptotic` into a private lemma about `(Icc 0 1).indicator (6 u (1 - u))` stated before the `asymptotic` definition. Prove the normalisation from that lemma at n = 0 (`C_0 = 1`, so 6 \u00b7 1/6 = 1) and reuse it in `gegenbauerCoeff_asymptotic`.",
+   "issue": "`asymptotic.setIntegral_Icc_eq_one'` is a long chain of named interval-integral rewrites (`integral_Icc_eq_integral_Ioc`, `integral_of_le`, `integral_sub`, `integral_const_mul` twice, `integral_pow` twice), plus a `6 * x ^ 1` rewrite hack. It duplicates the computation that `gegenbauerCoeff_asymptotic` (line 345) already does through `integral_gegenbauerThreeHalvesUnitIntervalMeasure` and `integral_gegenbauerThreeHalves_two_mul_sub_one`, whose n = 0 value is 1/6.",
+   "line": 310
+  },
+  {
+   "evidence": "Grep finds `sub_mem_Icc_zero_iff_right` at lines 161, 167, 297, 299, 337 and 340.",
+   "file": "EpsilonEridani/Particles/Meson/DistributionAmplitude/Basic.lean",
+   "fix": "Add `eq_zero_of_one_sub_notMem_Icc (hu : u \u2209 Icc 0 1) : \u03c6 (1 - u) Q2 = 0` and a `setIntegral_Icc_eq_integral : \u222b u in Icc 0 1, \u03c6 u Q2 = \u222b u, \u03c6 u Q2` lemma, and use them in `reflect`. At lines 299 and 340, use `\u03c6.reflect.eq_zero_of_notMem_Icc hu` / `asymptotic.reflect.eq_zero_of_notMem_Icc hu` instead.",
+   "issue": "The fact that `\u03c6 (1 - u) Q2 = 0` when `u \u2209 Icc 0 1` is re-derived inline at lines 161, 167, 299 and 340 as `X.eq_zero_of_notMem_Icc (sub_mem_Icc_zero_iff_right.not.2 hu)`. The positive form `sub_mem_Icc_zero_iff_right.2` is repeated at 297 and 337. Separately, line 164 gets the plain unit-integral form by instantiating `setIntegral_Icc_mul_eq_integral_mul` with `fun _ => 1` and then running `simp only [one_mul]`.",
+   "line": 161
+  }
+ ],
+ "head_sha": "f959a4cad9b846cf06b8b83769298e52bbb9c92a",
+ "merge_base_sha": "75f6311ebea5b045f6cc2ced920a1d762aae06a5",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 338,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "b905c23ae2b4335b81ef097bfd084bfaa4a291767aabebaff60c76fcb64e5df5",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261212T232324Z-338-proof-quality-555832",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-12T23:23:24Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are mostly short and robust, but two steps rely on undocumented definitional unfolding (`show \u2026 from h` and `trivial`), the asymptotic normalisation is computed twice, and the reflected-support fact is re-derived inline five times.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Meson/DistributionAmplitude/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/Polynomial/Sequence.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d7f02145a4e59c01cfabd6bcfae1c949a2326d95b41ca3c12c74e441d5cb06c7",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 64789,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 64789,
+  "cache_read_input_tokens": 102476,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 757,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 757,
+    "cache_read_input_tokens": 48157,
+    "input_tokens": 2,
+    "output_tokens": 1774,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5906,
+  "output_tokens_details": {
+   "thinking_tokens": 3373
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
