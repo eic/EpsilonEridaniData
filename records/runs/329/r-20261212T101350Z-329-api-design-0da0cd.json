@@ -1,0 +1,178 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6741228,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 46.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 67705,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 67705,
+    "cache_read_input_tokens": 210934,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1401,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1401,
+      "cache_read_input_tokens": 55211,
+      "input_tokens": 2,
+      "output_tokens": 1444,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4512,
+    "output_tokens_details": {
+     "thinking_tokens": 2086
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "880a68c09710a8f43bb9780aa186650389dfb7d6",
+ "cost_usd": 0.674123,
+ "dedupe_key": "eic/EpsilonEridani|329|7bd293294dec710a11068bb546d265d8babd122c|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "34ffd2f646f55368e8794a5b4330920e1d5ccdb26830bac160f0320c6ca6b5d8",
+ "diff_sha256": "34ffd2f646f55368e8794a5b4330920e1d5ccdb26830bac160f0320c6ca6b5d8",
+ "duration_s": 46.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib/Analysis/Convolution.lean:526 `theorem Integrable.integrable_convolution`. Thickness.lean:94-96 is the matching `@[fun_prop] integrable_thickness`. A grep finds no `integrable_overlap` anywhere in code/EpsilonEridani.",
+   "file": "EpsilonEridani/Particles/Nuclei/Density/Overlap.lean",
+   "fix": "Add `@[fun_prop] theorem integrable_overlap : Integrable (\u03c1A.overlap \u03c1B)`. The proof is `overlap_def \u25b8 \u03c1A.integrable_thickness.integrable_convolution _ \u03c1B.integrable_thickness.comp_neg`, or similar.",
+   "issue": "The PR has no `integrable_overlap` lemma. The thickness function gets `integrable_thickness` tagged `@[fun_prop]`, but the overlap function gets nothing like it. Roadmap \u00a71.3 states the remaining black-disk bound as \"an integral of the overlap over the transition region\", and \u00a71.4/\u00a77 integrate survival-weighted quantities. Every one of those consumers would have to re-derive integrability by unfolding the convolution.",
+   "line": 96
+  },
+  {
+   "evidence": "Survival.lean defines `def blackDiskSurvival (R : \u211d) (bSep : Space 2) : \u211d := {b : Space 2 | R < \u2016b\u2016}.indicator 1 bSep`, and the only lemmas about it are `blackDiskSurvival_of_lt` and `blackDiskSurvival_of_le`. Roadmap Photoproduction/README.md:1066 says \"The black-disk factor of 1.3 satisfies it\".",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/Survival.lean",
+   "fix": "Add `theorem blackDiskSurvival_def (R : \u211d) : blackDiskSurvival R = {b : Space 2 | R < \u2016b\u2016}.indicator 1 := (rfl)`.",
+   "issue": "`blackDiskSurvival` has no `*_def` restatement, while `overlap` and `survivalFactor` both have one (`overlap_def`, `survivalFactor_def`). Its body is not exposed, so consumers can only reach the indicator through the pointwise `_of_lt`/`_of_le` case split. They need the indicator form for integrals and measurability; for example, \u00a77 claims that the black-disk factor satisfies the integrability hypothesis.",
+   "line": 139
+  }
+ ],
+ "head_sha": "7bd293294dec710a11068bb546d265d8babd122c",
+ "merge_base_sha": "880a68c09710a8f43bb9780aa186650389dfb7d6",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 329,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "a8011a643e728c6146b1b77362a4f4236e014e6700fa0a0b2b9296613e4e5c76",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261212T101350Z-329-api-design-0da0cd",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-12T10:13:50Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two definitions in this PR are missing lemmas that consumers will need: there is no integrability lemma for `overlap`, which the integrals still to come in the roadmap require, and `blackDiskSurvival` has no `*_def` restatement. Everything else is fine: bodies are hidden, `(rfl)` is used, and the simp annotations are sound.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Density/Thickness.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Photoproduction/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Photoproduction/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Photoproduction/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Convolution.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Photoproduction/Suggested.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "49b0ee4bc132510387a5f7bc0a6027fb934f9a546fc2a0a532f944c81ab1134d",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 67705,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 67705,
+  "cache_read_input_tokens": 210934,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1401,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1401,
+    "cache_read_input_tokens": 55211,
+    "input_tokens": 2,
+    "output_tokens": 1444,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4512,
+  "output_tokens_details": {
+   "thinking_tokens": 2086
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
