@@ -1,0 +1,177 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8080574,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 63.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 77242,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 77242,
+    "cache_read_input_tokens": 219267,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2217,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2217,
+      "cache_read_input_tokens": 54973,
+      "input_tokens": 2,
+      "output_tokens": 2077,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7311,
+    "output_tokens_details": {
+     "thinking_tokens": 4174
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "75f6311ebea5b045f6cc2ced920a1d762aae06a5",
+ "cost_usd": 0.808057,
+ "dedupe_key": "eic/EpsilonEridani|338|527d419ea2452294ded300bd4d125ac4ef7ad6a6|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "818a8f31b6c78877bbd676c9f3c9f222503bb90cceda3a75693efc547d680e0b",
+ "diff_sha256": "818a8f31b6c78877bbd676c9f3c9f222503bb90cceda3a75693efc547d680e0b",
+ "duration_s": 63.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "upstream/mathlib/Mathlib/MeasureTheory/Measure/Restrict.lean:660 `theorem ae_of_ae_restrict_of_ae_restrict_compl (t : Set \u03b1) {p : \u03b1 \u2192 Prop}`; used for this exact purpose at AEEqOfIntegral.lean:185, 290, 342.",
+   "file": "EpsilonEridani/Particles/Meson/DistributionAmplitude/Basic.lean",
+   "fix": "Use `refine ae_of_ae_restrict_of_ae_restrict_compl (Icc 0 1) (hIcc.mono \u2026) (ae_restrict_of_forall_mem measurableSet_Icc.compl \u2026)`.",
+   "issue": "`forall_gegenbauerCoeff_eq_iff_ae_eq` turns a.e. on `Icc 0 1` plus vanishing on the complement into global a.e. by a brittle chain `rw [Filter.EventuallyEq, \u2190 Measure.restrict_add_restrict_compl \u2026, ae_add_measure_iff]`.",
+   "line": 249
+  },
+  {
+   "evidence": "Lines 229-230: `simp [gegenbauerCoeff_def]` / `norm_num`.",
+   "file": "EpsilonEridani/Particles/Meson/DistributionAmplitude/Basic.lean",
+   "fix": "Close it in one terminal call, e.g. `norm_num [gegenbauerCoeff_def]`, or use `simp only [...]` with named lemmas before `norm_num`.",
+   "issue": "`gegenbauerCoeff_zero` runs a non-terminal `simp [gegenbauerCoeff_def]` and then `norm_num` on whatever residue simp leaves, so the proof breaks if the simp set changes.",
+   "line": 229
+  },
+  {
+   "evidence": "Lines 69-77 of the new file.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/Gegenbauer/Determinacy.lean",
+   "fix": "Prove `degree (C 2 * X - 1 : \u211d[X]) = 1` once. Define a named `Polynomial.Sequence` for `(gegenbauerThreeHalves \u211d n).comp (C 2 * X - 1)` next to `gegenbauerThreeHalvesSequence`, with a `@[simp]` apply lemma, and close the goal with `simp only [that_apply, eval_comp, \u2026]`.",
+   "issue": "`degree (C 2 * X - 1)` is computed twice (`hdeg` at line 69 and again with `degree_sub_eq_left_of_degree_lt (by simp)` at line 74). The shifted sequence `C_n(2X-1)` is an anonymous inline `let`, and the goal is closed by `simpa [S]`, which relies on unfolding the anonymous constructor's coercion.",
+   "line": 69
+  },
+  {
+   "evidence": "grep: `induction hq using Submodule.span_induction with` (Determinacy.lean:125) and `induction hmem using Submodule.span_induction with` (Moments.lean:127), with matching `add`/`smul` arms using `integral_add`/`integral_const_mul`.",
+   "file": "EpsilonEridani/Mathematics/Probability/Moments/Determinacy.lean",
+   "fix": "Factor out one lemma, e.g. `\u2200 q \u2208 span \u211d s, \u222b x in Icc a b, q.eval x * f x \u2202\u03bc = 0` given vanishing on `s` and integrability of `f`, and use it in both places (Moments with `f := (gegenbauerThreeHalves \u211d n).eval`).",
+   "issue": "The new `ae_eq_zero_of_forall_setIntegral_Icc_eval_mul_eq_zero` repeats the span-induction transfer of `Gegenbauer/Moments.lean:127` (`integral_gegenbauerThreeHalves_mul_eval_of_degree_lt`), which this PR also edits: four identical `mem/zero/add/smul` arms showing that an integral linear in the polynomial vanishes on a span.",
+   "line": 125
+  }
+ ],
+ "head_sha": "527d419ea2452294ded300bd4d125ac4ef7ad6a6",
+ "merge_base_sha": "75f6311ebea5b045f6cc2ced920a1d762aae06a5",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 338,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "fed593bfb697f90cd4b098f4b1c5d0fee63d15b8ab793468908b2a93235ba090",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261213T044517Z-338-proof-quality-e56821",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-13T04:45:17Z",
+ "submitted_by": "wdconinc",
+ "summary": "Proofs are mostly robust, but one hand-rolled a.e.-decomposition rewrite chain duplicates a Mathlib lemma, one non-terminal `simp` is followed by `norm_num`, and the span-induction transfer and a degree computation are repeated instead of factored.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/Polynomial/Sequence.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/Gegenbauer/UnitInterval.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e47442f28afe3e9600c82254ff634c5ae3866b6e23f12b2a40c2b9544be5da53",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 77242,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 77242,
+  "cache_read_input_tokens": 219267,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2217,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2217,
+    "cache_read_input_tokens": 54973,
+    "input_tokens": 2,
+    "output_tokens": 2077,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7311,
+  "output_tokens_details": {
+   "thinking_tokens": 4174
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
