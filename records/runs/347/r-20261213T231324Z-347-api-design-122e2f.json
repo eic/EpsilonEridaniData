@@ -1,0 +1,169 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7527578,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 54.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 76501,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 76501,
+    "cache_read_input_tokens": 213369,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1878,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1878,
+      "cache_read_input_tokens": 59443,
+      "input_tokens": 2,
+      "output_tokens": 3045,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4901,
+    "output_tokens_details": {
+     "thinking_tokens": 2182
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "0a4d42561f1e4636677d1f2bb1623dec115006f0",
+ "cost_usd": 0.752758,
+ "dedupe_key": "eic/EpsilonEridani|347|6f36017ca3cf8d946ed2eccc0c3b952e83e3c734|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "fc80bac0e6600087b26cd8c291b98f5199554542fa3169c37c9223f491c44761",
+ "diff_sha256": "fc80bac0e6600087b26cd8c291b98f5199554542fa3169c37c9223f491c44761",
+ "duration_s": 54.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The statements mention only `Frag`, `Species.flavorPair`, `ValenceInvariant` and `Invariant`. The comparable `valenceStepFrag` is public with full API at Symmetries.lean:378-446 (`valenceStepFrag_def`, `assumptions_valenceStepFrag`, `invariant_valenceStepFrag`).",
+   "file": "EpsilonEridani/Particles/Fragmentation/Kaon.lean",
+   "fix": "Move them to `Fragmentation/Symmetries.lean` beside `valenceStepFrag` and make them public, with a `_def` lemma (`:= (rfl)`), `_apply_of_*` lemmas and the favoured/unfavoured evaluation lemmas used by the kaon witness proof.",
+   "issue": "`strangeStepFrag`, `assumptions_strangeStepFrag` and `invariant_strangeStepFrag` take any `Hadron`, valence assignment and flavour `s`, and nothing in them depends on kaons. They are general infrastructure hidden as `private`.",
+   "line": 168
+  },
+  {
+   "evidence": "The only `lightFlavor` lemmas are the four constructor `rfl` lemmas. The proof of `apply_lightFlavor_eq_apply_plus_up` does `cases k` with `rw [lightFlavor_*]` on each case.",
+   "file": "EpsilonEridani/Particles/Meson/Kaon.lean",
+   "fix": "Add `@[simp] lightFlavor_chargeConj : lightFlavor u d (chargeConj k) = lightFlavor u d k` and `@[simp] lightFlavor_isospinConj : lightFlavor u d (isospinConj k) = Equiv.swap u d (lightFlavor u d k)`. Both hold for all k with no hypotheses.",
+   "issue": "`Kaon.lightFlavor` has no lemmas for how it interacts with the two operations in scope. As a result `apply_lightFlavor_eq_apply_plus_up` falls back on `cases k`, and users can't rewrite `lightFlavor` across either symmetry.",
+   "line": 186
+  },
+  {
+   "evidence": "Fragmentation/Pion.lean:53-107 provides evaluation lemmas for both charged pions. The kaon docstrings at lines 104-147 state relations at K\u2070, Kbar\u2070 and K\u207b that only these lemmas could turn into statements about `D k (species)`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Kaon.lean",
+   "fix": "Add the matching evaluation lemmas for `neutral`, `antineutral` and `minus` at the light and strange flavours, or one lemma per combination over all `k` using `lightFlavor`.",
+   "issue": "Evaluation lemmas exist only for `K\u207a` (`favored_kaon_plus_up/strange`, `unfavored_kaon_plus_up/strange`). The species-level chains advertised in the docstrings (`D_d^{K\u2070} = D_{dbar}^{Kbar\u2070} = D_{ubar}^{K\u207b} = D_u^{K\u207a}`) therefore can't be reached through the API.",
+   "line": 70
+  }
+ ],
+ "head_sha": "6f36017ca3cf8d946ed2eccc0c3b952e83e3c734",
+ "merge_base_sha": "0a4d42561f1e4636677d1f2bb1623dec115006f0",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 347,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "b23fe8d0837c3af3e0e4f6437237e2523c98627e7e52e62b2db497e2540cfbc3",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261213T231324Z-347-api-design-122e2f",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-13T23:13:24Z",
+ "submitted_by": "wdconinc",
+ "summary": "The witness `strangeStepFrag` and its two lemmas are general fragmentation helpers hidden as `private` in the kaon file instead of exported next to `valenceStepFrag`. `Kaon.lightFlavor` lacks lemmas for how it interacts with the symmetries, and the advertised species-level relations for `K\u2070`, `Kbar\u2070` and `K\u207b` have no evaluation lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Meson/Pion.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Pion.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Meson/Basic.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "9c11cbfa66d7c119690dcadf41b18020607df90da4b933601caa669370bdbccb",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 76501,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 76501,
+  "cache_read_input_tokens": 213369,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1878,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1878,
+    "cache_read_input_tokens": 59443,
+    "input_tokens": 2,
+    "output_tokens": 3045,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4901,
+  "output_tokens_details": {
+   "thinking_tokens": 2182
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
