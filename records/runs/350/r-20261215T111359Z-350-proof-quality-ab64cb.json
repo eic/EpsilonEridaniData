@@ -1,0 +1,172 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8685476000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 63.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 87278,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 87278,
+    "cache_read_input_tokens": 121258,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2379,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2379,
+      "cache_read_input_tokens": 59588,
+      "input_tokens": 2,
+      "output_tokens": 2205,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7302,
+    "output_tokens_details": {
+     "thinking_tokens": 4277
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "c70dfcde449fa1b53e404942644d4358ea63933e",
+ "cost_usd": 0.868548,
+ "dedupe_key": "eic/EpsilonEridani|350|e3cd919f5462df5ca0b714fa7860da687e9335ce|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "91a5d53f77660e4198bdf5ab285464d4e17ffbdd5c824f415d24ee763228fc48",
+ "diff_sha256": "91a5d53f77660e4198bdf5ab285464d4e17ffbdd5c824f415d24ee763228fc48",
+ "duration_s": 63.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib `charpoly_fin_two : M.charpoly = X ^ 2 - C M.trace * X + C M.det` (Charpoly/Coeff.lean:227), so the goal is a polynomial identity linear in those two equations.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.lean",
+   "fix": "After `rw [charpoly_fin_two]`, prove the two scalar identities `C p + C q = C tr` and `C p * C q = C det` (via `\u2190 C_add`/`\u2190 C_mul`, `congr 1`, `field_simp`, `ring`, using `hr` and `discr_fin_two`). Then close the goal with one `linear_combination` in `K[X]`.",
+   "issue": "`charpoly_eq_X_sub_C_mul_X_sub_C_of_sq_eq_discr` is a long chain of named rewrites (`simp only [sub_mul, mul_sub, \u2190 C_mul, \u2190 sq]`, a hand-placed `X_mul_C` commutation, `htr`, then a `show \u2026 by field_simp; ring` rewrite), so it breaks on any upstream rename or change in normal form.",
+   "line": 39
+  },
+  {
+   "evidence": "Mathlib `lemma sub_scalar_sq_eq_discr [NeZero (2 : K)] : (m - scalar _ (m.trace / 2)) ^ 2 = scalar _ (m.discr / 4)` (GeneralLinearGroup/FinTwo.lean:89).",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/Matrix/GeneralLinearGroup/FinTwo.lean",
+   "fix": "Write `(m - \u03bb\u208a)(m - \u03bb\u208b) = (m - tr/2)\u00b2 - scalar (r/2)\u00b2`. Then rewrite with Mathlib's `sub_scalar_sq_eq_discr` and `hr`, or use explicit `aeval_mul`/`aeval_sub`/`aeval_X`/`aeval_C` steps instead of the unfolding `simpa`.",
+   "issue": "`sub_scalar_mul_sub_scalar_eq_zero_of_sq_eq_discr` is closed by a `simpa [Algebra.algebraMap_eq_smul_one, scalar_apply, smul_one_eq_diagonal] using h` that unfolds `aeval` of the factored charpoly. This is short but fragile. The module docstring calls the lemma a refinement of `Matrix.sub_scalar_sq_eq_discr`, yet the proof never uses that lemma.",
+   "line": 63
+  },
+  {
+   "evidence": "line 370: `-- the eigenvalue gap ... as simp writes it`; `hs : (2 / 3 * (c.nF : \u2102) * c.tF + 4 / 3 * c.cF) \u2260 0` and `hf` are used only to match simp's output.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/SingletSolution.lean",
+   "fix": "Rewrite the gap once, e.g. with `gammaPlus_sub_gammaMinus` and `cpow_two_inv_discr_gammaS_two`, or with a lemma `gammaPlus c 2 - gammaMinus c 2 = 4/3 C_F + 2/3 n_f T_F`. Then close each component with `simp only [mulVec, dotProduct, Fin.sum_univ_two, \u2026]; field_simp; ring`, without hypotheses shaped to simp's output.",
+   "issue": "`singletProjPlus_two_mulVec` states `hs` and `hf` in the exact shape `simp` happens to produce (the comment says 'as simp writes it'), then closes with `simp [hf]` and `linear_combination`. Any change to simp's ordering or normal form breaks the proof.",
+   "line": 370
+  },
+  {
+   "evidence": "Lines 332\u2013339, 357\u2013360, 371\u2013374 and 395 each derive the same non-vanishing or positivity fact through a different cast route.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/SingletSolution.lean",
+   "fix": "Add one private lemma giving `0 < 4/3 C_F + 2/3 n_f T_F` and its complex non-vanishing form, or `gammaPlus c 2 \u2260 gammaMinus c 2`, and use it in all four places. `discr_gammaS_two_ne_zero` can then follow from `gammaPlus_eq_gammaMinus_iff`. In `gammaPlus_mul_gammaMinus`, replace the inline `hs` with `gammaPlus_add_gammaMinus` and `trace_gammaS`.",
+   "issue": "The fact that `4/3 C_F + 2/3 n_f T_F` is non-zero (or positive), cast to \u2102, is re-proved with its own `ofReal_ne_zero`/`push_cast`/`linarith` steps in `discr_gammaS_two_ne_zero` (332), `gammaS_two_mulVec_asymptotic` (355), `singletProjPlus_two_mulVec` (370) and `tendsto_exp_smul_gammaS_two_mulVec` (391); `cpow_two_inv_discr_gammaS_two` (308) also re-derives it. Separately, `gammaPlus_mul_gammaMinus` (158) re-proves `hs : \u03b3_+ + \u03b3_- = trace` inline when `gammaPlus_add_gammaMinus` and `trace_gammaS` already give it.",
+   "line": 332
+  }
+ ],
+ "head_sha": "e3cd919f5462df5ca0b714fa7860da687e9335ce",
+ "merge_base_sha": "c70dfcde449fa1b53e404942644d4358ea63933e",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 350,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "4f2f62841bdfaf636d8e3e3b0a87bc18847d8595c608832f0c8c56db11cca597",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261215T111359Z-350-proof-quality-ab64cb",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-15T11:13:59Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs work, but the 2\u00d72 charpoly lemma is a brittle chain of named rewrites, `singletProjPlus_two_mulVec` depends on simp's normal form, and the non-vanishing of `4/3 C_F + 2/3 n_f T_F` is re-proved four times instead of being factored out. The `change` steps in `NormedSpace.exp_smul_eq_of_mul_eq_zero` have comments explaining them and are acceptable.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Normed/Algebra/Exponential.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "51e12ff11677654c7c0038d7b53604c410079f2d2028509f955622ad6f1a2636",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 87278,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 87278,
+  "cache_read_input_tokens": 121258,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2379,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2379,
+    "cache_read_input_tokens": 59588,
+    "input_tokens": 2,
+    "output_tokens": 2205,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7302,
+  "output_tokens_details": {
+   "thinking_tokens": 4277
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
