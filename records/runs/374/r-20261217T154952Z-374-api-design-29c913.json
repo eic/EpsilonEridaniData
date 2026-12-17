@@ -1,0 +1,158 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.518248,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 41.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 50440,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 50440,
+    "cache_read_input_tokens": 126480,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 849,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 849,
+      "cache_read_input_tokens": 52901,
+      "input_tokens": 2,
+      "output_tokens": 1897,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4470,
+    "output_tokens_details": {
+     "thinking_tokens": 2522
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "f560af4033bd8fd3777ddacb9bda2eab5d6fe39f",
+ "cost_usd": 0.518248,
+ "dedupe_key": "eic/EpsilonEridani|374|88e21981b764f2a5a163885d4d838183481c5deb|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|2",
+ "diff_blob": "5ee1cb52633c50c5eebda507710dc2ce181def768ca6f128eeda6b6e1d680152",
+ "diff_sha256": "5ee1cb52633c50c5eebda507710dc2ce181def768ca6f128eeda6b6e1d680152",
+ "duration_s": 41.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`Basic.lean:98: @[expose] public section`. Grep for `projectedF1|projectedF2Coeff` finds only `_apply` rewrites, at Basic.lean:1039,1054, Decomposition.lean:184,189 and StructureFunctions.lean:66,75,111. `@[no_expose]` is used in 163 Mathlib files.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "fix": "Tag both definitions `@[no_expose]`, or move them out of the exposed section, and keep consumers on `projectedF1_apply` and `projectedF2Coeff_apply`.",
+   "issue": "`projectedF1` (line 681) and `projectedF2Coeff` (line 691) sit in the file's `@[expose] public section` (line 98), so their `apply\u2097`/smul bodies are exported. Nothing needs to unfold them: their `_apply` lemmas already evaluate them, while `projectedF2` and `projectedFL` in `StructureFunctions.lean` are correctly unexposed.",
+   "line": 681
+  },
+  {
+   "evidence": "Grep for `projectedF2Coeff` finds only its definition, `_apply`, and uses in Basic.lean:1048-1057, Decomposition.lean:175,184 and StructureFunctions.lean:44,47,75. None characterises it. In `isF1F2Decomposition_iff`, `hpq` is used only for `mul_div_cancel_left\u2080 _ hpq` (line 92).",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Tensors/StructureFunctions.lean",
+   "fix": "Add `IsF1F2Decomposition.projectedF2Coeff_eq` (hypotheses `hSymm hqq hTT hqe hTe hee`) and derive `projectedF2_eq` from it. State the second conjunct of `isF1F2Decomposition_iff` as `projectedF2Coeff g K e W = F2c`, which removes the need for `hpq`.",
+   "issue": "No lemma `IsF1F2Decomposition.projectedF2Coeff_eq : projectedF2Coeff g K e W = F2c` exists. `projectedF2_eq` proves this fact inline, and `Assumptions.isF1F2Decomposition_iff` reaches `F2c` only as `projectedF2 \u2026 / g K.p K.q`. That route requires an `hpq` hypothesis the coefficient itself does not need. Anyone using the public `eq_fromF1F2_add_div_smul` (Decomposition.lean:175) cannot match its `projectedF2Coeff` to a known `F2c`.",
+   "line": 70
+  }
+ ],
+ "head_sha": "88e21981b764f2a5a163885d4d838183481c5deb",
+ "merge_base_sha": "f560af4033bd8fd3777ddacb9bda2eab5d6fe39f",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 374,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "a6684c500930a9c4d5d20dcb4a4af60215440ba5a62bc114444d847fa4a3a484",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T154952Z-374-api-design-29c913",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T15:49:52Z",
+ "submitted_by": "wdconinc",
+ "summary": "`projectedF1` and `projectedF2Coeff` were added inside the `@[expose] public section` of `Tensors/Basic.lean`, so their bodies are exposed, although every in-repo use goes through the `@[simp]` `_apply` lemmas. `projectedF2Coeff` is public, appears in the statement of `eq_fromF1F2_add_div_smul`, and has no lemma identifying it with `F2c`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/StructureFunctions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e2026d8bd864ad97b9390bd11bbbee7ace1ebe91281d960e27d117025d349a7d",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 50440,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 50440,
+  "cache_read_input_tokens": 126480,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 849,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 849,
+    "cache_read_input_tokens": 52901,
+    "input_tokens": 2,
+    "output_tokens": 1897,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4470,
+  "output_tokens_details": {
+   "thinking_tokens": 2522
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
