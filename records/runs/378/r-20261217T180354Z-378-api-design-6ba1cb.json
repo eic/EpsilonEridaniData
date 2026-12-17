@@ -1,0 +1,187 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5914966,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 69.7,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 48520,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 48520,
+    "cache_read_input_tokens": 254563,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 558,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 558,
+      "cache_read_input_tokens": 51272,
+      "input_tokens": 2,
+      "output_tokens": 3166,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7618,
+    "output_tokens_details": {
+     "thinking_tokens": 4201
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "f18261ae1cd7c7727d87c9db24f359835c004f63",
+ "cost_usd": 0.591497,
+ "dedupe_key": "eic/EpsilonEridani|378|1addbfc2aa31d6f7527222281c1a551e7ce5cfd4|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "7e57c3ed1be3e5f0a24846e36ef0bd4e29c57ae7f6f3489e9fa5266de4cdc1d2",
+ "diff_sha256": "7e57c3ed1be3e5f0a24846e36ef0bd4e29c57ae7f6f3489e9fa5266de4cdc1d2",
+ "duration_s": 69.7,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Only `coulombRestRadius_eq_norm` is stated. `boostedCoulombElectricTransverse_at_plane` unfolds it with `rw [coulombRestRadius]`, which is possible only inside this module.",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/Field/Coulomb.lean",
+   "fix": "Add `coulombRestRadius_def \u2026 := (rfl)` (or `coulombRestRadius_sq`), plus `coulombRestRadius_nonneg` and a `coulombRestRadius_pos` / `_eq_zero_iff` lemma characterizing the worldline.",
+   "issue": "`coulombRestRadius` appears in every public `_eq` lemma, but its body is not exposed. Its only lemma, `coulombRestRadius_eq_norm`, needs `h\u03b2` and a boost. Other modules cannot get `r\u00b2 = \u03b3\u00b2(x\u2080\u2212\u03b2t)\u00b2+x\u2081\u00b2+x\u2082\u00b2`, nonnegativity, or positivity away from the worldline, all of which the \u00a70.2 Fourier step needs.",
+   "line": 83
+  },
+  {
+   "evidence": "`boostedCoulombFieldStrength_def` exists with `(rfl)`, but there is no counterpart for the three field definitions. Their proofs unfold with `simp only [boostedCoulombElectric, \u2026]`, which works only inside the module.",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/Field/Coulomb.lean",
+   "fix": "Add `boostedCoulombElectric_apply` (`= -toScalar {\u2026 | [Sum.inl 0] [Sum.inr i]}\u1d40 := (rfl)`), `boostedCoulombMagnetic_apply` (the `[Sum.inr (i+1)] [Sum.inr (i+2)]` form), and `boostedCoulombElectricTransverse_def` in terms of `boostedCoulombElectric`.",
+   "issue": "`boostedCoulombElectric`, `boostedCoulombMagnetic` (line 99) and `boostedCoulombElectricTransverse` (line 151) only have closed-form `_eq` lemmas. No `_def`/`_apply` lemma links E and B to the `boostedCoulombFieldStrength` components they are defined from, or E\u22a5 to E. Their bodies are unexposed, so code outside the file cannot use the Physlib component convention the docstring cites.",
+   "line": 93
+  },
+  {
+   "evidence": "`private theorem boostedCoulombFieldStrength_apply \u2026 let \u039b := (boost \u2026)\u207b\u00b9; let w := \u039b \u2022 spatialPosition \u2026` sits next to public `theorem coulombFieldStrength_apply`.",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/Field/Coulomb.lean",
+   "fix": "Make the component lemma public, stated with explicit components (`\u03bc.elim \u2026` and `\u03b3 \u03b2`, `\u03b2` entries) as `coulombFieldStrength_apply` is, so downstream code avoids the private abbrevs.",
+   "issue": "`boostedCoulombFieldStrength_apply`, the component formula for the main tensor, is `private` and written in terms of the private abbrevs `timeAxis` and `spatialPosition`. The matching rest-frame `coulombFieldStrength_apply` is public, so the boosted tensor has no public component API.",
+   "line": 103
+  },
+  {
+   "evidence": "upstream/Physlib/Physlib/SpaceAndTime/SpaceTime/Basic.lean:281 `def toTimeAndSpace \u2026 : SpaceTime d \u2243L[\u211d] Time \u00d7 Space d`, with simp lemmas at :328 and :332.",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/Field/Coulomb.lean",
+   "fix": "State the lemma at `(SpaceTime.toTimeAndSpace 1).symm (t, s)` for a lab point `s` in the transverse plane (or add that form), so it composes with Physlib's `toTimeAndSpace_symm_apply_inl/inr` simp set.",
+   "issue": "`boostedCoulombElectricTransverse_at_plane` evaluates at the raw event `\u27e8Sum.elim (fun _ \u21a6 t) ![0, bSep 0, bSep 1]\u27e9`. Physlib's convention for an event at a time and position is `(toTimeAndSpace c).symm (t, x)`, and `electricField` takes `t : Time`. The time-Fourier consumer can rewrite with this lemma only by copying that exact constructor term.",
+   "line": 160
+  }
+ ],
+ "head_sha": "1addbfc2aa31d6f7527222281c1a551e7ce5cfd4",
+ "merge_base_sha": "f18261ae1cd7c7727d87c9db24f359835c004f63",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 378,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "5c1db32531db125614a935b534e34401e296a60ed11c4b3cced1c51d32de8a7e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T180354Z-378-api-design-6ba1cb",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T18:03:54Z",
+ "submitted_by": "wdconinc",
+ "summary": "The boosted Coulomb API cannot be used outside this file: the rest-frame radius and the E/B/E\u22a5 definitions have no lemmas characterizing them, and the boosted field-strength component formula is private. The plane-pulse lemma is stated at a raw anonymous-constructor event instead of Physlib's time/space convention.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Photoproduction/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Photoproduction/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/SpaceAndTime/SpaceTime",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Electromagnetism/Kinematics",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Electromagnetism",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 8,
+  "trace_truncated": false
+ },
+ "transcript_blob": "2566f21cd9957af822307dc63d8fba453d262b3dc6ab0618a31f97118522a06f",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 48520,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 48520,
+  "cache_read_input_tokens": 254563,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 558,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 558,
+    "cache_read_input_tokens": 51272,
+    "input_tokens": 2,
+    "output_tokens": 3166,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7618,
+  "output_tokens_details": {
+   "thinking_tokens": 4201
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
