@@ -1,0 +1,167 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5209884,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 46.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 49477,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 49477,
+    "cache_read_input_tokens": 168822,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1414,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1414,
+      "cache_read_input_tokens": 51373,
+      "input_tokens": 2,
+      "output_tokens": 1889,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4568,
+    "output_tokens_details": {
+     "thinking_tokens": 2081
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "73afbbdb49947004a424c0b4eac25f1d4a8a8533",
+ "cost_usd": 0.520988,
+ "dedupe_key": "eic/EpsilonEridani|358|b116e8db40e2ab04f135029ccff87cab2c481fab|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "309ce8a2aa2558aed4033e1c15f2345a9164ee82e4ce2636998cfe0563ec1e8c",
+ "diff_sha256": "309ce8a2aa2558aed4033e1c15f2345a9164ee82e4ce2636998cfe0563ec1e8c",
+ "duration_s": 46.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`grep breitLongitudinal_q` finds only `breitLongitudinal_q` (Breit.lean:156) and the three inline derivations. The description says Breit.lean gains `breitLongitudinal_q_neg`, but it is absent.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Hemisphere.lean",
+   "fix": "Add `breitLongitudinal_q_neg (hQ : 0 < K.Q2 g) : breitLongitudinal g K K.q < 0` to Breit.lean next to `breitLongitudinal_p_pos`. Use it at all three sites, and replace the `rw [map_add, map_smul, hk, breitLongitudinal_q, smul_eq_mul, zero_add]` chain with `simp [hk]` plus `mul_neg_of_pos_of_neg ht (breitLongitudinal_q_neg hQ)`.",
+   "issue": "The fact `0 < K.Q2 g \u2192 breitLongitudinal g K K.q < 0` is proved inline three times: lines 247-248 (a 6-step `rw` chain plus `neg_neg_of_pos (Real.sqrt_pos.2 hQ)`), line 263 and line 285 (`by simpa [breitLongitudinal_q] using Real.sqrt_pos.2 hQ`).",
+   "line": 247
+  },
+  {
+   "evidence": "`grep IsPosScaleClosed code/EpsilonEridani/QFT/Jets` returns nothing, even though the description lists `IsPosScaleClosed`, `IsPosScaleClosed.smul_iff` and `isPosScaleClosed_apply_neg`/`_apply_nonneg`.",
+   "file": "EpsilonEridani/QFT/Jets/Observable/Restriction.lean",
+   "fix": "Introduce a named predicate (e.g. `IsPosScaleClosed P`) with a `smul_iff` lemma that holds `hmem`. Add public lemmas saying that `f k < 0` and `0 \u2264 f k` are closed under positive scaling for a linear map `f`. Use them in place of the repeated binder and the private hemisphere lemmas.",
+   "issue": "The hypothesis `\u2200 c : \u211d, 0 < c \u2192 \u2200 p, P p \u2192 P (c \u2022 p)` is spelled out in four signatures (lines 86, 115, 167, 177). Its iff form `hmem` (lines 89-91) is buried inside the proof of `IsCollinearSafe.comp_filter`. The private `breitLongitudinal_smul_neg`/`_nonneg` (Hemisphere.lean:170-180) are special cases of a general fact about the sign of a linear functional.",
+   "line": 86
+  },
+  {
+   "evidence": "Lines 249 and 252 use `\u2190 Multiset.cons_zero`. `grep singleton Hemisphere.lean` finds no such lemma.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Hemisphere.lean",
+   "fix": "Add `currentHemisphere_singleton_of_neg`/`_of_nonneg` and the matching target lemmas, which the description already advertises, and rewrite with them directly.",
+   "issue": "Hemisphere membership of a singleton is computed with the workaround `rw [\u2190 Multiset.cons_zero, currentHemisphere_cons_of_\u2026]; simp`, twice (lines 249-250 and 252-253).",
+   "line": 249
+  },
+  {
+   "evidence": "Lines 120-143 of Restriction.lean. The `first` combinator closes all 8 branches without saying which branch is contradictory.",
+   "file": "EpsilonEridani/QFT/Jets/Observable/Restriction.lean",
+   "fix": "Factor `key` out as a standalone lemma: collinear safety of the selected sum implies `P (z \u2022 p) \u2194 P p` for `p \u2260 0` and `0 < z < 1`. Add a comment naming the coefficient identity `[P(z p)] z + [P((1-z) p)] (1-z) = [P p]` that the case analysis checks.",
+   "issue": "In `isCollinearSafe_sum_filter_iff`, the inner `key` packs a helper (`hsum`) and an 8-way `by_cases` closed by `first | exact iff_of_true \u2026 | exact iff_of_false \u2026 | (exfalso; linarith)`. This hides why splitting forces `P (z \u2022 p) \u2194 P p`, and the step can be reused on its own.",
+   "line": 120
+  }
+ ],
+ "head_sha": "b116e8db40e2ab04f135029ccff87cab2c481fab",
+ "merge_base_sha": "73afbbdb49947004a424c0b4eac25f1d4a8a8533",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 358,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "c8403077fe08ec3ef3fa13c5cdea1aafd0399a999d19aff478f755b37130e2ba",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T014051Z-358-proof-quality-07d691",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T01:40:51Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs re-derive the same facts inline instead of stating them as lemmas: the negative `k_z` of `q`, the scaling-closure property and its iff form, and the singleton hemisphere behaviour. The PR description claims each of these as API, but none of them exists. The core step of `isCollinearSafe_sum_filter_iff` is also hidden behind an 8-way case split closed by `first`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Breit.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Hemisphere.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3d7c670136ce421bf6b873edbe96feb1ba9364a87d41d5af8f3662367d5a8b06",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 49477,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 49477,
+  "cache_read_input_tokens": 168822,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1414,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1414,
+    "cache_read_input_tokens": 51373,
+    "input_tokens": 2,
+    "output_tokens": 1889,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4568,
+  "output_tokens_details": {
+   "thinking_tokens": 2081
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

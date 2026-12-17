@@ -1,0 +1,182 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6011512,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 56.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 53489,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 53489,
+    "cache_read_input_tokens": 229916,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1430,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1430,
+      "cache_read_input_tokens": 55369,
+      "input_tokens": 2,
+      "output_tokens": 2141,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6360,
+    "output_tokens_details": {
+     "thinking_tokens": 3096
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "73afbbdb49947004a424c0b4eac25f1d4a8a8533",
+ "cost_usd": 0.601151,
+ "dedupe_key": "eic/EpsilonEridani|358|b116e8db40e2ab04f135029ccff87cab2c481fab|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "309ce8a2aa2558aed4033e1c15f2345a9164ee82e4ce2636998cfe0563ec1e8c",
+ "diff_sha256": "309ce8a2aa2558aed4033e1c15f2345a9164ee82e4ce2636998cfe0563ec1e8c",
+ "duration_s": 56.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 170\u2013180 are `rw [map_smul, smul_eq_mul]; exact mul_neg_of_pos_of_neg \u2026` / `mul_nonneg \u2026`; they are reused at lines 189, 195, 204, 210, 261 and 269.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Hemisphere.lean",
+   "fix": "In Restriction.lean, add public lemmas for any `f : V \u2192\u2097[\u211d] \u211d` saying the predicates `f \u00b7 < 0` and `0 \u2264 f \u00b7` are closed under positive rescaling. Instantiate them publicly in Hemisphere.lean, for example as `isPosScaleClosed_breitLongitudinal_neg` and `_nonneg`.",
+   "issue": "`breitLongitudinal_smul_neg` and `breitLongitudinal_smul_nonneg` are `private`, but their proofs use only `map_smul` of a linear functional. This is general infrastructure for `comp_filter`, and \u00a71.4 consumers need it to restrict observables that are only collinear safe or only infrared safe.",
+   "line": 170
+  },
+  {
+   "evidence": "The hypothesis appears at lines 86, 113\u2013115, the `IsIRCSafe.comp_filter` signature and the `not_isCollinearSafe_particleMultiplicity_comp_filter` signature; `hmem` is a `have` inside `IsCollinearSafe.comp_filter`.",
+   "file": "EpsilonEridani/QFT/Jets/Observable/Restriction.lean",
+   "fix": "Introduce `IsPosScaleClosed P` with `isPosScaleClosed_def` and `IsPosScaleClosed.smul_iff` (the current `hmem`), and state all four theorems in terms of it.",
+   "issue": "The \u00a70.3 notion of a safely defined subset is the hypothesis `\u2200 c : \u211d, 0 < c \u2192 \u2200 p, P p \u2192 P (c \u2022 p)`. It is written out verbatim in `IsCollinearSafe.comp_filter`, `isCollinearSafe_sum_filter_iff`, `IsIRCSafe.comp_filter` and `not_isCollinearSafe_particleMultiplicity_comp_filter`, with no name and no API. The iff form is proved only as a local `have hmem`.",
+   "line": 86
+  },
+  {
+   "evidence": "Lines 204/210 use `isCollinearSafe_multisetSum.comp_filter \u2026`; lines 277 and 291 use `simp only [currentHemisphere_def]` / `[targetHemisphere_def]`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Hemisphere.lean",
+   "fix": "Add `IsCollinearSafe.comp_currentHemisphere`, `IsCollinearSafe.comp_targetHemisphere` (the latter with the `O (0 ::\u2098 s) = O s` side condition), `IsInfraredSafe.comp_currentHemisphere` and `IsInfraredSafe.comp_targetHemisphere`. Rewrite `isIRCSafe_sum_*` and `not_isInfraredSafe_particleMultiplicity_*` to use them, without unfolding.",
+   "issue": "Only `IsIRCSafe.comp_current/targetHemisphere` are provided. There is no `IsCollinearSafe.comp_*Hemisphere` and no `IsInfraredSafe.comp_*Hemisphere`, so the file's own proofs go back to raw `comp_filter` or unfold `currentHemisphere_def`/`targetHemisphere_def`.",
+   "line": 186
+  },
+  {
+   "evidence": "A grep of `code/EpsilonEridani` for `IsPosScaleClosed|currentHemisphere_currentHemisphere|singleton_of_neg|breitLongitudinal_q_neg|isCollinearSafe_particleMultiplicity_comp_filter_iff` returns no declarations; Counterexamples.lean is not in the diff.",
+   "file": "",
+   "fix": "Either add the advertised declarations, including the hemisphere idempotence, cross-annihilation and singleton lemmas, or correct the description to the API that was actually delivered.",
+   "issue": "The PR description lists public API that is not in the diff: `IsPosScaleClosed*`, `isPosScaleClosed_apply_neg/_nonneg`, `isCollinearSafe_multisetSum_filter_iff`, `isCollinearSafe_particleMultiplicity_comp_filter_iff`, `currentHemisphere_currentHemisphere` and the other idempotence and cross lemmas, `*_singleton_of_neg/_of_nonneg`, `breitLongitudinal_q_neg`, `IsCollinearSafe/IsInfraredSafe.comp_*Hemisphere`, `isIRCSafe_multisetSum_*Hemisphere`, and the change to `isInfraredSafe_thresholdCount`. The actual names are different (`isIRCSafe_sum_*`, `isCollinearSafe_sum_filter_iff`), so the stated interface is misleading.",
+   "line": 0
+  }
+ ],
+ "head_sha": "b116e8db40e2ab04f135029ccff87cab2c481fab",
+ "merge_base_sha": "73afbbdb49947004a424c0b4eac25f1d4a8a8533",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 358,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "c056c7aac197420f40d795838c5472b439d68454d3f3fa2970894407a60088ad",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T013954Z-358-api-design-b5cdd2",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T01:39:54Z",
+ "submitted_by": "wdconinc",
+ "summary": "The positive-rescaling closure of the hemisphere selections is private and specialised to `breitLongitudinal` even though only linearity is used, and the closure condition is never named. The collinear-only and infrared-only hemisphere restrictions are missing, so consumers unfold `*_def`, and the PR description advertises declarations that do not exist.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/JetsAndEventShapes/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/JetsAndEventShapes/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Hemisphere.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3085ef4bddfdd0a2da66afd13e1c9caf38743edae4477f048fa2dbf10d4c7169",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 53489,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 53489,
+  "cache_read_input_tokens": 229916,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1430,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1430,
+    "cache_read_input_tokens": 55369,
+    "input_tokens": 2,
+    "output_tokens": 2141,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6360,
+  "output_tokens_details": {
+   "thinking_tokens": 3096
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
