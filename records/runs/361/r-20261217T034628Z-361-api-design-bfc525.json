@@ -1,0 +1,178 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2352406,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 55.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 126832,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 126832,
+    "cache_read_input_tokens": 487743,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 5560,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 5560,
+      "cache_read_input_tokens": 124582,
+      "input_tokens": 2,
+      "output_tokens": 1823,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6149,
+    "output_tokens_details": {
+     "thinking_tokens": 3592
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "73afbbdb49947004a424c0b4eac25f1d4a8a8533",
+ "cost_usd": 1.235241,
+ "dedupe_key": "eic/EpsilonEridani|361|35b5b64f3c1da11f54519d2a0ee24ee44e12c7bc|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "531e44d6b6a5de6acde8d52980e55fc44ce3b675539581d5fcedaa29ff5b1181",
+ "diff_sha256": "531e44d6b6a5de6acde8d52980e55fc44ce3b675539581d5fcedaa29ff5b1181",
+ "duration_s": 55.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Both statements contain only `\u2211 i, w i`, `\u2211 i, |w i|` and `\u2211 i with w i < 0, |w i|`. A grep of Mathlib for `sum_abs_eq|sum_posPart|sum_negPart` and for `sum_*abs*filter` found no existing equivalent. The repo already has general homes under `EpsilonEridani/Mathematics/Algebra/` (`BigOperators/`, `Order/Ring/AbsExtensions.lean`).",
+   "file": "EpsilonEridani/Mathematics/Probability/EffectiveSampleSize.lean",
+   "fix": "Move both into a general big-operators file, e.g. a new `EpsilonEridani/Mathematics/Algebra/Order/BigOperators/...` file in the `Finset` namespace. State them over an arbitrary `s : Finset \u03b9` and a linear ordered ring, not just `univ` and `\u211d`, and import that file here.",
+   "issue": "`sum_abs_filter_neg_le_sum_abs` (line 113) and `sum_eq_sum_abs_sub_two_mul_sum_abs_filter_neg` (line 127) are general infrastructure: their statements mention only `Finset` sums of `|w i|` and the filter `w i < 0`, and their proofs do not use effective sample size. They are published as `EpsilonEridani.WeightedSample.*`, where nobody would look for a plain `Finset` identity.",
+   "line": 113
+  },
+  {
+   "evidence": "In the diff, `negativeFraction` has only `_def`, `_nonneg`, `_le_one` and `_of_abs_eq`. By contrast `effectiveSampleSize_const_mul` (line 76) and `effectiveSampleSize_const` (line 83) exist. The module docstring presents the two quantities together as the summary of a weighted sample.",
+   "file": "EpsilonEridani/Mathematics/Probability/EffectiveSampleSize.lean",
+   "fix": "Add `negativeFraction_eq_zero_of_nonneg (h : \u2200 i, 0 \u2264 w i) : negativeFraction w = 0` (possibly as an iff with `\u2200 i, 0 \u2264 w i \u2228 ...`). Also add `@[simp] negativeFraction_const_mul (hc : 0 < c) : negativeFraction (fun i => c * w i) = negativeFraction w`.",
+   "issue": "`negativeFraction` has no lemma saying it is `0` when all weights are non-negative, and no rescaling lemma. `effectiveSampleSize` has both counterparts: `effectiveSampleSize_const` for the unweighted sample and `@[simp] effectiveSampleSize_const_mul` for rescaling. Without them, a user cannot specialise the price-of-negative-weights theorems to \u03b5 = 0, or normalise weights, without unfolding `negativeFraction_def`.",
+   "line": 106
+  }
+ ],
+ "head_sha": "35b5b64f3c1da11f54519d2a0ee24ee44e12c7bc",
+ "merge_base_sha": "73afbbdb49947004a424c0b4eac25f1d4a8a8533",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 361,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "7668ed847b0fd3f3fd6909b42bc69ba652b43ef4cab2546abfc3560c0200bff2",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T034628Z-361-api-design-bfc525",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T03:46:28Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two general `Finset` sum identities are published in the domain namespace `EpsilonEridani.WeightedSample` when they belong in an algebra file, and `negativeFraction` lacks two basic lemmas that `effectiveSampleSize` already has counterparts for: the value 0 on non-negative weights and invariance under positive rescaling. Everything else is fine for this angle: `_def` lemmas use `(rfl)`, no bodies are exposed, and the `@[simp]` on `effectiveSampleSize_const_mul` is sound.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/EventGeneration",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/EventGeneration/Suggested.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/EventGeneration/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Probability",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Algebra/Order/Ring/AbsExtensions.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "78a24ee81920e7d422e9838d4db13c7b256b8ad07ad68194ce15e6adc9b5edd7",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 126832,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 126832,
+  "cache_read_input_tokens": 487743,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5560,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 5560,
+    "cache_read_input_tokens": 124582,
+    "input_tokens": 2,
+    "output_tokens": 1823,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6149,
+  "output_tokens_details": {
+   "thinking_tokens": 3592
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
