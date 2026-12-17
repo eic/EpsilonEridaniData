@@ -1,0 +1,143 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5643956,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 44.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 56660,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 56660,
+    "cache_read_input_tokens": 42098,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 4,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 21182,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 21182,
+      "cache_read_input_tokens": 38788,
+      "input_tokens": 2,
+      "output_tokens": 2397,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5134,
+    "output_tokens_details": {
+     "thinking_tokens": 3625
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "73afbbdb49947004a424c0b4eac25f1d4a8a8533",
+ "cost_usd": 0.564396,
+ "dedupe_key": "eic/EpsilonEridani|358|7832356f6ef5fb1ceeb687b063f71e9b39942b4d|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|4",
+ "diff_blob": "c6accc4fc6cdbf63866d5430d377c30fb76bc09795422f2b389a2d333095a30a",
+ "diff_sha256": "c6accc4fc6cdbf63866d5430d377c30fb76bc09795422f2b389a2d333095a30a",
+ "duration_s": 44.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 345 has goal `IsPosScaleClosed (\u00b7 \u2208 {p : V | g p p = 0 \u2227 P (F.energy p)})`; line 346 is `IsPosScaleClosed.and (\u2026) (\u2026)`, whose result type is `IsPosScaleClosed fun p => P p \u2227 Q p` (Observable/Basic.lean, `IsPosScaleClosed.and`).",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Recombination.lean",
+   "fix": "Make the conversion explicit, e.g. `by simpa only [Set.mem_setOf_eq] using IsPosScaleClosed.and \u2026`. Alternatively state `smul_mem_massless` with the conjunction predicate and rewrite `Set.mem_setOf_eq` once at the call site.",
+   "issue": "`IsPosScaleClosed.and` concludes `IsPosScaleClosed fun p => P p \u2227 Q p`, but the stated goal is `IsPosScaleClosed (\u00b7 \u2208 {p : V | g p p = 0 \u2227 P (F.energy p)})`. The proof is accepted only because the elaborator unfolds set-builder membership (`Set.instMembership`/`setOf`) to unify the two, and no comment documents this.",
+   "line": 346
+  },
+  {
+   "evidence": "Line 361: `F.smul_mem_massless (isPosScaleClosed_def.2 fun _ hc _ hE => mul_nonneg hc.le hE)`. Line 374: `\u2026 fun _ hc _ hE => mul_pos hc hE`. `isPosScaleClosed_def` states `P (c \u2022 p)`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Recombination.lean",
+   "fix": "Close each goal through the lemma, e.g. `fun _ hc _ hE => by simpa [smul_eq_mul] using mul_nonneg hc.le hE` (and the same with `mul_pos` at line 374). Alternatively add `isPosScaleClosed_nonneg`/`isPosScaleClosed_pos` lemmas on \u211d, e.g. via `isPosScaleClosed_apply_nonneg LinearMap.id`.",
+   "issue": "`IsPosScaleClosed P` for `P : \u211d \u2192 Prop` expects a proof of `P (c \u2022 E)`. The callers supply `mul_nonneg hc.le hE : 0 \u2264 c * E` here, and `mul_pos hc hE` at line 374, so both rely on `\u2022` and `*` on \u211d being definitionally equal. The old hypothesis was stated with `c * E`, so this PR introduces the dependence.",
+   "line": 361
+  }
+ ],
+ "head_sha": "7832356f6ef5fb1ceeb687b063f71e9b39942b4d",
+ "merge_base_sha": "73afbbdb49947004a424c0b4eac25f1d4a8a8533",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 358,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "9c8d541eb2df7cccf678bd3f4ffe8bb67c879f739c7cc365591d7fb1c143e70d",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 4,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T050332Z-358-proof-quality-66cc52",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T05:03:32Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are short and well factored (`IsPosScaleClosed.frequently_nhds_zero` and the `_filter_iff` criteria remove duplicated counterexample arguments). The rewritten `Frame.smul_mem_massless` and its two callers newly rely on undocumented definitional equalities: set membership against a conjunction, and `c \u2022 E` against `c * E` on \u211d.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Recombination.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 2,
+  "trace_truncated": false
+ },
+ "transcript_blob": "4d85c8508651452ed66bd6047b60504af1b1a5aa4ccc527aab959118bb26ce24",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 56660,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 56660,
+  "cache_read_input_tokens": 42098,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 4,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 21182,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 21182,
+    "cache_read_input_tokens": 38788,
+    "input_tokens": 2,
+    "output_tokens": 2397,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5134,
+  "output_tokens_details": {
+   "thinking_tokens": 3625
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
