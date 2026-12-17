@@ -1,0 +1,160 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6715144000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 58.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 63021,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 63021,
+    "cache_read_input_tokens": 169872,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1814,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1814,
+      "cache_read_input_tokens": 64517,
+      "input_tokens": 2,
+      "output_tokens": 1873,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6667,
+    "output_tokens_details": {
+     "thinking_tokens": 4114
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "c70dfcde449fa1b53e404942644d4358ea63933e",
+ "cost_usd": 0.671514,
+ "dedupe_key": "eic/EpsilonEridani|350|02b805264e7054e48144b57b37556c3f88ac0306|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|2",
+ "diff_blob": "2119ae60f77edc4233ea2f3ae6fc3e6642d9a31600c3e2d8cdeb29bd973657eb",
+ "diff_sha256": "2119ae60f77edc4233ea2f3ae6fc3e6642d9a31600c3e2d8cdeb29bd973657eb",
+ "duration_s": 58.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib/Data/Matrix/Basic.lean:243 `algebraMap := (Matrix.scalar n).comp (algebraMap R \u03b1)`. The two terms agree only after unfolding the instance and `RingHom.id`. No Mathlib lemma states `algebraMap = scalar` (grep for `algebraMap.*scalar` finds only the instance field).",
+   "file": "EpsilonEridani/Mathematics/Analysis/Normed/Algebra/MatrixExponential.lean",
+   "fix": "Add a one-line lemma `algebraMap \ud835\udd42 (Matrix m m \ud835\udd42) a = scalar m a` (proved from `algebraMap_eq_diagonal`, `scalar_apply` and `Algebra.algebraMap_self`). Rewrite with it, or `simpa only` with it, instead of relying on elaborator defeq.",
+   "issue": "`Matrix.exp_smul_eq_of_sub_mul_sub_eq_zero` (and `Matrix.exp_smul_eq_of_sub_sq_eq_zero`, line 171) feed a hypothesis and goal written with `scalar m a` straight into `NormedSpace.*` lemmas stated with `algebraMap \ud835\udd42 \ud835\udd38 a`. This works only because Lean unfolds the matrix `Algebra` instance; there is no comment and no rewrite lemma. The preceding comment block covers only the `CompleteSpace` helpers.",
+   "line": 162
+  },
+  {
+   "evidence": "Line 198\u2013201: `CompleteOrthogonalIdempotents.of_sub_mul_sub_eq_zero (mt \u2026) (gammaS_sub_mul_gammaS_sub_eq_zero c N)`. The argument has type `(gammaS - scalar (Fin 2) \u03b3\u208a) * \u2026 = 0` but the lemma expects `(x - algebraMap K A a) * \u2026 = 0`.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/SingletSolution.lean",
+   "fix": "Rewrite with the `algebraMap`/`scalar` lemma from the previous finding, e.g. `by simpa only [\u2190 algebraMap_eq_scalar] using \u2026`. Alternatively, define the projectors with `algebraMap \u2102 _`.",
+   "issue": "Same undocumented `scalar` \u2261 `algebraMap` defeq. `completeOrthogonalIdempotents_singletProj` (198) and `gammaPlus_smul_add_gammaMinus_smul` (230) apply the generic `CompleteOrthogonalIdempotents.of_sub_mul_sub_eq_zero` / `smul_add_smul_eq_self_of_ne` (stated with `algebraMap K A`) to `singletProjPlus`/`singletProjMinus` and `gammaS_sub_mul_gammaS_sub_eq_zero`, which are written with `scalar (Fin 2)`.",
+   "line": 198
+  },
+  {
+   "evidence": "Lines ~385\u2013386 and ~396\u2013397 both contain `have h : 4 * (c.cF : \u2102) + 2 * c.nF * c.tF \u2260 0 := fun h0 => \u2026 (by linear_combination h0 / 3)`.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/SingletSolution.lean",
+   "fix": "Factor it into a private lemma next to `gap_two_ne_zero`, e.g. `asymptoticGluonFraction_denom_ne_zero`, and use it in both proofs.",
+   "issue": "The fact `4 * (c.cF : \u2102) + 2 * c.nF * c.tF \u2260 0` (the denominator of `asymptoticGluonFraction`) is proved inline twice, with the same `gap_two_ne_zero \u2026 (by linear_combination h0 / 3)` step. It appears in `gammaS_two_mulVec_asymptoticGluonFraction_eq_zero` (383) and `singletProjPlus_two_mulVec` (393).",
+   "line": 383
+  }
+ ],
+ "head_sha": "02b805264e7054e48144b57b37556c3f88ac0306",
+ "merge_base_sha": "c70dfcde449fa1b53e404942644d4358ea63933e",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 350,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "a3e45b3fe17600191f3e58ef9d6eb1cea155c769c19172efbb50f44edf087f0b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T032935Z-350-proof-quality-8e1992",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T03:29:35Z",
+ "submitted_by": "wdconinc",
+ "summary": "Four lemmas only type-check because Lean silently unfolds the matrix algebra instance to match `scalar m a` with `algebraMap \ud835\udd42 (Matrix m m \ud835\udd42) a`. Separately, the non-vanishing of `4 C_F + 2 n_f T_F` is still proved inline twice.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Matrix",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/Normed/Algebra/MatrixExponential.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "bd8b9f5d6fa14fe9e11658875585ba40ec93755ae101f674977f2c51ae69e949",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 63021,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 63021,
+  "cache_read_input_tokens": 169872,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1814,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1814,
+    "cache_read_input_tokens": 64517,
+    "input_tokens": 2,
+    "output_tokens": 1873,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6667,
+  "output_tokens_details": {
+   "thinking_tokens": 4114
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
