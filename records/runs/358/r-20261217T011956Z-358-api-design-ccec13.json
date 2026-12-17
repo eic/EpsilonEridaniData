@@ -1,0 +1,170 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6272904,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 57.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 57066,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 57066,
+    "cache_read_input_tokens": 236232,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2826,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2826,
+      "cache_read_input_tokens": 57550,
+      "input_tokens": 2,
+      "output_tokens": 1867,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6173,
+    "output_tokens_details": {
+     "thinking_tokens": 3432
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "73afbbdb49947004a424c0b4eac25f1d4a8a8533",
+ "cost_usd": 0.62729,
+ "dedupe_key": "eic/EpsilonEridani|358|b116e8db40e2ab04f135029ccff87cab2c481fab|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "309ce8a2aa2558aed4033e1c15f2345a9164ee82e4ce2636998cfe0563ec1e8c",
+ "diff_sha256": "309ce8a2aa2558aed4033e1c15f2345a9164ee82e4ce2636998cfe0563ec1e8c",
+ "duration_s": 57.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Hemisphere.lean:170 `private theorem breitLongitudinal_smul_neg`, :176 `private theorem breitLongitudinal_smul_nonneg`. Their statements need only linearity (`map_smul`), not anything specific to hemispheres. Grep finds no public equivalent.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Hemisphere.lean",
+   "fix": "Expose public lemmas that both hemisphere selections are closed under positive rescaling. State them generally for `{k | f k < 0}` and `{k | 0 \u2264 f k}` with `f : V \u2192\u2097[\u211d] \u211d` in `Restriction.lean`, then specialise to `breitLongitudinal`. Add `IsCollinearSafe.comp_currentHemisphere`/`comp_targetHemisphere`, which need the zero-fragment hypothesis only for the target hemisphere, and `IsInfraredSafe.comp_currentHemisphere`/`comp_targetHemisphere`.",
+   "issue": "`breitLongitudinal_smul_neg` and `breitLongitudinal_smul_nonneg` (lines 170, 176) are `private`. They are the only proof that the hemisphere selections are closed under positive rescaling, which is the hypothesis of `IsCollinearSafe.comp_filter`. Downstream code therefore cannot get `IsCollinearSafe.comp_currentHemisphere`/`_targetHemisphere` (or the infrared-only versions) without reproving them. Only the IRC versions are exported.",
+   "line": 170
+  },
+  {
+   "evidence": "Restriction.lean:87, :115, :162, :174 all spell out `\u2200 c : \u211d, 0 < c \u2192 \u2200 p, P p \u2192 P (c \u2022 p)`. Grep in `EpsilonEridani/` finds no named predicate for it.",
+   "file": "EpsilonEridani/QFT/Jets/Observable/Restriction.lean",
+   "fix": "Introduce a named predicate (e.g. `IsPosScaleClosed P`) with a `_def` lemma and `iff` forms, and restate `IsCollinearSafe.comp_filter`, `isCollinearSafe_sum_filter_iff`, `IsIRCSafe.comp_filter` and `not_isCollinearSafe_particleMultiplicity_comp_filter` in terms of it. The hemisphere lemmas from the first finding then become instances of it.",
+   "issue": "The \u00a70.3 notion of a safely selected subset (closure under positive rescaling) is the whole content of the restriction API. It is never named; the same raw formula `\u2200 c : \u211d, 0 < c \u2192 \u2200 p, P p \u2192 P (c \u2022 p)` is repeated in four public signatures (lines 87, 115, 162, 174). Consumers have no named predicate to prove or to rewrite with `isCollinearSafe_sum_filter_iff`.",
+   "line": 87
+  },
+  {
+   "evidence": "Hemisphere.lean:249 and :252 use `rw [\u2190 Multiset.cons_zero, currentHemisphere_cons_of_neg hneg]` to compute on `{k + t \u2022 K.q}` and `{k}`. No lemma composing two hemisphere maps is in the file.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Hemisphere.lean",
+   "fix": "Add `@[simp]` lemmas `currentHemisphere_currentHemisphere`, `targetHemisphere_targetHemisphere`, `currentHemisphere_targetHemisphere`, `targetHemisphere_currentHemisphere`, and `currentHemisphere_singleton_of_neg`/`_of_nonneg` (and target versions), all via `Multiset.filter_filter` / `Multiset.filter_singleton`.",
+   "issue": "The characteristic lemmas for how the hemisphere maps interact are missing: applying a hemisphere twice (`currentHemisphere (currentHemisphere s) = currentHemisphere s`), applying both in turn (`currentHemisphere (targetHemisphere s) = 0` and the reverse), and singletons. \u00a71.4 needs these to treat a current-hemisphere observable as a function of `currentHemisphere s`. The PR's own proofs show the singleton gap by rewriting `{x}` with `\u2190 Multiset.cons_zero`.",
+   "line": 155
+  }
+ ],
+ "head_sha": "b116e8db40e2ab04f135029ccff87cab2c481fab",
+ "merge_base_sha": "73afbbdb49947004a424c0b4eac25f1d4a8a8533",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 358,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "c997d49982d9417867114bc4948ee62b45d4abbc0cb4789facf66e2ca07c5174",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T011956Z-358-api-design-ccec13",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T01:19:56Z",
+ "submitted_by": "wdconinc",
+ "summary": "Each hemisphere's closure under positive rescaling is hidden as `private` and the selection condition is never named, so collinear-only restrictions to a hemisphere cannot be stated downstream. The hemisphere API also lacks lemmas for applying a hemisphere twice, for the two hemispheres in turn, and for singletons.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/JetsAndEventShapes/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Hemisphere.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "47e67ea21dfd348db395dcd3c1985a7de237913267c9618e5c2908a543c5c3c5",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 57066,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 57066,
+  "cache_read_input_tokens": 236232,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2826,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2826,
+    "cache_read_input_tokens": 57550,
+    "input_tokens": 2,
+    "output_tokens": 1867,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6173,
+  "output_tokens_details": {
+   "thinking_tokens": 3432
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
