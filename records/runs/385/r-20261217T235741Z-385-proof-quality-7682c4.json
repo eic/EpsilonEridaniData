@@ -1,0 +1,180 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5344296,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 41.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 49188,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 49188,
+    "cache_read_input_tokens": 215148,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1229,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1229,
+      "cache_read_input_tokens": 51269,
+      "input_tokens": 2,
+      "output_tokens": 1649,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4892,
+    "output_tokens_details": {
+     "thinking_tokens": 1940
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a054939b949dc2bb0d35d088a98eb4facdd86d75",
+ "cost_usd": 0.53443,
+ "dedupe_key": "eic/EpsilonEridani|385|aa15f1949041dd5cb535095787c5953f176baca2|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "f067e9e69896bc5951ba1132e892c73522b9ef4b8ef4f6718a1a4871922b7603",
+ "diff_sha256": "f067e9e69896bc5951ba1132e892c73522b9ef4b8ef4f6718a1a4871922b7603",
+ "duration_s": 41.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Grep finds `have hpX : L.plus (pX K) = L.plus K.q + L.plus (deltaLost K) := by rw [pX_def, map_add]` at XiBound.lean:133 and the same `have` at :190. No `plus_pX`/`plus_deltaLost` lemma exists in LightCone.lean; the only `plus_pX` is private (`plus_pX_lightConeEvent`, PhysicalRegion.lean:475).",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Diffractive/Kinematics/RapidityGap/XiBound.lean",
+   "fix": "Add `plus_pX` (`L.plus (pX K) = L.plus K.q + L.plus (deltaLost K)`) and `plus_p_eq_plus_pPrime_add_plus_deltaLost` to `Kinematics/LightCone.lean` next to `one_sub_xiLC`, then use them at all three sites.",
+   "issue": "The light-cone split `L.plus (pX K) = L.plus K.q + L.plus (deltaLost K)` is re-proved inline twice (line 133 in `log_div_le_rapidityGap`, line 190 in `log_inv_xiLC_\u2026`). Its sibling `L.plus K.p = L.plus K.pPrime + L.plus (deltaLost K)` (line 192) is also proved ad hoc.",
+   "line": 133
+  },
+  {
+   "evidence": "LightConeBasis.lean:662\u2013665 has `have hu' : 0 < up * um := by nlinarith [pow_pos hmu 2]` \u2026 `pos_of_mul_pos_left hv' hvm.le`. XiBound.lean:176\u2013179 has `hpos \u2026 nlinarith [pow_pos hmY 2]` from the same two hypotheses.",
+   "file": "EpsilonEridani/Relativity/LightConeBasis.lean",
+   "fix": "Factor out a lemma in LightConeBasis.lean, e.g. `plus_pos_of_sq_le_two_mul_plus_mul_minus` together with its `minus` mirror (and/or `0 < plus * minus` from `0 < m`, `m\u00b2 \u2264 2 plus minus`). Use it in `log_div_le_rapidity_sub_rapidity_single_minkowskiAxis` and in `hpos`.",
+   "issue": "The argument 'm\u00b2 \u2264 2 v\u207a v\u207b, m > 0 and one light-cone component positive \u21d2 the other is positive' is repeated as an inline `nlinarith [pow_pos \u2026]` plus `pos_of_mul_pos_*` in three places: LightConeBasis.lean:662\u2013665 (for both u and v), and XiBound.lean:176\u2013179 (`hpos`).",
+   "line": 662
+  },
+  {
+   "evidence": "XiBound.lean:152\u2013154: `exact Real.log_le_log (div_pos (mul_pos hmX hmY) hD) (div_le_div_of_nonneg_left (mul_pos hmX hmY).le hjk (mul_le_mul (mul_le_mul_of_nonneg_left (hplusX j hj) zero_le_two) (hminusY k hk) hk'.le (by linarith [hplusX j hj])))`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Diffractive/Kinematics/RapidityGap/XiBound.lean",
+   "fix": "Replace it with `Real.log_le_log (by positivity) ?_` followed by `gcongr` (or `gcongr` on the log directly), supplying `hplusX j hj`, `hminusY k hk`, and the positivity facts `hj'`, `hk'` as side goals.",
+   "issue": "The closing monotonicity step is a three-level nested term: `Real.log_le_log \u2026 (div_le_div_of_nonneg_left \u2026 (mul_le_mul (mul_le_mul_of_nonneg_left \u2026) \u2026 (by linarith \u2026)))`. It breaks on any rename or argument reorder of these lemmas, and it hides that the step is just monotonicity in `\u0394\u207a` and `P'\u207b`.",
+   "line": 152
+  }
+ ],
+ "head_sha": "aa15f1949041dd5cb535095787c5953f176baca2",
+ "merge_base_sha": "6995febe810fb63e0cd9749bed0c908781fb732c",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 385,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "518d367d1edba561e37284e7baf202618b4b38af8f3a4b2dd8b45c8da9a75ebe",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T235741Z-385-proof-quality-7682c4",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T23:57:41Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are sound, but two light-cone facts are re-derived inline instead of being shared lemmas: the `p_X\u207a = q\u207a + \u0394\u207a` split appears twice, and plus-momentum positivity from a transverse-mass bound appears in both new files. The final step of `log_div_le_rapidityGap` is a deeply nested named-lemma term where `gcongr` would be more robust.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive/Kinematics/LightCone.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive/Kinematics/PhysicalRegion.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/LightConeBasis.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive/Kinematics/RapidityGap/XiBound.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 8,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3e6de8d2b26ae125044650f7e6adfa21b3d94c3b6c3c14836f74ea44c316fcf4",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 49188,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 49188,
+  "cache_read_input_tokens": 215148,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1229,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1229,
+    "cache_read_input_tokens": 51269,
+    "input_tokens": 2,
+    "output_tokens": 1649,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4892,
+  "output_tokens_details": {
+   "thinking_tokens": 1940
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
