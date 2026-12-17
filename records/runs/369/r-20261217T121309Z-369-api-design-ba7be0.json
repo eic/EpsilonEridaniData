@@ -1,0 +1,171 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.4496308,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 38.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 43166,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 43166,
+    "cache_read_input_tokens": 87414,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 5884,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 5884,
+      "cache_read_input_tokens": 40592,
+      "input_tokens": 2,
+      "output_tokens": 3604,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4339,
+    "output_tokens_details": {
+     "thinking_tokens": 1556
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "36f761c326a2d76ea40ccdffb8aab2b66fe2c5b5",
+ "cost_usd": 0.449631,
+ "dedupe_key": "eic/EpsilonEridani|369|0a6ade46e98bb42822df364d98b18d0f1ce19e3c|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "2feeb5927f846ccd844312e95aa5c44b621915ac45d384de43adc2a8f952965e",
+ "diff_sha256": "2feeb5927f846ccd844312e95aa5c44b621915ac45d384de43adc2a8f952965e",
+ "duration_s": 38.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`sphericalHarmonicKernel` sums `sphericalHarmonic \u03bc \u27e8l, m\u27e9`. Basic.lean:153 states that `sphericalHarmonicBasis` is \"an arbitrary orthonormal basis\". No theorem in the diff mentions another basis or the orthogonal projection.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/SphericalHarmonics/ReproducingKernel.lean",
+   "fix": "Prove the characterising property (see the next finding) and derive basis-independence from it. Until then, change the docstrings to say \"using the chosen basis `sphericalHarmonicBasis \u03bc l`\".",
+   "issue": "The docstring says the kernel is \"written using any orthonormal basis\", and the module docstring calls it \"the kernel for the orthogonal projection onto that degree\". The definition actually uses the fixed `sphericalHarmonicBasis` through `sphericalHarmonic`, and no lemma proves basis-independence or the projection property. This is a misleading interface.",
+   "line": 33
+  },
+  {
+   "evidence": "Both public theorems take only `m : Fin (2 * l + 1)` basis indices. Basic.lean:229 already provides `span_sphericalHarmonicLp`, which this generalisation needs. The roadmap README (LightNuclei, 0.1/0.2) states the addition theorem over arbitrary pairs of directions.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/SphericalHarmonics/ReproducingKernel.lean",
+   "fix": "Add `integral_sphericalHarmonicKernel_mul_of_mem` (reproduction for every degree-l harmonic, using `span_sphericalHarmonicLp` and linearity of the integral). Better still, add the projection form against `orthogonalProjection (sphericalHarmonicSubmodule (Fin 3) \u03bc l)`.",
+   "issue": "The universal property of the reproducing kernel is missing. The PR proves reproduction only for the basis vectors `sphericalHarmonic \u03bc \u27e8l, m\u27e9` and annihilation only for basis vectors of other degrees. It never proves `\u222b y, K x y * f y = f x` for every continuous `f` with `toLp f \u2208 sphericalHarmonicSubmodule (Fin 3) \u03bc l`, or the projection identity for general `f`. That general form is what makes the kernel unique and basis-independent, which the Layer 0.2 addition theorem needs for its rotation-invariance step.",
+   "line": 68
+  },
+  {
+   "evidence": "The private helper proves integrability through `sphericalHarmonicKernel` unfolded with `simp only [sphericalHarmonicKernel, Finset.sum_mul]` and `ContinuousMap.integrable`. No public lemma gives continuity or membership.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/SphericalHarmonics/ReproducingKernel.lean",
+   "fix": "Add `continuous_sphericalHarmonicKernel` (jointly continuous, or continuous in each argument). Also add `toLp_sphericalHarmonicKernel_mem_sphericalHarmonicSubmodule`, stating that `y \u21a6 K x y` lies in `sphericalHarmonicSubmodule (Fin 3) \u03bc l`.",
+   "issue": "The kernel is a bare function `\u211d`, and no lemma says `y \u21a6 K x y` is continuous or lies in degree l. The proofs here had to unfold the definition to get integrability. Any downstream user integrating the kernel, or identifying it with a Legendre polynomial, must unfold it the same way.",
+   "line": 34
+  },
+  {
+   "evidence": "The right-hand sides are `sphericalHarmonic \u03bc \u27e8l, m\u27e9 x` and `0`, each strictly simpler than the left-hand-side integral. Neither rewrites back into a kernel integral, so tagging them cannot cause simp to loop.",
+   "file": "EpsilonEridani/Mathematics/SpecialFunctions/SphericalHarmonics/ReproducingKernel.lean",
+   "fix": "Tag both `@[simp]`. The `_of_ne` side condition `l \u2260 k` can be discharged by simp.",
+   "issue": "`integral_sphericalHarmonicKernel_mul_sphericalHarmonic` and `integral_sphericalHarmonicKernel_mul_sphericalHarmonic_of_ne` turn an integral into a closed form, so they are normal-form evaluation lemmas. Neither is tagged `@[simp]`.",
+   "line": 71
+  }
+ ],
+ "head_sha": "0a6ade46e98bb42822df364d98b18d0f1ce19e3c",
+ "merge_base_sha": "36f761c326a2d76ea40ccdffb8aab2b66fe2c5b5",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 369,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "4a4ebc884ffaa67174d737c2d41ceee473dd7e4347897ef36ea98533ec475d87",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T121309Z-369-api-design-ba7be0",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T12:13:09Z",
+ "submitted_by": "wdconinc",
+ "summary": "The kernel's body is correctly hidden behind a `(rfl)` `_def` lemma, but the reproducing property is proved only on basis vectors; the projection and basis-independence claims in the docstrings are unproved, and continuity/membership lemmas and `@[simp]` tags are missing.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/SphericalHarmonics/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/SphericalHarmonics/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/LightNuclei",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "56e79102283156e4645e2605b8ac562b1ce843fd517664c9f5a8ba394c23c737",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 43166,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 43166,
+  "cache_read_input_tokens": 87414,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5884,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 5884,
+    "cache_read_input_tokens": 40592,
+    "input_tokens": 2,
+    "output_tokens": 3604,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4339,
+  "output_tokens_details": {
+   "thinking_tokens": 1556
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
