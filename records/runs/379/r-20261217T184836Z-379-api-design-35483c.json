@@ -1,0 +1,180 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6726952,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 65.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 61835,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 61835,
+    "cache_read_input_tokens": 167236,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4089,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4089,
+      "cache_read_input_tokens": 61056,
+      "input_tokens": 2,
+      "output_tokens": 3018,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7226,
+    "output_tokens_details": {
+     "thinking_tokens": 4531
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "f15d80e73aec9f72e0ef01a60ea0ebde93cc7881",
+ "cost_usd": 0.672695,
+ "dedupe_key": "eic/EpsilonEridani|379|8bc1e93fb4bfe95d9f6f7f5b687e9c2165595b1e|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "fc39e88cc41c81995802501dbb610b9d350d9bc35c67147214644af91412a6a5",
+ "diff_sha256": "fc39e88cc41c81995802501dbb610b9d350d9bc35c67147214644af91412a6a5",
+ "duration_s": 65.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The statements at lines 64-91 all have LHS `(F.map e).f (e p)`. Line 101: `have he : e (e.toLinearEquiv.symm s.sum) = s.sum := ...` exists only to fit the `e p` form.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Transport.lean",
+   "fix": "Add `energy_map_apply : (F.map e).energy q = F.energy (e.symm q)`, or the linear-map form `(F.map e).energy = F.energy \u2218\u2097 (e.symm : W \u2243\u2097[\u211d] V).toLinearMap`. Add the same for `spatialPart`, and reprove `transportObservable_energy_sum` from it.",
+   "issue": "`energy_map`, `spatialPart_map`, `spatialNorm_map`, `cosAngle_map` and `angle_map` only rewrite at momenta written as `e p`. There is no lemma for the transported frame at an arbitrary target momentum `q`, so callers must manufacture `e (e.symm q)` by hand. `transportObservable_energy_sum` (lines 100-102) has to do exactly that with its `have he` detour.",
+   "line": 64
+  },
+  {
+   "evidence": "`grep ^(theorem|def) upstream/mathlib/Mathlib/LinearAlgebra/BilinearForm/IsometryEquiv.lean` lists only `refl`, `symm`, `trans`, `toIsometry` and no trans/symm cancellation lemmas. The PR adds no inverse lemma.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Transport.lean",
+   "fix": "Add simp lemmas `Frame.map_symm_map` and `Frame.map_map_symm`, plus `transportObservable_symm_transportObservable` and `transportObservable_transportObservable_symm`.",
+   "issue": "Frame transport and observable transport each have identity and composition laws but no inverse laws: no `(F.map e).map e.symm = F`, and no `transportObservable e.symm (transportObservable e O) = O`. Mathlib's `IsometryEquiv` API has no `self_trans_symm`, so consumers cannot get the frame version from `map_map` plus `map_refl`. The roadmap's Breit-versus-laboratory comparison (\u00a71.5) needs to move between frames in both directions.",
+   "line": 57
+  },
+  {
+   "evidence": "Frame/Transport.lean:56-61 has no attribute on `map_map`, while line 50 has `@[simp]` on `map_refl`. Observable/Transport.lean:63-64 has no attribute on `transportObservable_trans`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Transport.lean",
+   "fix": "Mark `Frame.map_map` `@[simp]`. Restate `transportObservable_trans` as `transportObservable f (transportObservable e O) = transportObservable (e.trans f) O` and mark it `@[simp]`, matching `Multiset.map_map`.",
+   "issue": "`Frame.map_map` is not `@[simp]`, although `map_refl` is, so simp cannot collapse iterated transports. `transportObservable_trans` (Observable/Transport.lean:64) is likewise unannotated, and oriented so it cannot serve as a simp lemma.",
+   "line": 57
+  },
+  {
+   "evidence": "Observable/Basic.lean:387-418 defines `IsIRCSafe.map/prodMk/map\u2082/add/neg/sub/mul`. The PR adds no `IsIRCSafe.comp_multisetMap`.",
+   "file": "EpsilonEridani/QFT/Jets/Observable/Transport.lean",
+   "fix": "Add `IsIRCSafe.comp_multisetMap (hO : IsIRCSafe O) (f : V \u2192\u2097[\u211d] W) (hf : Tendsto f (\ud835\udcdd 0) (\ud835\udcdd 0)) : IsIRCSafe (fun s => O (s.map f))`.",
+   "issue": "Pull-back along a momentum map is given for collinear safety (`IsCollinearSafe.comp_multisetMap`) and infrared safety (`IsInfraredSafe.comp_multisetMap`) but not for their conjunction `IsIRCSafe`. Observable/Basic.lean gives an IRC form of every other closure operation (`IsIRCSafe.map`, `prodMk`, `map\u2082`, `add`, \u2026).",
+   "line": 88
+  }
+ ],
+ "head_sha": "8bc1e93fb4bfe95d9f6f7f5b687e9c2165595b1e",
+ "merge_base_sha": "f15d80e73aec9f72e0ef01a60ea0ebde93cc7881",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 379,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "380818280df5f08fb69367e35dc059df78603ba3ded52893d51d6586d97adca3",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T184836Z-379-api-design-35483c",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T18:48:36Z",
+ "submitted_by": "wdconinc",
+ "summary": "Frame transport only has rewrite lemmas for momenta of the form `e p`, and neither transport has inverse laws. Separately, the composition lemmas lack `@[simp]` orientation, and the combined IRC (infrared-and-collinear) pull-back is missing even though Observable/Basic gives an IRC form of every other closure lemma.",
+ "tool_trace": [
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/JetsAndEventShapes/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Observable/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/BilinearForm/IsometryEquiv.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "1e1b4f5682e40fd84d13a4086ec6b4245f3391f6caf4fe1774e7f71158a791d5",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 61835,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 61835,
+  "cache_read_input_tokens": 167236,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4089,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4089,
+    "cache_read_input_tokens": 61056,
+    "input_tokens": 2,
+    "output_tokens": 3018,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7226,
+  "output_tokens_details": {
+   "thinking_tokens": 4531
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
