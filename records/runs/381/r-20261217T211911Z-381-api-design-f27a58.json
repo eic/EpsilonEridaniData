@@ -1,0 +1,191 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6959672000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 77.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 60653,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 60653,
+    "cache_read_input_tokens": 289996,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1119,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1119,
+      "cache_read_input_tokens": 62844,
+      "input_tokens": 2,
+      "output_tokens": 2849,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7634,
+    "output_tokens_details": {
+     "thinking_tokens": 3564
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "f15d80e73aec9f72e0ef01a60ea0ebde93cc7881",
+ "cost_usd": 0.695967,
+ "dedupe_key": "eic/EpsilonEridani|381|4ad998c18c44ac773424d788890d636151150e2b|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "5fddd40a5ef33ef5b4395c10992bb14baffbede436eae466fcc4bbaaccb4b9f5",
+ "diff_sha256": "5fddd40a5ef33ef5b4395c10992bb14baffbede436eae466fcc4bbaaccb4b9f5",
+ "duration_s": 77.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The proof at Correlator.lean:171-184 refers only to `gamma`, `gammaMatrix_toMatrix` and `PauliMatrix.pauliMatrix_selfAdjoint`, never to a field of `K`. `GammaMatricesExtensions.lean` already exists and holds general `gammaMatrix` lemmas (e.g. `gammaMatrix_mul_self_eq_zero_of_minkowskiProduct_self_eq_zero`). No Hermiticity lemma for \u03b3\u2070\u03b3(v) exists in Physlib's `Relativity/Fermions` (grep for `IsHermitian` finds none).",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Correlator.lean",
+   "fix": "Add public lemmas in `EpsilonEridani/Relativity/Fermions/Dirac/GammaMatricesExtensions.lean` (namespace `Fermion.Dirac`): one for Hermiticity of the chiral matrix of `\u03b3\u2070 \u03b3(v)` for all `v`, and one for its linearity in `v`. Derive `isHermitian_vectorSpinInsertion` from the first and state `quarkCorrelator_vector_eq_integral` with the general form.",
+   "issue": "`isHermitian_vectorSpinInsertion` never uses `K`: its proof (the `h\u2080` block-form of \u03b3\u2070 and the Pauli self-adjointness) shows that `toMatrix chiralBasis chiralBasis (gamma (Sum.inl 0) * gammaMatrix v)` is Hermitian for every `v : Lorentz.Vector`. This general Dirac fact is stuck in a GPD file. The same matrix is also written out inline at `gammaMatrix K.n` in `quarkCorrelator_vector_eq_integral`, and its scaling law appears only as a local `have hA`.",
+   "line": 171
+  },
+  {
+   "evidence": "OnShellPair.lean:75 `def avgMomentum`, :80 `def delta`, :85 `def tMom`. Grepping `swap` in OnShellPair.lean finds nothing.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Kinematics.lean",
+   "fix": "Define `OnShellPair.swap` with `p_swap`, `pPrime_swap`, `swap_swap`, `avgMomentum_swap`, `delta_swap` and `tMom_swap` in `EpsilonEridani/Particles/OnShellPair.lean`. Then build `OffForwardKinematics.swap` from `K.toOnShellPair.swap`, add a simp lemma `toOnShellPair_swap`, and keep only the `n`-dependent lemmas (`skewness_swap`, `normalizedLightConeDirection_swap`) here.",
+   "issue": "`OffForwardKinematics.swap` and the lemmas `avgMomentum_swap`, `delta_swap` and `tMom_swap` describe swapping the two momenta of an `OnShellPair`. `avgMomentum`, `delta` and `tMom` are all defined on `OnShellPair`, so this general exchange API is hidden in the GPD-specific extension.",
+   "line": 250
+  },
+  {
+   "evidence": "Kinematics.lean:34-37: 'Since `simp` cannot reorient a pairing, these one-sided pairings are rewrite lemmas, not `@[simp]`. The exceptions are the squares ... and `P \u00b7 \u0394 = 0`, which is stated in both orders'.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Kinematics.lean",
+   "fix": "Also add `@[simp] minkowskiProduct_normalizedLightConeDirection_avgMomentum : \u27eaK.normalizedLightConeDirection, K.avgMomentum\u27eb\u2098 = 1` so both orders are simp, following the `P \u00b7 \u0394` exception.",
+   "issue": "`minkowskiProduct_avgMomentum_normalizedLightConeDirection` (`\u27eaP, n\u0302\u27eb\u2098 = 1`) is a one-sided pairing tagged `@[simp]`. That breaks the file's documented rule that one-sided pairings are rewrite lemmas, with only lemmas stated in both orders (like `P \u00b7 \u0394 = 0`) tagged simp. `simp` cannot reorient, so `\u27ean\u0302, P\u27eb\u2098 = 1` is left unsolved, and that is the natural orientation given `normalizedLightConeDirection_def` and the n-first convention.",
+   "line": 231
+  },
+  {
+   "evidence": "Correlator.lean:64 `quarkBilocal_smul` is the only lemma about the spin insertion. The proof at :219-226 rewrites with `quarkBilocal_smul` under the integral instead of using a correlator-level lemma.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Correlator.lean",
+   "fix": "Add `@[simp] quarkCorrelator_smul (c : \u2102) : quarkCorrelator W \u03c1 \u03c8 (c \u2022 A) f K v u x = c * quarkCorrelator W \u03c1 \u03c8 A f K v u x`, proved from `quarkCorrelator_eq_integral`, `quarkBilocal_smul` and `integral_const_mul`.",
+   "issue": "`quarkCorrelator` has no lemma for scaling the spin insertion, although `quarkBilocal_smul` exists. As a result `quarkCorrelator_vector_eq_integral` has to unfold to the integral to pull out `(n\u00b7P)\u207b\u00b9`, and every later rescaling of the insertion (e.g. for the \u00a70.3 vector and axial projections) must do the same.",
+   "line": 97
+  }
+ ],
+ "head_sha": "4ad998c18c44ac773424d788890d636151150e2b",
+ "merge_base_sha": "f15d80e73aec9f72e0ef01a60ea0ebde93cc7881",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 381,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "173ce715a91b2ad0aeac62242b3b586156b8c321bde7893502b32258f4147312",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T211911Z-381-api-design-f27a58",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T21:19:11Z",
+ "submitted_by": "wdconinc",
+ "summary": "The surface is mostly sound, with bodies hidden and `(rfl)` used for the `_def` lemmas. But a general Dirac Hermiticity fact and the general `OnShellPair` swap lemmas sit in GPD-specific files, a one-sided pairing is `@[simp]` against the file's documented convention, and `quarkCorrelator` lacks the smul lemma that matches `quarkBilocal_smul`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Relativity/Fermions",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/Kinematics.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/Kinematics.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "a2fcd11bd393621de60e3a56394d250a74bbfd26972913f338838b0de8fafb93",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 60653,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 60653,
+  "cache_read_input_tokens": 289996,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1119,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1119,
+    "cache_read_input_tokens": 62844,
+    "input_tokens": 2,
+    "output_tokens": 2849,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7634,
+  "output_tokens_details": {
+   "thinking_tokens": 3564
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
