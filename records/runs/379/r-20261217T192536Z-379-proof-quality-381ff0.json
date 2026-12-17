@@ -1,0 +1,171 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.4033266,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 42.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 36691,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 36691,
+    "cache_read_input_tokens": 96433,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1279,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1279,
+      "cache_read_input_tokens": 38722,
+      "input_tokens": 2,
+      "output_tokens": 1731,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4524,
+    "output_tokens_details": {
+     "thinking_tokens": 2119
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "f15d80e73aec9f72e0ef01a60ea0ebde93cc7881",
+ "cost_usd": 0.403327,
+ "dedupe_key": "eic/EpsilonEridani|379|f575209d2b4b5d0ef8d55ee3188be61bc995ec1d|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|3",
+ "diff_blob": "241fd76cc2a340acd83ba06937dc29a52d4807bee762a88898feaaad137f9bfe",
+ "diff_sha256": "241fd76cc2a340acd83ba06937dc29a52d4807bee762a88898feaaad137f9bfe",
+ "duration_s": 42.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib/LinearAlgebra/BilinearForm/IsometryEquiv.lean only has `coe_toLinearEquiv` and `map_app` as lemmas (L70-76). `symm`, `trans` and `refl` are bare defs (L80-95). Grep finds no `symm_apply_apply` for IsometryEquiv in Mathlib or in code/EpsilonEridani.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Transport.lean",
+   "fix": "Add `@[simp] IsometryEquiv.symm_apply_apply` and `apply_symm_apply` lemmas next to this API, proved once and documented. Then close both theorems with `ext; simp`, which uses `Isometry.comp_apply` and the `@[simps]` lemma `toIsometry_apply`.",
+   "issue": "`map_symm_comp` and `map_comp_symm` (L64-75) close with `exact e.toLinearEquiv.symm_apply_apply F.n` / `apply_symm_apply`. The goal is about `(e.symm.toIsometry.comp e.toIsometry) F.n`, so this only works through undocumented defeq between `Isometry.comp`/`toIsometry`/`IsometryEquiv.symm` and the `LinearEquiv` coercions.",
+   "line": 64
+  },
+  {
+   "evidence": "Diff L85-86 and L100-101: the `conv_lhs` rewrite uses `e.toLinearEquiv.apply_symm_apply`, while the `exact` argument is `e.toIsometry (e.symm q)`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Transport.lean",
+   "fix": "Using the `apply_symm_apply` lemma above, write `rw [\u2190 e.apply_symm_apply q]` (or `conv_lhs`), then `simp only [toIsometry_apply]` or `exact F.energy_map ..`. Do not rely on the defeq.",
+   "issue": "`energy_map_apply` and `spatialPart_map_apply` (L84-102) rewrite `q` to `e.toLinearEquiv (e.toLinearEquiv.symm q)` with `conv_lhs`, then `exact` a lemma stated with `e.toIsometry (e.symm q)`. This passes only because the two coercions are defeq, and the proof doesn't say so.",
+   "line": 84
+  },
+  {
+   "evidence": "Diff L125-127: `rw [transportObservable_apply, \u2190 map_multiset_sum, energy_map_apply]; rfl`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Transport.lean",
+   "fix": "State or prove a `coe_symm_toLinearEquiv : \u21d1(e : V \u2243\u2097[\u211d] W).symm = \u21d1e.symm` simp lemma, and close with `simp`/`rw` instead of `rfl`.",
+   "issue": "`transportObservable_energy_sum` ends with a bare `rfl` that identifies `\u21d1e.toLinearEquiv.symm` (from `transportObservable`) with `\u21d1e.symm` (from `energy_map_apply`) across the IsometryEquiv/LinearEquiv wrapper. This is undocumented defeq.",
+   "line": 127
+  },
+  {
+   "evidence": "Diff L57-60. The prior-round evidence lists these simp lemmas: `LinearEquiv.refl_symm` (Defs.lean:481), `refl_apply` (Defs.lean:247), `Multiset.map_id'` (MapFold.lean:156).",
+   "file": "EpsilonEridani/QFT/Jets/Observable/Transport.lean",
+   "fix": "Use `ext s; simp`. `LinearEquiv.refl_symm`, `LinearEquiv.refl_apply` and `Multiset.map_id'` are all `@[simp]`.",
+   "issue": "`transportObservable_refl` closes with `exact congrArg O (Multiset.map_id s)`, which unifies `\u21d1(LinearEquiv.refl \u211d V)` with `id` through the coercion by defeq.",
+   "line": 59
+  }
+ ],
+ "head_sha": "f575209d2b4b5d0ef8d55ee3188be61bc995ec1d",
+ "merge_base_sha": "f15d80e73aec9f72e0ef01a60ea0ebde93cc7881",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 379,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "d8aeb6a36ee9d72609f4401de464a53696dfa0dab4fb56c011e2af315cc0c439",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 3,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261217T192536Z-379-proof-quality-381ff0",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-17T19:25:36Z",
+ "submitted_by": "wdconinc",
+ "summary": "Five Frame transport proofs depend on undocumented definitional equality between `IsometryEquiv` coercions (`e.toIsometry`, `e.symm`, `Isometry.comp`) and the coercions of the underlying `LinearEquiv`. One explicit `IsometryEquiv.symm_apply_apply`/`apply_symm_apply` lemma pair would turn these into plain `simp` steps.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/BilinearForm/IsometryEquiv.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/BilinearForm/IsometryEquiv.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/BilinearForm/Isometry.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "f59245810680a98c7557e27befbe78ae855d7cbe75413017e12b03c5a03d5b01",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 36691,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 36691,
+  "cache_read_input_tokens": 96433,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1279,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1279,
+    "cache_read_input_tokens": 38722,
+    "input_tokens": 2,
+    "output_tokens": 1731,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4524,
+  "output_tokens_details": {
+   "thinking_tokens": 2119
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
