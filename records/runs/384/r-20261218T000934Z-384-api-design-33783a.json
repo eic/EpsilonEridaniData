@@ -1,0 +1,177 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5751234000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 58.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 50786,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 50786,
+    "cache_read_input_tokens": 173837,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 879,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 879,
+      "cache_read_input_tokens": 53217,
+      "input_tokens": 2,
+      "output_tokens": 2427,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6701,
+    "output_tokens_details": {
+     "thinking_tokens": 3806
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a054939b949dc2bb0d35d088a98eb4facdd86d75",
+ "cost_usd": 0.575123,
+ "dedupe_key": "eic/EpsilonEridani|384|97e08868edf6dd5f2f5a5f0dfa5e71980998e0bb|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "de93d2cb5fabc06d013235e9075d932cfa072392495e312f883bac6e175c07cd",
+ "diff_sha256": "de93d2cb5fabc06d013235e9075d932cfa072392495e312f883bac6e175c07cd",
+ "duration_s": 58.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep `ofRegular_add_apply|ofRegular_apply_add` over ./code/EpsilonEridani: no hits.",
+   "file": "EpsilonEridani/QFT/Factorization/Convolution/Functional.lean",
+   "fix": "Add `ofRegular_add_apply` (`IntegrableOn (K * \u03c6)` and `IntegrableOn (K' * \u03c6)` give `ofRegular (K + K') \u03c6 = ofRegular K \u03c6 + ofRegular K' \u03c6`) and `ofRegular_apply_add` (the same for `\u03c6 + \u03c8`), both via `integral_add`.",
+   "issue": "`ofRegular` has no additivity lemma, only `ofRegular_smul` and `ofRegular_zero`. The description's `ofRegular_add_apply` (additivity in the kernel) and `ofRegular_apply_add` (additivity in the test function) are absent, so consumers have no linearity API for this generator.",
+   "line": 153
+  },
+  {
+   "evidence": "grep `zero_conv|deltaAtOne_one_conv` over ./code/EpsilonEridani: no hits. Line 322: `theorem deltaAtOne_conv (D : CoefficientFunctional) : conv (deltaAtOne 1) D = D`.",
+   "file": "EpsilonEridani/QFT/Factorization/Convolution/Functional.lean",
+   "fix": "State `deltaAtOne_conv (c) (D) : conv (deltaAtOne c) D = c \u2022 D`, keep the `c = 1` unit law as `deltaAtOne_one_conv` (@[simp]), and add `@[simp] zero_conv : conv 0 D = 0` next to `add_conv` and `smul_conv` (line 305).",
+   "issue": "`deltaAtOne_conv` is stated only for `deltaAtOne 1`, but `conv (deltaAtOne c) D = c \u2022 D` holds for every `D` (`D (w \u21a6 \u03c6 (1 * w)) = D \u03c6`). The description presents the general left action under this name. `zero_conv` and `deltaAtOne_one_conv`, which the description also names, are absent too.",
+   "line": 322
+  },
+  {
+   "evidence": "grep `mellinTestFunction_eq_collinearKernel` over ./code/EpsilonEridani: no hits. Collinear.lean:65\u201366: `collinearKernel C x z = if x \u2264 z \u2227 0 < z then z\u207b\u00b9 * C (x / z) else 0`.",
+   "file": "EpsilonEridani/QFT/Factorization/Convolution/Functional.lean",
+   "fix": "Add `mellinTestFunction_eq_collinearKernel (f) (hx : 0 < x) : mellinTestFunction f x = collinearKernel f x`. Both sides are `z\u207b\u00b9 * f (x / z)` on `x \u2264 z` and `0` elsewhere, since `0 < x \u2264 z` gives `0 < z`.",
+   "issue": "There is no lemma relating `mellinTestFunction` to the existing `collinearKernel`, although the description names `mellinTestFunction_eq_collinearKernel` as the bridge. Consumers moving between `convolve` and the `collinearKernel`/`convolveAt` API must unfold both definitions themselves.",
+   "line": 112
+  },
+  {
+   "evidence": "Line 219 has no attribute. Line 112 `mellinTestFunction_one` carries @[simp].",
+   "file": "EpsilonEridani/QFT/Factorization/Convolution/Functional.lean",
+   "fix": "Mark `convolve_deltaAtOne_of_one_lt` and `mellinTestFunction_of_lt` @[simp]. They are conditional rewrites with discharger-friendly hypotheses, just like their tagged counterparts.",
+   "issue": "`convolve_deltaAtOne` (for `x \u2264 1`) is @[simp], but its counterpart `convolve_deltaAtOne_of_one_lt` is not. `mellinTestFunction_of_lt` is also untagged, while `mellinTestFunction_one` is @[simp]. So `simp` can reduce a `deltaAtOne` convolution only for `x \u2264 1`.",
+   "line": 219
+  }
+ ],
+ "head_sha": "97e08868edf6dd5f2f5a5f0dfa5e71980998e0bb",
+ "merge_base_sha": "6995febe810fb63e0cd9749bed0c908781fb732c",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 384,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "ae5a2e911fcb51f113f7b1a1917b410d5fbe58360f4c90d33043d2b024fe4dd3",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261218T000934Z-384-api-design-33783a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-18T00:09:34Z",
+ "submitted_by": "wdconinc",
+ "summary": "The PR description promises characteristic lemmas the file does not contain: additivity of `ofRegular`, `zero_conv`, the general left action of `deltaAtOne c` under `conv`, and the `mellinTestFunction`\u2013`collinearKernel` bridge. One sibling lemma also lacks the `@[simp]` tag its counterpart carries.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/FactorizationTheorems/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/FactorizationTheorems/Suggested.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Convolution/Functional.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "c95745f19df67e5b665a7e9b834032a9e72b73f9b24401de41e9c6ed24f35249",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 50786,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 50786,
+  "cache_read_input_tokens": 173837,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 879,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 879,
+    "cache_read_input_tokens": 53217,
+    "input_tokens": 2,
+    "output_tokens": 2427,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6701,
+  "output_tokens_details": {
+   "thinking_tokens": 3806
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
