@@ -1,0 +1,179 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5840362000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 68.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 50551,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 50551,
+    "cache_read_input_tokens": 123941,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 939,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 939,
+      "cache_read_input_tokens": 52922,
+      "input_tokens": 2,
+      "output_tokens": 4574,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7740,
+    "output_tokens_details": {
+     "thinking_tokens": 4035
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "1a40dcbcd7029a9f369b77bdaaae2813b77d6e83",
+ "cost_usd": 0.584036,
+ "dedupe_key": "eic/EpsilonEridani|415|1a98c00b3f0d74f1a775b7262a284df4ebf35169|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "e95f52704c937c6b67562b6f84d48d58f4db37527aafbce47557182d417b2782",
+ "diff_sha256": "e95f52704c937c6b67562b6f84d48d58f4db37527aafbce47557182d417b2782",
+ "duration_s": 68.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 167\u2013203 are four independent sub-proofs inside one theorem; lines 113\u2013117 re-expand the same conjTranspose of \u03b2(\u03b3\u03b3\u2212\u03b3\u03b3) products with `h\u03b3H`, `hcancel` and `abel`.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/SpinCurrent.lean",
+   "fix": "Make `h\u03b2C` a lemma beside `conjTranspose_eq_mul_mul_of_isHermitian_mul` and derive `isHermitian_spinMatrix` from it together with `h\u03b2\u03b3`. Make `hsum` (and `hraise`) standalone lemmas, so the main proof only assembles them.",
+   "issue": "`sum_spinMatrix_eq_quarkKinetic_sub` (about 48 lines) hides three reusable facts as private `have`s: `h\u03b2C` (\u03b2 times the commutator \u03b3_\u03bc\u03b3_\u03bd\u2212\u03b3_\u03bd\u03b3_\u03bc is anti-Hermitian), `hsum` (the contracted Clifford identity) and `hraise` (raising the index of `spinMatrix`). `isHermitian_spinMatrix` (lines 109\u2013117) redoes a closely related adjoint calculation from scratch with a large simp-only plus abel.",
+   "line": 167
+  },
+  {
+   "evidence": "Line 166: `((hM\u03b3 \u03bc).mul_right (hM\u03b3 \u03bd)).sub_right ((hM\u03b3 \u03bd).mul_right (hM\u03b3 \u03bc))`; line 236: `((hA\u03b3 \u03c1 \u03bc).mul_right (hA\u03b3 \u03c1 \u03bd)).sub_right ((hA\u03b3 \u03c1 \u03bd).mul_right (hA\u03b3 \u03c1 \u03bc))`.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/SpinCurrent.lean",
+   "fix": "Factor a private lemma `Commute X (\u03b3 \u03bc * \u03b3 \u03bd - \u03b3 \u03bd * \u03b3 \u03bc)` from `\u2200 \u03bc, Commute X (\u03b3 \u03bc)` and use it in both places. Hoist `h\u03b3H` into a shared lemma or a single `have`.",
+   "issue": "The same reasoning is written out twice: `h\u03b3H := conjTranspose_eq_mul_mul_of_isHermitian_mul h\u03b2 h\u03b2\u03b2 (h\u03b2\u03b3 \u03c1)` at lines 106\u2013107 and 168\u2013169, and commutation with `\u03b3 \u03bc * \u03b3 \u03bd - \u03b3 \u03bd * \u03b3 \u03bc` built from `Commute.mul_right`/`sub_right` at line 166 (for M) and lines 235\u2013236 (for A \u03c1).",
+   "line": 166
+  },
+  {
+   "evidence": "Lines 199\u2013203.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/SpinCurrent.lean",
+   "fix": "State the linear-algebra step forwards, as `\u2211\u03c1\u2211\u03ba (g\u207b\u00b9 \u03c1 \u03ba : \u2102) * (\u03c8\u2020 S_\u03ba D\u03c8_\u03c1) = \u03c8\u2020 \u2211\u03c1 (\u2211\u03ba g\u207b\u00b9 \u03c1 \u03ba \u2022 S_\u03ba) D\u03c8_\u03c1` proved by forward `simp [dotProduct_sum, sum_mulVec, Finset.mul_sum]`, then `rw [hraise]`; or let `simp`/`grind` close it in one call.",
+   "issue": "`hcontract` is four stacked `simp only` passes, almost all using backwards lemmas (`\u2190 re_ofReal_mul`, `\u2190 smul_eq_mul`, `\u2190 dotProduct_smul`, `\u2190 smul_mulVec`, `\u2190 sum_mulVec`, `\u2190 mulVec_mulVec`, `\u2190 mulVec_sum`). The chain breaks if any of these lemmas changes its simp-normal form or direction.",
+   "line": 199
+  },
+  {
+   "evidence": "Lines 205\u2013211.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/SpinCurrent.lean",
+   "fix": "Rewrite with `hz` explicitly, then close with `linear_combination`/`ring` on a stated real-arithmetic goal (or `simp only` with a fixed lemma list), and add a comment giving the leftover equation.",
+   "issue": "The proof ends by expanding complex products into components: two simp-only chains, then a non-terminal `norm_num [mul_re, mul_im, hz]` followed by `ring`. The goal `ring` receives depends on what norm_num happens to produce, and the only comment does not say what that goal is.",
+   "line": 210
+  },
+  {
+   "evidence": "Line 151: `simpa only [HasLineDerivAt, IsBilinearMap.toContinuousBilinearMap_apply, zero_smul, add_zero, quarkSpinCurrent, Matrix.of_apply, he, htwo, H] using hd`; QuarkPart.lean:391 has the comment `-- HasLineDerivAt is by definition HasDerivAt along the line`.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/SpinCurrent.lean",
+   "fix": "Rewrite through an entry lemma for `quarkSpinCurrent` in terms of `spinMatrix` instead of unfolding the definition, add the `HasLineDerivAt`-is-`HasDerivAt`-along-the-line comment, and consider stating the Hermitian-quadratic-form derivative as a general lemma.",
+   "issue": "`hasLineDerivAt_quarkSpinCurrent_apply` closes with a `simpa` that unfolds both `HasLineDerivAt` and `quarkSpinCurrent`/`Matrix.of_apply`, and relies on `x + 0 \u2022 v` simplifying back to `x`. Its twin at QuarkPart.lean:389-391 has a comment explaining this; this one has none. The underlying generic fact (the line derivative of Re(\u03c8\u2020H\u03c8) for Hermitian H is 2Re(\u03c8\u2020H d\u03c8)) is kept private.",
+   "line": 151
+  }
+ ],
+ "head_sha": "1a98c00b3f0d74f1a775b7262a284df4ebf35169",
+ "merge_base_sha": "c8cecbb157bc24f16172ef86e168c706d50035ef",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 415,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "2de4a56b14682e8c9f4c20e2751a192f0682c9ec8dc174514e31e7799cbee234",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261218T125250Z-415-proof-quality-9aaa2b",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-18T12:52:50Z",
+ "submitted_by": "wdconinc",
+ "summary": "The main divergence proof hides reusable facts (the anti-Hermiticity of \u03b2 times a gamma commutator, the contracted Clifford identity) inside one long body with brittle backwards simp-only chains, and the same reasoning is repeated across declarations. The line-derivative helper closes with a simpa that unfolds definitions and is not documented.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor/QuarkPart.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor/SpinCurrent.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "c63374958be04bb15b90f6c73c4c3e5570ba206b48b460091099ad4be4933a1c",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 50551,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 50551,
+  "cache_read_input_tokens": 123941,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 939,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 939,
+    "cache_read_input_tokens": 52922,
+    "input_tokens": 2,
+    "output_tokens": 4574,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7740,
+  "output_tokens_details": {
+   "thinking_tokens": 4035
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

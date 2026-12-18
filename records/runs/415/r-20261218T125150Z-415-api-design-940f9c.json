@@ -1,0 +1,165 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6384108,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 59.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 58222,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 58222,
+    "cache_read_input_tokens": 186374,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4179,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4179,
+      "cache_read_input_tokens": 57353,
+      "input_tokens": 2,
+      "output_tokens": 3530,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6766,
+    "output_tokens_details": {
+     "thinking_tokens": 4067
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "1a40dcbcd7029a9f369b77bdaaae2813b77d6e83",
+ "cost_usd": 0.638411,
+ "dedupe_key": "eic/EpsilonEridani|415|1a98c00b3f0d74f1a775b7262a284df4ebf35169|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "e95f52704c937c6b67562b6f84d48d58f4db37527aafbce47557182d417b2782",
+ "diff_sha256": "e95f52704c937c6b67562b6f84d48d58f4db37527aafbce47557182d417b2782",
+ "duration_s": 59.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`Divergence.lean:43` `toFun dX \u03bd := \u2211 \u03c1, (g\u207b\u00b9 * dX \u03c1) \u03c1 \u03bd` and `TensorPartialDeriv.lean:42` `lineDeriv \ud835\udd5c (fun y => X y \u03bc \u03bd) x (Pi.single \u03c1 1)` unfold to exactly the PR's sum; `QuarkPart.lean:693` `tensorDivergence_tensorPartialDeriv_quarkPart` uses that vocabulary.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/SpinCurrent.lean",
+   "fix": "State both theorems with `tensorDivergence g (tensorPartialDeriv (fun y => Matrix.of fun \u03ba \u03bd => quarkSpinCurrent \u03b2 \u03b3 (\u03c8 y) \u03ba \u03bc \u03bd) x) \u03bd`. Raw-sum forms can be derived from that if wanted.",
+   "issue": "`sum_lineDeriv_quarkSpinCurrent_eq_quarkKinetic_sub` and `quarkPart_eq_quarkKinetic_add_spinCurrent_divergence` (line 251) write the divergence as a raw double sum of `lineDeriv`s. The parent file already states quark-tensor divergences as `tensorDivergence g (tensorPartialDeriv X x)`, so downstream work combining this with `tensorDivergence_tensorPartialDeriv_quarkPart` and the canonical tensor (`T - T_can = \u2202_\u03bb B`) gets an interface that doesn't match.",
+   "line": 218
+  },
+  {
+   "evidence": "`QuarkPart.lean:383` `theorem hasLineDerivAt_quarkKinetic_apply` and `:403` `theorem hasLineDerivAt_quarkPart_apply` are public; the PR's lemma is `private theorem hasLineDerivAt_quarkSpinCurrent_apply \u2026 (hH : (spinMatrix \u03b2 \u03b3 \u03ba \u03bc \u03bd).IsHermitian)`.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/SpinCurrent.lean",
+   "fix": "Make it public, with hypotheses `h\u03b2 h\u03b2\u03b2 h\u03b2\u03b3` instead of `(spinMatrix \u2026).IsHermitian`, and state the derivative as the explicit bilinear `(I * (star (\u03c8 x) \u2b1d\u1d65 (\u03b2 * (\u03b3 \u03ba * C + C * \u03b3 \u03ba)) *\u1d65 d\u03c8)).re / 4`.",
+   "issue": "The only derivative lemma for the public def `quarkSpinCurrent`, `hasLineDerivAt_quarkSpinCurrent_apply`, is `private` and takes a hypothesis on the private `spinMatrix`. Consumers therefore cannot differentiate the spin current (for example for `\u2202_\u03bb B^{\u03bb\u03bc\u03bd}` or second derivatives), while sibling tensors `quarkKinetic` and `quarkPart` export `hasLineDerivAt_quarkKinetic_apply` and `hasLineDerivAt_quarkPart_apply`.",
+   "line": 137
+  },
+  {
+   "evidence": "Hermitian.lean lines 33\u201379 are `namespace Matrix`; lines 81\u201393 open `namespace EpsilonEridani` for this lemma only; CLAUDE.md: material under `EpsilonEridani` is not PhyslibAlpha-eligible.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/Matrix/Hermitian.lean",
+   "fix": "Move it into `namespace Matrix` (e.g. `Matrix.re_star_dotProduct_mulVec_self_eq_zero_of_conjTranspose_eq_neg`) and update the module docstring and the two call sites.",
+   "issue": "`re_star_dotProduct_mulVec_self_eq_zero_of_conjTranspose_eq_neg` mentions only Mathlib types and is general matrix infrastructure. It is placed in `namespace EpsilonEridani`, while every other lemma in this upstream-extension file is in `Matrix`, so it is not PhyslibAlpha-eligible and is not found alongside them.",
+   "line": 86
+  }
+ ],
+ "head_sha": "1a98c00b3f0d74f1a775b7262a284df4ebf35169",
+ "merge_base_sha": "c8cecbb157bc24f16172ef86e168c706d50035ef",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 415,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "464156bce710dd32694147d2525b333b09ce3e834b713e13a0082fcad415019f",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261218T125150Z-415-api-design-940f9c",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-18T12:51:50Z",
+ "submitted_by": "wdconinc",
+ "summary": "The divergence theorems state `\u2202^\u03ba S_{\u03ba\u03bc\u03bd}` as an ad-hoc `\u2211 \u03c1, \u2211 \u03ba, g\u207b\u00b9 \u03c1 \u03ba * lineDeriv \u2026` instead of the repo's `tensorDivergence`/`tensorPartialDeriv` API, and the spin current's line-derivative lemma is private and stated through the private `spinMatrix`. A general skew-Hermitian lemma is also placed in the `EpsilonEridani` namespace rather than `Matrix`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/Matrix/Hermitian.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/HadronMassAndEnergyMomentumTensor/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor/QuarkPart.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "dec52ee2553569897a07887a01082f11e7ada088c2e7478cb178d9b5f4f30321",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 58222,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 58222,
+  "cache_read_input_tokens": 186374,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4179,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4179,
+    "cache_read_input_tokens": 57353,
+    "input_tokens": 2,
+    "output_tokens": 3530,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6766,
+  "output_tokens_details": {
+   "thinking_tokens": 4067
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
