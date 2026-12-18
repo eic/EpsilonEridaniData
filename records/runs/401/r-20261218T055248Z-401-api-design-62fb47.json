@@ -1,0 +1,177 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5663848,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 55.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 53048,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 53048,
+    "cache_read_input_tokens": 177964,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 983,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 983,
+      "cache_read_input_tokens": 55375,
+      "input_tokens": 2,
+      "output_tokens": 2800,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5318,
+    "output_tokens_details": {
+     "thinking_tokens": 2590
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "80cae7fc66cdf3a29de2582ded9335645ec8450f",
+ "cost_usd": 0.566385,
+ "dedupe_key": "eic/EpsilonEridani|401|69add805f663810efa21e193bb0a81134e62c8f8|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "3fa88758a032a0ae755841e9c246f5eca4b72c8a31b1671c190b058b9ceefe2a",
+ "diff_sha256": "3fa88758a032a0ae755841e9c246f5eca4b72c8a31b1671c190b058b9ceefe2a",
+ "duration_s": 55.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "AsymptoticsExtensions.lean:60 `namespace Asymptotics` already holds the `nhdsGT_zero` rpow lemmas (`IsBigO.const_mul_rpow_const_mul_rpow_nhdsGT_zero_of_le` at :80, `isBigO_const_mul_rpow_const_mul_rpow_nhdsGT_zero_iff` at :101) that Scaling.lean consumes.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Boost.lean",
+   "fix": "Move it into `EpsilonEridani/Mathematics/Analysis/SpecialFunctions/Pow/AsymptoticsExtensions.lean` under `namespace Asymptotics` as a public lemma (e.g. `IsTheta.inv_of_isTheta_rpow_neg_nhdsGT_zero`), and use it here.",
+   "issue": "`private theorem isTheta_inv_rpow` (`c =\u0398[\ud835\udcdd[>] 0] lam ^ (-r)` \u2192 `c\u207b\u00b9 =\u0398[\ud835\udcdd[>] 0] lam ^ r`) mentions only Mathlib types and does not depend on scalings. It is general infrastructure hidden as `private`.",
+   "line": 148
+  },
+  {
+   "evidence": "Boost.lean:141-145 and Scaling.lean:374-379 have identical proof shapes; neither statement mentions `Scaling` or `LightConeBasis`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Boost.lean",
+   "fix": "Export one public `nhdsGT_zero` eventual `rpow_add` lemma from AsymptoticsExtensions.lean. Use it in both Boost.lean and Scaling.lean, and drop both private copies.",
+   "issue": "`private theorem rpow_mul_const_mul_rpow_eventuallyEq` (`lam ^ e * (Q * lam ^ a) =\u1da0[\ud835\udcdd[>] 0] Q * lam ^ (a + e)`) is a general rpow identity. It is a second private near-copy of Scaling.lean's `private theorem mul_rpow_mul_mul_rpow_eventuallyEq` (Scaling.lean:374, same `filter_upwards`/`Real.rpow_add`/`ring` proof).",
+   "line": 141
+  },
+  {
+   "evidence": "grep `minkowskiAxis_inv_boost_iff` in Boost.lean: only `hasScalingLE_boost_...`, `hasScaling_boost_...`, and `hasScaling_minkowskiAxis_inv_boost_iff`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Boost.lean",
+   "fix": "Add `hasScalingLE_minkowskiAxis_inv_boost_iff`, derived from `hasScalingLE_boost_minkowskiAxis_inv_boost_iff` with `r := 0`, just as the exact version is derived.",
+   "issue": "`hasScaling_minkowskiAxis_inv_boost_iff` (fixed rapidity) has no `HasScalingLE` counterpart, although every other transport result in the file comes in an LE/exact pair (`hasScalingLE_boost_iff`/`hasScaling_boost_iff`, `..._rescaleMap_iff`, `..._minkowskiAxis_inv_boost_iff`).",
+   "line": 286
+  },
+  {
+   "evidence": "Scaling.lean:264 `le_def` is deliberately not simp; :271 `mk_le_mk` is simp but needs literal `\u27e8_,_,_\u27e9`; Boost.lean declares no order lemma for `boost`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Boost.lean",
+   "fix": "Add `@[simp] theorem boost_le_boost_iff : s.boost r \u2264 t.boost r \u2194 s \u2264 t`, and optionally `boost_inf`/`boost_sup`.",
+   "issue": "`Scaling.boost` has no lemma relating it to the order on `Scaling` (from its Lattice instance in Scaling.lean), which `HasScalingLE.of_le`/`hasScaling_boost_iff` consumers need. `s.boost r \u2264 t.boost r` cannot be simplified without unfolding `le_def`, because the simp lemma `mk_le_mk` does not fire on `boost`.",
+   "line": 77
+  }
+ ],
+ "head_sha": "69add805f663810efa21e193bb0a81134e62c8f8",
+ "merge_base_sha": "80cae7fc66cdf3a29de2582ded9335645ec8450f",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 401,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "5b8e806fa1c1103f5a2e3fa4ca3dc510e7c12f79e7879c19e43b80f07314ddf5",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261218T055248Z-401-api-design-62fb47",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-18T05:52:48Z",
+ "submitted_by": "wdconinc",
+ "summary": "General rpow/asymptotics helpers are kept `private` here instead of being exported from the existing AsymptoticsExtensions module, and one nearly duplicates a private helper in Scaling.lean. The fixed-rapidity invariance theorem has no `HasScalingLE` form, though the file pairs every other result, and nothing relates `boost` to the order on `Scaling`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Scaling.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Scaling.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/SpecialFunctions/Pow/AsymptoticsExtensions.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "029e22b5af8c63e954e0bfc99d426d7e9d762d0e2f2cd8220e9e3e470c2ad36e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 53048,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 53048,
+  "cache_read_input_tokens": 177964,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 983,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 983,
+    "cache_read_input_tokens": 55375,
+    "input_tokens": 2,
+    "output_tokens": 2800,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5318,
+  "output_tokens_details": {
+   "thinking_tokens": 2590
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
