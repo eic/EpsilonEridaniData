@@ -1,0 +1,172 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5091737999999999,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 33.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 49834,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 49834,
+    "cache_read_input_tokens": 155469,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4112,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4112,
+      "cache_read_input_tokens": 49032,
+      "input_tokens": 2,
+      "output_tokens": 2030,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 3968,
+    "output_tokens_details": {
+     "thinking_tokens": 1392
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "96d0631b28739d8950c008fdcbb131e5d4fdc517",
+ "cost_usd": 0.509174,
+ "dedupe_key": "eic/EpsilonEridani|429|9c375c976263ffd6da96c2359138f65cbb6d5c58|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "4d2d0bc6b7daeab879829491425971571d9570e3b43571694877e4218c5d9f89",
+ "diff_sha256": "4d2d0bc6b7daeab879829491425971571d9570e3b43571694877e4218c5d9f89",
+ "duration_s": 33.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Tensors/Basic.lean:781 `apply_self_of_isF1F2Decomposition_of_spectator ... : W e e = -g e e * F1`. `projectedF1_eq` (StructureFunctions.lean:66) is itself proved from this lemma and then divides again.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Polarized/PhotonAbsorption.lean",
+   "fix": "Use the direct lemma: `rw [apply_self_of_isF1F2Decomposition_of_spectator g K hW hq hp, he]; ring` (or `norm_num`).",
+   "issue": "`sigmaT_eq_F1` gets `W (basis i) (basis i) = F1` by `simpa [he] using hW.projectedF1_eq ...`. That relies on simp unfolding `projectedF1` and cancelling the division by `-g e e`, which is brittle.",
+   "line": 251
+  },
+  {
+   "evidence": "grep finds the identical line at PhotonAbsorption.lean:318 and :327, and no existing `IsF1F2Decomposition.isSymm`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Polarized/PhotonAbsorption.lean",
+   "fix": "Add `IsF1F2Decomposition.isSymm (hW) (hg : g.IsSymm) : W.IsSymm` next to `IsF1F2Decomposition.eq` in Tensors/Basic.lean, or at least a frame-local lemma, and use it in both places.",
+   "issue": "`have hSymm : W.IsSymm := by rw [hW.eq]; exact fromF1F2_isSymm _ _ B.isSymm _ _` is copied verbatim into `A1_eq` (line 318) and `A2_eq` (line 327). Symmetry of a decomposed tensor is a reusable fact.",
+   "line": 318
+  },
+  {
+   "evidence": "Line 143 `nlinarith [Real.sq_sqrt B.virtuality_pos.le, B.Q2_eq]` and line 294 have the same call. Each goal is a polynomial identity after `field_simp`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Polarized/PhotonAbsorption.lean",
+   "fix": "Replace both calls with `linear_combination` and explicit coefficients on `Real.sq_sqrt B.virtuality_pos.le` and `B.Q2_eq`, as `pTransverse_eq` already does at line 262.",
+   "issue": "`apply_longitudinalPhoton_self` closes an equality with `nlinarith [Real.sq_sqrt ..., B.Q2_eq]`. That is a heuristic search, and it hides the identity being used. The same pattern appears in `sigmaLTPrime_fromG1G2` at the determinant step `h` (line 294).",
+   "line": 143
+  },
+  {
+   "evidence": "TargetMass.lean:88 `lemma gammaSq_nonneg (g) (K) (hM : 0 \u2264 K.M2 g) (hQ : 0 \u2264 K.Q2 g) : 0 \u2264 K.gammaSq g`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Polarized/PhotonAbsorption.lean",
+   "fix": "Use `DisKinematics.gammaSq_nonneg g K (by rw [B.M2_eq]; positivity) B.virtuality_pos.le`, or expose a `PhotonFrame.gamma_sq` lemma next to `gamma_pos`.",
+   "issue": "`g1_g2_eq_of_asymmetries` re-proves `0 \u2264 K.gammaSq g` inline through `gammaSq_eq` and `div_nonneg`, duplicating an existing lemma. The frame fact `K.gamma g ^ 2 = K.gammaSq g` is also hidden in this proof.",
+   "line": 348
+  }
+ ],
+ "head_sha": "9c375c976263ffd6da96c2359138f65cbb6d5c58",
+ "merge_base_sha": "96d0631b28739d8950c008fdcbb131e5d4fdc517",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 429,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "d990db745c85ce5459c45688727bc3de19a6373f18f3b92664f026aa664f20c7",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261219T034233Z-429-proof-quality-d10203",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-19T03:42:33Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs compile, but some are fragile or hide reusable facts: a `simpa` goes through `projectedF1` when a direct lemma exists, the same symmetry proof is pasted twice, `nlinarith` closes two equations where `linear_combination` would show the identity, and an existing `\u03b3\u00b2` lemma is re-proved by hand.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/TargetMass.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "a012745c563de214a7e3176bc6a6045dd4d4ccaeab09490b1963e5307dda0457",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 49834,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 49834,
+  "cache_read_input_tokens": 155469,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4112,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4112,
+    "cache_read_input_tokens": 49032,
+    "input_tokens": 2,
+    "output_tokens": 2030,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 3968,
+  "output_tokens_details": {
+   "thinking_tokens": 1392
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
