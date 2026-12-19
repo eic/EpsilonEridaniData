@@ -1,0 +1,164 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.1960058,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 83.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 121897,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 121897,
+    "cache_read_input_tokens": 152529,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3950,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3950,
+      "cache_read_input_tokens": 121257,
+      "input_tokens": 2,
+      "output_tokens": 2191,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 9515,
+    "output_tokens_details": {
+     "thinking_tokens": 6861
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "9dcb17a599c0aaeebf4d94e52c1b067b0d3cf972",
+ "cost_usd": 1.196006,
+ "dedupe_key": "eic/EpsilonEridani|430|ecd5bec10dbc41501847b38715c4a070e438f3a8|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|2",
+ "diff_blob": "eca6d900bc19eb49481e7c5a177d4a46bafd5c6bce405f6a8d058b337b55c54d",
+ "diff_sha256": "eca6d900bc19eb49481e7c5a177d4a46bafd5c6bce405f6a8d058b337b55c54d",
+ "duration_s": 83.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "l.191 `private def vertexRadialRemainder \u2026 := let A := \u2026; \u222b s \u2026`. l.248 `exact tendsto_radialRemainder (\u2026)` has a goal stated with `vertexRadialRemainder`, while the lemma (l.154) is stated with the raw integral.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/VertexTriangle.lean",
+   "fix": "Add `private def radialRemainder (a lam : \u211d) := \u222b s in 0..1, lam^2/(2*a*(a*s^2+lam^2*(1-s)))` and define `vertexRadialRemainder m Q2 lam t := radialRemainder (vertexParameterMassSq m Q2 t) lam` with no `let`. State `radialIntegral_eq` and `tendsto_radialRemainder` in terms of it, so l.248 becomes a direct application and l.211/l.285 rewrite with a named unfolding lemma.",
+   "issue": "`exact tendsto_radialRemainder \u2026` closes a goal about `fun lam => vertexRadialRemainder m Q2 lam t` only by unfolding the private def and its inner `let A`. The same undocumented unfolding drives `simpa only [vertexRadialRemainder, \u2026]` at l.211 (where it also relies on the local `let A` matching) and `dsimp only [vertexRadialRemainder]` at l.285.",
+   "line": 248
+  },
+  {
+   "evidence": "grep `lam \\^ 2 / \\(2 \\* a` hits l.100, 140, 141, 154, 160, 171.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/VertexTriangle.lean",
+   "fix": "Use the `radialRemainder` definition (or a local integrand function) in `radialIntegral_eq`, `radialRemainder_nonneg_le` and `tendsto_radialRemainder`.",
+   "issue": "The integrand `lam ^ 2 / (2 * a * (a * s ^ 2 + lam ^ 2 * (1 - s)))` is written out by hand five times (l.100, 140\u2013141, 154, 160, 171) and again inside `vertexRadialRemainder`. The single definition above would remove the copies.",
+   "line": 100
+  },
+  {
+   "evidence": "l.157, l.234 and l.267 all use `(continuousAt_id.pow 2).continuousWithinAt.eventually_le_const`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/VertexTriangle.lean",
+   "fix": "Factor `private lemma eventually_sq_le {c : \u211d} (hc : 0 < c) : \u2200\u1da0 lam : \u211d in \ud835\udcdd[>] 0, lam ^ 2 \u2264 c` and use it at l.157, l.234 and l.267.",
+   "issue": "The eventual bound `\u2200\u1da0 lam in \ud835\udcdd[>] 0, lam ^ 2 \u2264 c` is proved three times with the same `(continuousAt_id.pow 2).continuousWithinAt.eventually_le_const` script. The copies at l.234 and l.267 are word-for-word identical.",
+   "line": 234
+  },
+  {
+   "evidence": "l.377\u2013~428: `have h\u03b2eq` (l.391) and `have hratio` (l.400) use only `h\u03c1sq`, `h\u03c1`, `hd` and `hp`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/VertexTriangle.lean",
+   "fix": "State them as lemmas next to `halfRapidity_sq_and_mem_Ioo`, e.g. `vertexRelativeSpeed_eq_halfRapidity` and `one_add_div_one_sub_vertexRelativeSpeed`, and use them in the main proof.",
+   "issue": "Two self-contained kinematic facts are proved inline in a ~50-line proof: `h\u03b2eq` (`vertexRelativeSpeed m Q2 = 2\u03c1/(1+\u03c1\u00b2)`) and `hratio` (`(1+\u03b2)/(1-\u03b2) = ((1+\u03c1)/(1-\u03c1))\u00b2`). Both are reusable for the remaining Dirac/Pauli form-factor work.",
+   "line": 391
+  },
+  {
+   "evidence": "l.110\u2013113: `convert \u2026 using 1` / `\u00b7 rfl` / `\u00b7 simp` / `ring`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/VertexTriangle.lean",
+   "fix": "Replace it with `simp only [id, pow_one, mul_one, \u2026]; ring`, or build `hd` from `hasDerivAt_pow`/`HasDerivAt.const_mul` in a form `ring` closes directly.",
+   "issue": "An unrestricted non-terminal `simp` is followed by `ring` to normalise the derivative `2 * id s ^ (2-1) * 1 + \u2026`. The result depends on whatever the current simp set produces.",
+   "line": 112
+  }
+ ],
+ "head_sha": "ecd5bec10dbc41501847b38715c4a070e438f3a8",
+ "merge_base_sha": "9dcb17a599c0aaeebf4d94e52c1b067b0d3cf972",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 430,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "1ddbd70acce396aba8a93f932fae003f9993a896512972e9a5332891341fed49",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261219T051759Z-430-proof-quality-834dd8",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-19T05:17:59Z",
+ "submitted_by": "wdconinc",
+ "summary": "The earlier duplication and length problems are fixed, but the private `vertexRadialRemainder` (with an inner `let`) is still matched against its unfolded body by definitional unfolding in three places, and the radial-remainder integrand is copied five times. Some reusable facts are still inline: the speed\u2013\u03c1 identities and an eventual bound that is proved three times.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/VertexTriangle.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 2,
+  "trace_truncated": false
+ },
+ "transcript_blob": "fcf6906d182d52ba7ad8f74c507f9c42c4cfc3b832a28503a63ecede58c8442a",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 121897,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 121897,
+  "cache_read_input_tokens": 152529,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3950,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3950,
+    "cache_read_input_tokens": 121257,
+    "input_tokens": 2,
+    "output_tokens": 2191,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 9515,
+  "output_tokens_details": {
+   "thinking_tokens": 6861
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
