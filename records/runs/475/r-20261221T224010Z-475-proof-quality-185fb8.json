@@ -1,0 +1,173 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.2878324,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 32.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 23212,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 23212,
+    "cache_read_input_tokens": 113042,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1602,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1602,
+      "cache_read_input_tokens": 24833,
+      "input_tokens": 2,
+      "output_tokens": 1593,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 3974,
+    "output_tokens_details": {
+     "thinking_tokens": 1259
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "631bf077eb0d97b07d9586813949e328d5acd5cc",
+ "cost_usd": 0.287832,
+ "dedupe_key": "eic/EpsilonEridani|475|bececa6cfeb71e5a55afea63149ebe731d8d2ea1|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "90a5533c3d23bbdcb275144171fefdaab5a44fd64f8fe10221377d04a67fe1bb",
+ "diff_sha256": "90a5533c3d23bbdcb275144171fefdaab5a44fd64f8fe10221377d04a67fe1bb",
+ "duration_s": 32.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib's `Mathlib/Data/Matrix/Mul.lean:963` has `vecMulVec_mulVec : vecMulVec u v *\u1d65 w = MulOpposite.op (v \u2b1d\u1d65 w) \u2022 u`. No `toBilin'`/`vecMulVec` evaluation lemma exists in Mathlib's `LinearAlgebra/Matrix/BilinearForm.lean` or in `code/EpsilonEridani`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/TwistTwoTrace.lean",
+   "fix": "Add a standalone lemma, e.g. `Matrix.toBilin'_vecMulVec (a b u v : n \u2192 R) : (vecMulVec a b).toBilin' u v = (u \u2b1d\u1d65 a) * (b \u2b1d\u1d65 v)`, proved with `simp [toBilin'_apply', vecMulVec_mulVec]` or similar. Then derive this theorem with that lemma, `hsymm.eq` and `ring`.",
+   "issue": "`twistTwoSpinTwoTensor_toBilin'_apply` uses a rewrite chain of about 11 lemmas. It unfolds with `toBilin'_apply'`, goes through `vecMulVec_mulVec`, `dotProduct_smul`, `op_smul_eq_smul` and `dotProduct_comm`, then folds back with `\u2190 toBilin'_apply'` twice. This depends on Mathlib's `MulOpposite.op` form of `vecMulVec_mulVec` and hides the general outer-product evaluation fact.",
+   "line": 111
+  },
+  {
+   "evidence": "`rw [twistTwoSpinTwoTensor_def, tracelessPart_apply, tracePart_apply, mul_vecMulVec, mulVec_mulVec, nonsing_inv_mul g (isUnit_iff_ne_zero.mpr hg), one_mulVec, trace_vecMulVec, toBilin'_apply']`",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/TwistTwoTrace.lean",
+   "fix": "Move `tracePart g (vecMulVec (g *\u1d65 p) (g *\u1d65 p)) = (g.toBilin' p p / Fintype.card n) \u2022 g` into `MetricTrace` as a lemma next to `tracePart_apply`, or close the goal with `simp [tracelessPart_apply, tracePart_apply, mul_vecMulVec, hg, ...]` instead of an exact `rw` order.",
+   "issue": "`twistTwoSpinTwoTensor_eq` is a second instance: an 8-lemma rewrite chain (`tracelessPart_apply, tracePart_apply, mul_vecMulVec, mulVec_mulVec, nonsing_inv_mul, one_mulVec, trace_vecMulVec, toBilin'_apply'`) that buries the reusable trace part of a lowered outer product.",
+   "line": 100
+  }
+ ],
+ "head_sha": "bececa6cfeb71e5a55afea63149ebe731d8d2ea1",
+ "merge_base_sha": "631bf077eb0d97b07d9586813949e328d5acd5cc",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 475,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "e74223a71b0900e0f7b7d9d10f4413f9e514e2f006ad92de4e91ab44887fdc99",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261221T224010Z-475-proof-quality-185fb8",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-21T22:40:10Z",
+ "submitted_by": "veprbl",
+ "summary": "Most proofs are short and robust, but the bilinear-evaluation lemma is proved by a long, fragile chain of named-lemma rewrites that hides a reusable outer-product identity.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/Matrix/MetricTrace.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/TargetMass.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/Matrix/BilinearForm.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 8,
+  "trace_truncated": false
+ },
+ "transcript_blob": "1acd2ab49b45e91741283fb6643ad8669b4bed5b1e7b035c80222c189189c9f7",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 23212,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 23212,
+  "cache_read_input_tokens": 113042,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1602,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1602,
+    "cache_read_input_tokens": 24833,
+    "input_tokens": 2,
+    "output_tokens": 1593,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 3974,
+  "output_tokens_details": {
+   "thinking_tokens": 1259
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
