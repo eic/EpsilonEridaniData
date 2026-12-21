@@ -1,0 +1,163 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5155016,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 44.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 47707,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 47707,
+    "cache_read_input_tokens": 154528,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1021,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1021,
+      "cache_read_input_tokens": 49909,
+      "input_tokens": 2,
+      "output_tokens": 1584,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5145,
+    "output_tokens_details": {
+     "thinking_tokens": 2737
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "9cfff814a64b133d7358a34e037ff87b8b41b7f2",
+ "cost_usd": 0.515502,
+ "dedupe_key": "eic/EpsilonEridani|464|93a03a25259a64ad47b9909fa6219808530ec4ef|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|2",
+ "diff_blob": "177092c05940f4b70777986c4bf30d32138c80c7b49e77f837f3e34214f8490b",
+ "diff_sha256": "177092c05940f4b70777986c4bf30d32138c80c7b49e77f837f3e34214f8490b",
+ "duration_s": 44.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib/Logic/Equiv/Defs.lean:701 `Equiv.existsUnique_congr_right : (\u2203! a, q (e a)) \u2194 \u2203! b, q b`. The goal mentions `fromF1F2F3` and never `e`, so the match is by unfolding only.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Tensors/Decomposition.lean",
+   "fix": "Use `e.existsUnique_congr (fun F => by simp [e, fromF1F2F3_def])` (Mathlib `Equiv.existsUnique_congr`, which takes the pointwise iff explicitly), or rewrite with `fromF1F2F3_def` and `Equiv.prodCongr_apply`/`Equiv.divRight\u2080_apply` before the `exact`.",
+   "issue": "`(e.existsUnique_congr_right (q := \u2026)).mpr \u2026` yields `\u2203! a, W = fromF1F2 g K (e a).1 (e a).2.1 + (e a).2.2 \u2022 A`. It closes the goal `\u2203! F, W = fromF1F2F3 g K A F.1 F.2.1 F.2.2` only because Lean silently unfolds `fromF1F2F3`, `Equiv.prodCongr`, `Equiv.refl` and the coercion of `Equiv.divRight\u2080`. No lemma or comment records this.",
+   "line": 338
+  },
+  {
+   "evidence": "Lines 161\u2013164: `rw [fromF1F2F3_def, \u2026flip_add_smul_of_isSymm_of_isAlt \u2026, fromF1F2F3_def, neg_div, neg_smul (F3 / (2 * g K.p K.q)) A]` then `exact sub_eq_add_neg (fromF1F2 g K F1 (F2 / g K.p K.q)) ((F3 / (2 * g K.p K.q)) \u2022 A)`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Tensors/Decomposition.lean",
+   "fix": "After the key `flip_add_smul_of_isSymm_of_isAlt` rewrite and unfolding `fromF1F2F3_def`, close with `simp [neg_div, sub_eq_add_neg]` (or `module`) instead of the explicit rewrites and the full-term `exact`.",
+   "issue": "`fromF1F2F3_flip` closes with a chain of named rewrites (`fromF1F2F3_def`, `flip_add_smul_of_isSymm_of_isAlt`, `fromF1F2F3_def`, `neg_div`, `neg_smul` with explicit arguments) and then `exact sub_eq_add_neg (fromF1F2 \u2026) (\u2026 \u2022 A)` with the whole term spelled out. The finish is pure sign bookkeeping and breaks if any of those lemmas is renamed upstream.",
+   "line": 161
+  }
+ ],
+ "head_sha": "93a03a25259a64ad47b9909fa6219808530ec4ef",
+ "merge_base_sha": "9cfff814a64b133d7358a34e037ff87b8b41b7f2",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 464,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "c7feee7d718d764fca6818785b61c394b19c55b210388796fd4ed05056f96ffc",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261221T014721Z-464-proof-quality-c7b75a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-21T01:47:21Z",
+ "submitted_by": "veprbl",
+ "summary": "The prior findings are resolved: the example uses the new `fromF1F2F3_*` lemmas, and existence plus uniqueness is derived from `existsUnique_eq_fromF1F2_add_smul`. The new transfer proof depends on unstated definitional unfolding through `fromF1F2F3` and the `Equiv.prodCongr`/`divRight\u2080` coercions, and `fromF1F2F3_flip` ends in a brittle chain of named rewrites.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Decomposition.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "1302efd200477875f7a3337714b583052415ca5b16d52a055e0aabec183904ad",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 47707,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 47707,
+  "cache_read_input_tokens": 154528,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1021,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1021,
+    "cache_read_input_tokens": 49909,
+    "input_tokens": 2,
+    "output_tokens": 1584,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5145,
+  "output_tokens_details": {
+   "thinking_tokens": 2737
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
