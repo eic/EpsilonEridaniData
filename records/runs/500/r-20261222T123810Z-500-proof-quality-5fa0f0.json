@@ -1,0 +1,162 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.4757846,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 54.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 41804,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 41804,
+    "cache_read_input_tokens": 111903,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 392,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 392,
+      "cache_read_input_tokens": 44722,
+      "input_tokens": 2,
+      "output_tokens": 2896,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5947,
+    "output_tokens_details": {
+     "thinking_tokens": 3323
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "da77d8296939bd61f9865f2eb4931e64190478d0",
+ "cost_usd": 0.475785,
+ "dedupe_key": "eic/EpsilonEridani|500|da6aaf973f70ebf2ea68e4094c5b9a43fd34f5ba|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "92dc08ed9a4f49afed854c61a6538bcc96b39459d95266ecfea1099a3f555197",
+ "diff_sha256": "92dc08ed9a4f49afed854c61a6538bcc96b39459d95266ecfea1099a3f555197",
+ "duration_s": 54.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Basic.lean:185 `simp only [sub_zero, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul] at h2`; Basic.lean:196-197 the 9-lemma `simp only ... at h4`; the `d (d + 2) c\u00b2` claim in the docstring of `integral_norm_sub_pow_four_multivariateGaussian` has no corresponding declaration.",
+   "file": "EpsilonEridani/Mathematics/Probability/Distributions/Gaussian/MultivariateExtensions.lean",
+   "fix": "Add isotropic corollaries next to the general lemma, e.g. `integral_norm_sub_pow_four_multivariateGaussian_smul_one (hc : 0 \u2264 c) : \u222b \u2016x - m\u2016\u2074 \u2202multivariateGaussian m (c \u2022 1) = card \u03b9 * (card \u03b9 + 2) * c ^ 2`, plus the matching second-moment corollary, each proved by `simp` + `ring`. The kernel moment lemmas then become a single `rw`/`simp` plus `ring`.",
+   "issue": "The docstring states the isotropic case `S = c \u2022 1` gives `d (d + 2) c\u00b2`, but no lemma proves it. `integral_norm_pow_four_harmonicOscillatorKernel` re-derives it inline with a 9-lemma `simp only [sub_zero, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul] at h4` (Basic.lean:196). The second moment does the same at Basic.lean:185. These brittle chains break on Matrix-lemma renames and hide a reusable fact.",
+   "line": 111
+  },
+  {
+   "evidence": "`grep PosSemidef.one.smul` in Basic.lean hits lines 136, 138, 162 (\u00d72), 183, 194.",
+   "file": "EpsilonEridani/Nuclear/Medium/Broadening/Basic.lean",
+   "fix": "Factor it once, e.g. `private lemma posSemidef_smul_one_of_nonneg {c : \u211d} (hc : 0 \u2264 c) : (c \u2022 (1 : Matrix (Fin 2) (Fin 2) \u211d)).PosSemidef`, or a version keyed on `0 \u2264 qhat * \u2113`, and use it everywhere.",
+   "issue": "The PSD proof for the kernel covariance, `Matrix.PosSemidef.one.smul (by linarith/positivity)`, is rebuilt at six sites: lines 136, 138, 162 (twice), 183 and 194.",
+   "line": 136
+  },
+  {
+   "evidence": "Lines 129-133: `convert IsGaussian.integrable_prod_clm ... using 2 with x` / `simp [Fin.prod_univ_four]` / `ring`.",
+   "file": "EpsilonEridani/Mathematics/Probability/Distributions/Gaussian/MultivariateExtensions.lean",
+   "fix": "Make the step terminal, e.g. `simp [Fin.prod_univ_four, sub_eq_add_neg, mul_assoc]`, or pin it with `simp only [Fin.prod_univ_four, Matrix.cons_val_zero, ...]` before `ring`.",
+   "issue": "In `hint`, a non-terminal, unrestricted `simp [Fin.prod_univ_four]` leaves a residual goal for `ring`. Whether that goal is `ring`-closable depends on the whole simp set, so upstream simp-set changes can break it.",
+   "line": 132
+  },
+  {
+   "evidence": "Line 135 `have hsymm (i j : \u03b9) : S j i = S i j`; lines 140-142 `simp only [Matrix.trace, ..., \u2190 Finset.sum_add_distrib, hsymm]` followed by `... by ring`. Isserlis gives `S i i * S j j + 2 * S i j * S i j`, while `tr (S * S)` expands to `S i j * S j i`.",
+   "file": "EpsilonEridani/Mathematics/Probability/Distributions/Gaussian/MultivariateExtensions.lean",
+   "fix": "Remove `hsymm` from the `simp only` and apply it explicitly in the per-term step, e.g. `Finset.sum_congr rfl fun i _ \u21a6 Finset.sum_congr rfl fun j _ \u21a6 by rw [hsymm j i]; ring`, or add a comment explaining the reliance.",
+   "issue": "`hsymm : S j i = S i j` is passed to `simp only` as a permutative rewrite. The final per-term `ring` closes only because simp's term ordering happens to orient `S i j`/`S j i` consistently, and no comment says so.",
+   "line": 140
+  }
+ ],
+ "head_sha": "da6aaf973f70ebf2ea68e4094c5b9a43fd34f5ba",
+ "merge_base_sha": "da77d8296939bd61f9865f2eb4931e64190478d0",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 500,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "af97770ca96967d7b4d467e958e950f169c7fd21243099cf4f6def2317cdb409",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261222T123810Z-500-proof-quality-5fa0f0",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-22T12:38:10Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are short and readable, but the isotropic fourth moment claimed in a docstring is recomputed inline by long named-lemma `simp only` chains instead of being a lemma, and the PSD covariance argument is repeated six times. Two steps in the general fourth-moment proof are fragile: a non-terminal `simp` before `ring`, and a symmetry rewrite that depends on simp's term ordering without a comment.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Nuclear/Medium/Broadening/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Probability/Distributions/Gaussian/MultivariateExtensions.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 3,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3d0f45164d97e8c9a8f15a95de3c556773f0e125fa5659748113428283c3fcf6",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 41804,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 41804,
+  "cache_read_input_tokens": 111903,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 392,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 392,
+    "cache_read_input_tokens": 44722,
+    "input_tokens": 2,
+    "output_tokens": 2896,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5947,
+  "output_tokens_details": {
+   "thinking_tokens": 3323
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
