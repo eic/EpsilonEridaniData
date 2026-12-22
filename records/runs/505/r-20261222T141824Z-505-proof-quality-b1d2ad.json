@@ -1,0 +1,172 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5100666,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 68.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 41064,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 41064,
+    "cache_read_input_tokens": 186093,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1520,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1520,
+      "cache_read_input_tokens": 42767,
+      "input_tokens": 2,
+      "output_tokens": 2485,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7214,
+    "output_tokens_details": {
+     "thinking_tokens": 4230
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "07e3920cb1760b1a153b83385f059a0c5a89d429",
+ "cost_usd": 0.510067,
+ "dedupe_key": "eic/EpsilonEridani|505|2cf09554939146654e39a0d5af5636d59092caa2|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "4814a5ff2cc455b65e0bf706b3f00440d1bec4ca812106047cfa80bebfaf8e9f",
+ "diff_sha256": "4814a5ff2cc455b65e0bf706b3f00440d1bec4ca812106047cfa80bebfaf8e9f",
+ "duration_s": 68.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "line 78 `have h : \u03b35 * S\u2082 * \u03b35 = \u2026`; line 84 `mul_smul_comm, smul_mul_assoc, mul_assoc, h, smul_smul`; line 86 `rw [_root_.neg_smul, mul_div_assoc]`.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/AxialDecomposition.lean",
+   "fix": "State `h` as `\u03b35 * (S\u2082 * \u03b35) = \u2026` (or rewrite with it explicitly before reassociating), then close the main goal with `module` instead of the trailing `rw`.",
+   "issue": "`h` is stated as `\u03b35 * S\u2082 * \u03b35`, not in `mul_assoc` normal form, yet it is used in the same `simp only` set as `mul_assoc` (line 84). It fires only if simp reaches `(\u03b35 * S\u2082) * \u03b35` before re-bracketing it. The follow-up `rw [_root_.neg_smul, mul_div_assoc]` (line 86) also depends on simp's exact output.",
+   "line": 78
+  },
+  {
+   "evidence": "AxialDecomposition.lean:211-221 vs VectorDecomposition.lean:267-279: the same `hP` and the same `congrArg (fun A => \u2026 \u2022 A) hs'` and field_simp pattern.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/AxialDecomposition.lean",
+   "fix": "Add a lemma in `Kinematics/Dirac.lean` that turns `smul_diracMassShellNumerator_mul_eq_of_tMom_eq_tZero` into the rescaled relation `((1-\u03be\u00b2)((1+\u03be)M-(1-\u03be)z)/(2M\u00b2)) \u2022 (S\u2081*B) = \u03be \u2022 (S\u2081*N*B)` (using `mass_sq_sub_tMom_div_four_of_tMom_eq_tZero`), and use it in both kernel proofs.",
+   "issue": "The minimum-transfer rescaling (`hP`, the `hrel` congrArg, the `hl`/`hr` field_simp identities, `simp only [smul_smul, hl, hr] at hrel`) copies `vectorGpdSandwich_eq_zero_of_tMom_eq_tZero` (VectorDecomposition.lean:267-279: `hP`, `hrel`, `hleft`, `hright`). Only the eigenvalue `z = \u00b1M` differs.",
+   "line": 211
+  },
+  {
+   "evidence": "lines 251-252.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/AxialDecomposition.lean",
+   "fix": "Prove `(M:\u2102) * (c.2 * \u03be / M) = \u03be * c.2` once with `field_simp`, then `linear_combination` from the unmodified `h` plus that identity.",
+   "issue": "`field_simp [hmC] at h` followed by `linear_combination -h / 8`: the coefficient `-1/8` is tuned to field_simp's normal form of the hypothesis, so a change in field_simp's output breaks the proof.",
+   "line": 251
+  },
+  {
+   "evidence": "line 93 `trace (A * (S\u2081 * 1 * diracMassShellNumerator K.p (-M)))`; line 104 `rw [\u2190 one_mul (axialGpdSandwich K c * \u03b35), \u2026]`.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/AxialDecomposition.lean",
+   "fix": "Add a comment explaining the matching, or add a version of the trace-expansion lemma without the middle matrix `B` (`trace (A * (S' * S))`) and use it directly.",
+   "issue": "`rw [\u2190 one_mul (axialGpdSandwich K c * \u03b35), \u2026]` and the `S\u2081 * 1 * \u2026` in the private lemma (line 93) exist only to fit the shape of `trace_mul_diracMassShellNumerator_mul_mul_diracMassShellNumerator`. Nothing explains this, and it obscures why the proof works.",
+   "line": 104
+  }
+ ],
+ "head_sha": "2cf09554939146654e39a0d5af5636d59092caa2",
+ "merge_base_sha": "75da1449f465126b97037a071aa47156fb70ce51",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 505,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "5ae7d529bb55c194862e64aca0a19bcf46352acdd43db40ea8221a52882931e2",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261222T141824Z-505-proof-quality-b1d2ad",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-22T14:18:24Z",
+ "submitted_by": "veprbl",
+ "summary": "The axial proofs mostly reuse the newly factored helpers, but one rewrite depends on the order simp applies its rules, the minimum-transfer rescaling is duplicated from the vector file, and two closing steps depend on field_simp output or an unexplained `* 1` trick.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/AxialDecomposition.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/VectorDecomposition.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/AxialDecomposition.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/AxialDecomposition.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3a4d8b10a7c623f0cdcaaea6a723524d749ffffde56217f2ece56d29a2f33db8",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 41064,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 41064,
+  "cache_read_input_tokens": 186093,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1520,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1520,
+    "cache_read_input_tokens": 42767,
+    "input_tokens": 2,
+    "output_tokens": 2485,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7214,
+  "output_tokens_details": {
+   "thinking_tokens": 4230
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
