@@ -9,10 +9,11 @@ go to eval/judgments/<id>.json (deterministic id -> idempotent re-runs).
     python3 scripts/judge.py --judge deepseek --pairs 5 --samples 3          # reliability pass
     python3 scripts/judge.py --judge deepseek --rubric correctness --all     # judge a cohort
     python3 scripts/judge.py --judge grok --models minimax,deepseek --all    # cover one matchup
+    python3 scripts/judge.py --judge gemini-hydrogen --models gpt-6.2-sol,claude-opus-5-5 --all  # Gemini via agy
 
 The judge sees the cached diff + both reviews rendered through one uniform, anonymized template
 (no model identity, order set by the pass). Model is invoked read-only via its CLI (pi for
-OpenRouter, claude/codex for subscription); pricing comes from the cost the runner-style call
+OpenRouter, claude/codex/agy for subscription); pricing comes from the cost the runner-style call
 reports. This is text-grounded judging (diff + structured reviews); a later version can give the
 judge the code checkout to verify findings by grep.
 
@@ -25,6 +26,7 @@ import gzip
 import hashlib
 import json
 import pathlib
+import re
 import secrets
 import subprocess
 
@@ -43,6 +45,7 @@ JUDGES = {
     "sonnet": ("claude", "claude-sonnet-4-6"),
     "opus": ("claude", "claude-opus-4-8"),
     "gpt-5.5": ("codex", "gpt-5.5"),
+    "gemini-hydrogen": ("agy", "gemini-4-hydrogen-xhigh"),
 }
 
 
@@ -112,9 +115,36 @@ def call_codex(model, prompt):
     return text
 
 
+def call_agy(model, prompt):
+    # Antigravity CLI (Gemini), read-only sandbox, prompt on stdin. agy rejects an --effort that
+    # disagrees with the model id's suffix (gemini-4-hydrogen-xhigh), and rejects --effort outright
+    # for ids without one, so pass it only when the id carries it.
+    cmd = ["agy", "--input-format", "text", "--output-format", "stream-json", "--model", model,
+           "--disable-slash-commands", "--sandbox", "--dangerously-skip-permissions"]
+    m = re.search(r"-(low|medium|high|xhigh|max)$", model)
+    if m:
+        cmd[cmd.index("--disable-slash-commands"):cmd.index("--disable-slash-commands")] = ["--effort", m.group(1)]
+    r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=900)
+    text = ""
+    for line in r.stdout.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except Exception:
+            continue
+        if ev.get("event") == "result":
+            d = ev.get("result") or {}
+            if d.get("status") == "ERROR":
+                print(f"  agy error: {str(d.get('error'))[:200]}", flush=True)
+            text = d.get("response", "") or text
+    return text
+
+
 def call_judge(spec, prompt):
     transport, model = JUDGES[spec]
-    return {"pi": call_pi, "claude": call_claude, "codex": call_codex}[transport](model, prompt)
+    return {"pi": call_pi, "claude": call_claude, "codex": call_codex, "agy": call_agy}[transport](model, prompt)
 
 
 def extract(text, marker):
