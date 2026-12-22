@@ -1,0 +1,164 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.42479300000000003,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 41.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 40513,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 40513,
+    "cache_read_input_tokens": 21765,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 4,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 25368,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 25368,
+      "cache_read_input_tokens": 18455,
+      "input_tokens": 2,
+      "output_tokens": 3158,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4816,
+    "output_tokens_details": {
+     "thinking_tokens": 2176
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "7128ee49814d3014cc644b140805e5352947ee77",
+ "cost_usd": 0.424793,
+ "dedupe_key": "eic/EpsilonEridani|515|47f8870beff0d65a5699333773f6daf3123ef120|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "3e3d714b219c8c6624c60d284472133baa2dc30a4b14de9319ac03fac96d5dec",
+ "diff_sha256": "3e3d714b219c8c6624c60d284472133baa2dc30a4b14de9319ac03fac96d5dec",
+ "duration_s": 41.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The proof is `rw [lightConeProfile_def, charFun_apply_real, K.integral_spectralMeasure ...]; apply integral_congr_ae; simpa ... using K.inner_ae_eq_of_phase ...`. `_hweight` never appears. The two sides agree almost everywhere, so the equation also holds when the integrand is not integrable, since then both Bochner integrals are 0.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "fix": "Remove `_hweight` from `lightConeProfile_eq_charFun` and `hweight` from `lightConeProfile_eq_charFun_of_translation`, and correct both docstrings. Integrability is already covered by `integrable_lightConeProfile_integrand`.",
+   "issue": "`lightConeProfile_eq_charFun` takes `_hweight : Integrable ...` and never uses it (the underscore name admits this). The docstring still says the hypothesis is needed. `lightConeProfile_eq_charFun_of_translation` takes `hweight` only to pass it along to this theorem.",
+   "line": 224
+  },
+  {
+   "evidence": "Lines 284\u2013285 and 297\u2013298 are identical `have hf : Measurable (fun x => K.fraction (r x)) := by simpa only [fraction_def, Function.comp_def] using measurable_inv.comp hr`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "fix": "Add one lemma, e.g. `theorem measurable_fraction_comp (hr : Measurable fun x => K.frequency (r x)) : Measurable fun x => K.fraction (r x)`, and use it in both places.",
+   "issue": "The proof that `fun x => K.fraction (r x)` is measurable appears twice, in `fractionMeasure_apply` (line 284) and `ae_mem_Ioc_fractionMeasure` (line 297). Both are the same `simpa only [fraction_def, Function.comp_def] using measurable_inv.comp hr`.",
+   "line": 284
+  },
+  {
+   "evidence": "Lines 252\u2013260 of the diff. `MomentumEigenstate`'s property is `T (ofAdd a) v = exp(\u2191\u27eap,a\u27eb\u2098 * I) \u2022 v` (code/EpsilonEridani/Particles/MomentumEigenstate.lean:35-36), so `hx` already has the form `exp(i\u03b8) \u2022 \u03c8 K (s\u2022n) v = \u03c8 K 0 v`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "fix": "Rewrite the goal with `rw [\u2190 hx, smul_smul, \u2190 Complex.exp_add]` and finish with `simp`, or factor out a small lemma such as `smul_exp_cancel : exp(-i\u03b8) \u2022 exp(i\u03b8) \u2022 y = y`. Either removes the `congrArg`/`hz` scaffolding.",
+   "issue": "In `lightConeProfile_eq_charFun_of_translation`, the phase is cancelled with a chain built by hand: `congrArg (fun y => exp(..) \u2022 y) hx`, then `smul_smul`, `\u2190 Complex.exp_add`, a separate `hz` proved with `push_cast; ring`, and finally `simpa [hz]`. This hides a simple fact (if exp(i\u03b8)\u2022a = b then a = exp(-i\u03b8)\u2022b) inside a fragile `simpa`.",
+   "line": 252
+  },
+  {
+   "evidence": "Lines 214\u2013216 of the diff. `Complex.norm_exp_ofReal_mul_I` exists at upstream/mathlib/Mathlib/Analysis/Complex/Trigonometric.lean:1035.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "fix": "Replace it with `simp [norm_smul, Complex.norm_exp_ofReal_mul_I]`, adding `sq_nonneg` or using `positivity` if a side goal remains.",
+   "issue": "`integrable_lightConeProfile_integrand` closes a norm bound with a six-lemma `rw` chain: `Pi.smul_apply', norm_smul, Complex.norm_exp_ofReal_mul_I, mul_one, Real.norm_eq_abs, abs_of_nonneg ...`. The chain breaks if any of those lemmas is renamed or restated.",
+   "line": 215
+  },
+  {
+   "evidence": "Line 276 of the diff, `rw [fractionMeasure_def, spectralMeasure_def, Measure.map_map measurable_inv hr]` followed by `rfl`. `fraction` is a `def` (line 130), so closing this goal requires unfolding it.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "fix": "Replace the `rfl` with `simp only [Function.comp_def, fraction_def]` (or `congr 1; ext; simp [fraction_def]`), so the step goes through the stated `fraction_def` instead of definitional unfolding.",
+   "issue": "`fractionMeasure_eq_map` ends with a bare `rfl`. That `rfl` only works because Lean unfolds `fraction` to see that `(fun \u03c9 => \u03c9\u207b\u00b9) \u2218 (fun x => K.frequency (r x))` equals `fun x => K.fraction (r x)`. There is no comment, and no stated lemma is used.",
+   "line": 276
+  }
+ ],
+ "head_sha": "47f8870beff0d65a5699333773f6daf3123ef120",
+ "merge_base_sha": "7128ee49814d3014cc644b140805e5352947ee77",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 515,
+ "prices_sha": "a7cff5ccb195",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "3eb12dcc2f00a9c40431732d24476f9204ab19f5564dc55a0e2b05d3b10c370b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "da9ff5573dcd002d5216f6a16d32774bc7bdf008",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261222T185036Z-515-proof-quality-a79c1e",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-22T18:50:36Z",
+ "submitted_by": "wdconinc",
+ "summary": "`lightConeProfile_eq_charFun` has an integrability hypothesis its proof never uses, and its docstring says that hypothesis is needed; the same measurability step is repeated in two proofs. `lightConeProfile_eq_charFun_of_translation` and `integrable_lightConeProfile_integrand` cancel the phase and the norm through long, brittle chains of rewrites, and `fractionMeasure_eq_map` is closed by an `rfl` that silently unfolds `fraction`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/MomentumEigenstate.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 2,
+  "trace_truncated": false
+ },
+ "transcript_blob": "5da17247063a0636fceab9b1817800cb9d5f25500da20405d571da61c54d2801",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 40513,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 40513,
+  "cache_read_input_tokens": 21765,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 4,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 25368,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 25368,
+    "cache_read_input_tokens": 18455,
+    "input_tokens": 2,
+    "output_tokens": 3158,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4816,
+  "output_tokens_details": {
+   "thinking_tokens": 2176
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
