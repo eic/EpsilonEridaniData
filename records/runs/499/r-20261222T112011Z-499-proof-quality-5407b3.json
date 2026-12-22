@@ -1,0 +1,167 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.4261286,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 57.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 35952,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 35952,
+    "cache_read_input_tokens": 99963,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1215,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1215,
+      "cache_read_input_tokens": 37960,
+      "input_tokens": 2,
+      "output_tokens": 1663,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5924,
+    "output_tokens_details": {
+     "thinking_tokens": 3719
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "da77d8296939bd61f9865f2eb4931e64190478d0",
+ "cost_usd": 0.426129,
+ "dedupe_key": "eic/EpsilonEridani|499|8210f9738a868e25204b43e9d0093f9c8550a521|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "7507570a9d42cfd9e6a807e054576bd9cc0be114d9b4bd3f6eb3c2ad3bce78a1",
+ "diff_sha256": "7507570a9d42cfd9e6a807e054576bd9cc0be114d9b4bd3f6eb3c2ad3bce78a1",
+ "duration_s": 57.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 323\u2013329 and 336\u2013342 match token for token except `twoParticleCorrelation`/`fourParticleCorrelation` and `integral_two\u2026_pi`/`integral_four\u2026_pi`.",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "Factor out one lemma for a bounded continuous `f`: `\u222b \u03c6, f \u03c6 \u2202(\u03ba \u2218\u2098 P) = \u222b \u03b8, \u222b \u03c6, f \u03c6 \u2202(Measure.pi fun _ => \u03bc \u03b8) \u2202P` under `h\u03ba`. Derive both `_comp` integral lemmas from it.",
+   "issue": "The mixture step is copied in three places. `cumulantTwo_comp` (321\u2013329) and `integral_fourParticleCorrelation_comp` (334\u2013342) are the same proof apart from the correlation (`comp_eq_comp_const_apply`, `Kernel.integral_comp` with an `.of_bound` bound, then `filter_upwards [h\u03ba]; rw [h\u03b8, \u2026_pi]`). `aestronglyMeasurable_norm_anisotropyCoeff_sq` (374\u2013379) repeats the same `filter_upwards [h\u03ba]` rewrite.",
+   "line": 321
+  },
+  {
+   "evidence": "Mathlib/Probability/Moments/Variance.lean:251: `variance X \u03bc = \u03bc[X ^ 2] - \u03bc[X] ^ 2`.",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "Use `rw [variance_eq_sub hL2]; simp only [Pi.pow_apply]`, or `simp [variance_eq_sub hL2, Pi.pow_apply]`.",
+   "issue": "`rw [variance_eq_sub hL2]; rfl` closes the goal through the definitional equality `(X ^ 2) \u03b8 = X \u03b8 ^ 2`. `variance_eq_sub` gives `\u03bc[X ^ 2]`, but the goal is stated with `fun \u03b8 => X \u03b8 ^ 2`. Nothing documents this.",
+   "line": 403
+  },
+  {
+   "evidence": "Lines 190\u2013192 and 200\u2013201 repeat the same six `Matrix.*` lemma names.",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "Evaluate the vector once in a single lemma `\u2200 i, (![n, n, -n, -n] i) = \u2026` proved by `fin_cases i <;> rfl`/`simp`. Alternatively use plain `simp [Fin.prod_univ_four, hV]` instead of the hand-listed `cons_val` lemmas.",
+   "issue": "`integral_fourier_embedding` uses two long `simp only` lists of `Matrix.cons_val_zero/one/two/three, Matrix.head_cons, Matrix.tail_cons` (lines 190\u2013192 and 200\u2013201) to evaluate `![n, n, -n, -n] i`. These lemmas are the vector-notation simp set Mathlib keeps reworking, so the list is likely to break on an upstream rename.",
+   "line": 191
+  },
+  {
+   "evidence": "Lines 141\u2013142 and 212\u2013213.",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "Add one private lemma `descFactorial_four_pos (h : 4 \u2264 Fintype.card \u03b9) : (0 : \u211d) < (Fintype.card \u03b9).descFactorial 4` and use it in both places (`.ne'` for the second).",
+   "issue": "The proof that `(Fintype.card \u03b9).descFactorial 4 \u2260 0` when `4 \u2264 card \u03b9` is written out twice: at 141\u2013142 (as `0 < \u2026`) and again at 212\u2013213, both via `Nat.descFactorial_eq_zero_iff_lt.not.2 (not_lt.2 h)`.",
+   "line": 141
+  }
+ ],
+ "head_sha": "8210f9738a868e25204b43e9d0093f9c8550a521",
+ "merge_base_sha": "6d36938ac0975e240d7a8f9d8454aff56999292f",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 499,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "28a2d9e65c9491ca53f3b7877a1b35e685a6dfc6329533b5a37e45f60fc1968f",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261222T112011Z-499-proof-quality-5407b3",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-22T11:20:11Z",
+ "submitted_by": "veprbl",
+ "summary": "The proofs work, but the mixture step is copied three times and one `rfl` relies on an unstated definitional equality. A long `Matrix.cons_val_*` `simp only` list that breaks easily is also repeated.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Nuclear/Medium/Collective/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Probability",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Nuclear/Medium/Collective/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "f73e275303bb1a168480d5b445ac9866dfc47e48ef47333f48256e6a3efd64fc",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 35952,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 35952,
+  "cache_read_input_tokens": 99963,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1215,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1215,
+    "cache_read_input_tokens": 37960,
+    "input_tokens": 2,
+    "output_tokens": 1663,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5924,
+  "output_tokens_details": {
+   "thinking_tokens": 3719
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
