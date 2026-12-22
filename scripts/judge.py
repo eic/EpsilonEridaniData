@@ -29,6 +29,7 @@ import pathlib
 import re
 import secrets
 import subprocess
+import tempfile
 
 import tcdata
 
@@ -116,16 +117,22 @@ def call_codex(model, prompt):
 
 
 def call_agy(model, prompt):
-    # Antigravity CLI (Gemini), read-only sandbox, prompt on stdin. agy rejects an --effort that
-    # disagrees with the model id's suffix (gemini-4-hydrogen-xhigh), and rejects --effort outright
-    # for ids without one, so pass it only when the id carries it.
+    """Gemini via the Antigravity CLI, as a text-only judge.
+
+    The prompt carries untrusted PR text, so agy must not act on it. Neither --sandbox (it only
+    restricts the terminal) nor dropping --dangerously-skip-permissions stops agy from writing
+    files and running commands headless; `--mode plan` does, and still answers in text. The run
+    also starts in a fresh empty directory, so even a write it made would not touch this checkout.
+    agy rejects an --effort that disagrees with the model id's suffix (gemini-4-hydrogen-xhigh),
+    and rejects --effort outright for ids without one, so pass it only when the id carries it."""
     cmd = ["agy", "--input-format", "text", "--output-format", "stream-json", "--model", model,
-           "--disable-slash-commands", "--sandbox", "--dangerously-skip-permissions"]
+           "--mode", "plan", "--disable-slash-commands", "--sandbox"]
     m = re.search(r"-(low|medium|high|xhigh|max)$", model)
     if m:
-        cmd[cmd.index("--disable-slash-commands"):cmd.index("--disable-slash-commands")] = ["--effort", m.group(1)]
-    r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=900)
-    text = ""
+        cmd += ["--effort", m.group(1)]
+    with tempfile.TemporaryDirectory(prefix="judge-agy-") as cwd:
+        r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=900, cwd=cwd)
+    result = None
     for line in r.stdout.splitlines():
         line = line.strip()
         if not line.startswith("{"):
@@ -135,11 +142,17 @@ def call_agy(model, prompt):
         except Exception:
             continue
         if ev.get("event") == "result":
-            d = ev.get("result") or {}
-            if d.get("status") == "ERROR":
-                print(f"  agy error: {str(d.get('error'))[:200]}", flush=True)
-            text = d.get("response", "") or text
-    return text
+            result = ev.get("result") or {}
+    # Fail closed: anything but a SUCCESS result is an errored sample (returned as "", which
+    # extract() rejects, so it is never cached and a re-run retries it).
+    if result is None:
+        print(f"  agy exited {r.returncode} with no result event; stderr: {r.stderr.strip()[-500:]!r}",
+              flush=True)
+        return ""
+    if result.get("status") != "SUCCESS":
+        print(f"  agy {result.get('status')}: {str(result.get('error'))[:500]}", flush=True)
+        return ""
+    return result.get("response") or ""
 
 
 def call_judge(spec, prompt):
