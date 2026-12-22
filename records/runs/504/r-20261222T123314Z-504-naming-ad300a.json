@@ -1,0 +1,167 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5688502,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 57.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 52632,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 52632,
+    "cache_read_input_tokens": 181571,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1554,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1554,
+      "cache_read_input_tokens": 54388,
+      "input_tokens": 2,
+      "output_tokens": 2611,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5572,
+    "output_tokens_details": {
+     "thinking_tokens": 3102
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "75da1449f465126b97037a071aa47156fb70ce51",
+ "cost_usd": 0.56885,
+ "dedupe_key": "eic/EpsilonEridani|504|25797a3c57358cf887f42e5d4367be555c9e150a|naming|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "d9c408127eb823ac8abbfc977b340ce46db5daf260849dfd852447b024637525",
+ "diff_sha256": "d9c408127eb823ac8abbfc977b340ce46db5daf260849dfd852447b024637525",
+ "duration_s": 57.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "SelectionExamples.lean:46 defines `mom` as `(fun E z : \u211d => \u2026)`. Lines 131 and 185 use `K.p = mom 5 4 \u2227 K.q = mom (7 / 2) (-4)` in public theorem types. A grep for `ofTimeAndSpatial[^\\n]*EuclideanSpace.single` finds no existing helper in the repo.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Diffractive/SelectionExamples.lean",
+   "fix": "Replace the notation with a real (public or private) `def`, e.g. `longitudinalMomentum E z := ofTimeAndSpatial E (EuclideanSpace.single 0 z)`, and name the helper lemmas after it (`rapidity_longitudinalMomentum`, `longitudinalMomentum_apply_inr`). Or write `ofTimeAndSpatial 5 (EuclideanSpace.single 0 4)` directly in the public statements.",
+   "issue": "`local notation \"mom\" => (fun E z : \u211d => ofTimeAndSpatial \u2026)` is a function written as notation. It appears in the public statements of `exists_massSelected_not_gapSelected` and `exists_gapSelected_not_massSelected` (`K.p = mom 5 4`, `K.q = mom (7 / 2) (-4)`). Lean keeps the applied function unreduced, and the notation is invisible to anyone using the theorems. The private lemmas `rapidity_mom` and `selectionMomentum_spatial` are also named after this notation, or after a `selectionMomentum` that does not exist, rather than after a declaration.",
+   "line": 46
+  },
+  {
+   "evidence": "Basic.lean:169-170: `(h : \u2200 l, (\u039b \u2022 p l).rapidity n = (\u039b \u2022 p j).rapidity n \u2228 (\u039b \u2022 p l).rapidity n = (\u039b \u2022 p k).rapidity n)`. The neighbouring declaration at Basic.lean:193 is `le_rapidityGap_of_forall_le_sub`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Diffractive/Kinematics/RapidityGap/Basic.lean",
+   "fix": "Rename it to `rapidityGap_eq_sub_of_forall_eq_or_eq` (\u2228 \u2192 `or`, per the naming dictionary), matching the fully spelled-out hypothesis of the neighbouring `le_rapidityGap_of_forall_le_sub`, and update both call sites in SelectionExamples.lean.",
+   "issue": "In `rapidityGap_eq_sub_of_forall_eq`, the hypothesis is `\u2200 l, \u2026 = y_j \u2228 \u2026 = y_k` (each rapidity is one of two values) plus `y_j \u2264 y_k`. The suffix `of_forall_eq` reads as 'all rapidities equal one value', a different statement whose gap is 0.",
+   "line": 166
+  }
+ ],
+ "head_sha": "25797a3c57358cf887f42e5d4367be555c9e150a",
+ "merge_base_sha": "75da1449f465126b97037a071aa47156fb70ce51",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 504,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "2c7dc5dbc2f816e2a8de5ea5114873285ef6cd968d97d2270fb2cfbc0bfbf59f",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "naming",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261222T123314Z-504-naming-ad300a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-22T12:33:14Z",
+ "submitted_by": "wdconinc",
+ "summary": "The public counterexample theorems state their momenta through a file-local notation `mom` that expands to an applied anonymous function, so the exported statements carry that unreduced form and hide the `ofTimeAndSpatial` form; the new rapidity-gap lemma's name misdescribes its two-valued hypothesis. The other names follow source terminology (mass-selected/gap-selected) and existing precedent (`local notation \"g\"`).",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive/Kinematics/RapidityGap/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "fb88bce1dcc44625f5103bcf787be6b6d901bf8c7d2b6519bb605826a051595a",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 52632,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 52632,
+  "cache_read_input_tokens": 181571,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1554,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1554,
+    "cache_read_input_tokens": 54388,
+    "input_tokens": 2,
+    "output_tokens": 2611,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5572,
+  "output_tokens_details": {
+   "thinking_tokens": 3102
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
