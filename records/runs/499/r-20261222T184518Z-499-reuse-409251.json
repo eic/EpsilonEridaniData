@@ -1,0 +1,89 @@
+{
+ "arm": "shadow:gpt-6.2-sol-high",
+ "attempts": [
+  {
+   "cost_estimated": true,
+   "cost_usd": 0.394168,
+   "model": "gpt-6.2-sol",
+   "returncode": 0,
+   "secs": 169.3,
+   "usage": {
+    "cache_write_input_tokens": 0,
+    "cached_input_tokens": 1027516,
+    "input_tokens": 1136964,
+    "output_tokens": 7252,
+    "reasoning_output_tokens": 1136
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "da77d8296939bd61f9865f2eb4931e64190478d0",
+ "cost_estimated": true,
+ "cost_usd": 0.394168,
+ "dedupe_key": "eic/EpsilonEridani|499|8210f9738a868e25204b43e9d0093f9c8550a521|reuse|gpt-6.2-sol|30e3cfe49d22c07d|shadow:gpt-6.2-sol-high|1",
+ "diff_blob": "7507570a9d42cfd9e6a807e054576bd9cc0be114d9b4bd3f6eb3c2ad3bce78a1",
+ "diff_sha256": "7507570a9d42cfd9e6a807e054576bd9cc0be114d9b4bd3f6eb3c2ad3bce78a1",
+ "duration_s": 169.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`TauCeti/Statistics/Samples/UStatistic.lean:87,100,125,133,201` provides the same normalized embedding average and its special cases. Mathlib\u2019s `Algebra/Order/BigOperators/Expect.lean:53,176` supplies the bounds.",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "Define the correlator using `TauCeti.uStatistic 4` with the Fourier kernel and reindex via `Fintype.equivFin`. Use `uStatistic_eq_sum_embedding` for the explicit formula, `uStatistic_of_lt` and `uStatistic_const` for the two special cases, and `uStatistic_eq_expect` with `Finset.abs_expect_le` and `Finset.expect_le` for the bound.",
+   "issue": "`fourParticleCorrelation` duplicates the ordered-sample normalization and rederives its low-multiplicity, constant-kernel, and absolute-bound cases at lines 109, 116, and 136.",
+   "line": 96
+  },
+  {
+   "evidence": "`TauCeti/Statistics/Samples/UStatistic.lean:295` reduces the full-sample mean to the kernel mean. Mathlib supplies the product integral and joint-law rewrites in `MeasureTheory/Integral/Pi.lean:109` and `Probability/Independence/Basic.lean:846`.",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "Use `TauCeti.integral_uStatistic` for the product-law theorem, transporting indices with `measurePreserving_piCongrLeft`. Compute the four-coordinate kernel integral with `integral_re` and `integral_fintype_prod_eq_prod`, then derive the general theorem using `iIndepFun.map_fun_eq_pi_map` and `integral_map`.",
+   "issue": "`integral_fourParticleCorrelation` and `integral_fourParticleCorrelation_pi` repeat the U-statistic argument that each embedding has the same mean and the normalized sum preserves it.",
+   "line": 208
+  },
+  {
+   "evidence": "`TauCeti/MeasureTheory/Integral/Bind.lean:128` proves the iterated integral directly for `Measure.bind`, which is what `\u2218\u2098` denotes. The correlation integrability lemmas are at `Basic.lean:387` and `Cumulant.lean:175`.",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "Apply `MeasureTheory.Measure.integral_bind \u03ba.aemeasurable` in both proofs, supplying `integrable_twoParticleCorrelation` or `integrable_fourParticleCorrelation` with `fun _ => aemeasurable_id`.",
+   "issue": "`cumulantTwo_comp` and `integral_fourParticleCorrelation_comp` repeat the constant-kernel conversion for mixture integration and rebuild the integrability proofs at lines 325 and 338.",
+   "line": 324
+  },
+  {
+   "evidence": "`EpsilonEridani/Mathematics/Probability/Moments/Variance.lean:128` gives `Var[Y; \u03bc] = 0 \u2194 Y =\u1d50[\u03bc] fun _ => \u03bc[Y]` for `MemLp Y 2 \u03bc`.",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "Rewrite the moment equality as `Var[X; P] = 0` using `hvar`, then apply `EpsilonEridani.ProbabilityTheory.variance_eq_zero_iff hL2`. Convert between constancy of `X` and of its square root, using `integral_congr_ae` to identify the constant with `P[X]` in the reverse direction.",
+   "issue": "`moments_norm_anisotropyCoeff` reconstructs the zero-variance characterization across lines 407\u2013417 despite the existing two-way lemma.",
+   "line": 407
+  }
+ ],
+ "head_sha": "8210f9738a868e25204b43e9d0093f9c8550a521",
+ "merge_base_sha": "6d36938ac0975e240d7a8f9d8454aff56999292f",
+ "mode": "manual",
+ "model": "gpt-6.2-sol",
+ "pr": 499,
+ "prices_sha": "24785f0dd5d8",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "5628f9c85c6f739595934110978b2b5e752727caa494815e7e026af0f8797b8b",
+ "provider": "codex",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "02e9b56c4f06e52a5dd6c5abaa709ef7c1667221",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261222T184518Z-499-reuse-409251",
+ "schema": "epsiloneridani.run/v1",
+ "source": "shadow",
+ "started_at": "2026-12-22T18:45:18Z",
+ "submitted_by": "wdconinc",
+ "summary": "The four-particle correlator reimplements TauCeti\u2019s U-statistic averaging and unbiasedness machinery. The mixture and equality proofs also repeat steps covered by existing lemmas.",
+ "transcript_blob": "1017fd9cff920ff71579fed6f7e92b5685e85c00a237d968087700ba738d42df",
+ "usage": {
+  "cache_write_input_tokens": 0,
+  "cached_input_tokens": 1027516,
+  "input_tokens": 1136964,
+  "output_tokens": 7252,
+  "reasoning_output_tokens": 1136
+ },
+ "verdict": "request_changes"
+}
