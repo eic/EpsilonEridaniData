@@ -1,0 +1,160 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.42721960000000003,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 33.7,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 41584,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 41584,
+    "cache_read_input_tokens": 105538,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3463,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3463,
+      "cache_read_input_tokens": 41431,
+      "input_tokens": 4,
+      "output_tokens": 1720,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 3670,
+    "output_tokens_details": {
+     "thinking_tokens": 1735
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "7128ee49814d3014cc644b140805e5352947ee77",
+ "cost_usd": 0.42722,
+ "dedupe_key": "eic/EpsilonEridani|515|b73de11ca95a740f1f5250a9ac07a0785db56511|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "ef50034b38073094b9725c96a490a3d13c9339daac5dde6a695dc72f0744b4ea",
+ "diff_sha256": "ef50034b38073094b9725c96a490a3d13c9339daac5dde6a695dc72f0744b4ea",
+ "duration_s": 33.7,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 148: `theorem coe_stateWeight (x : X) : (K.stateWeight A x : \u211d) = \u2016A K 0 x\u2016 ^ 2 := (rfl)`, where `stateWeight` is `\u2016A K 0 x\u2016\u208a ^ 2 : \u211d\u22650` (line 141). The two sides differ in coercion and pow placement.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "fix": "Prove it by rewriting instead: `by simp [stateWeight_def]` (or `by rw [stateWeight_def, NNReal.coe_pow, coe_nnnorm]`).",
+   "issue": "`coe_stateWeight` is proved by `(rfl)`. This relies on `((\u2016a\u2016\u208a ^ 2 : \u211d\u22650) : \u211d)` reducing definitionally to `\u2016a\u2016 ^ 2` through the NNReal subtype coercion, the monoid `pow` instance and the `nnnorm` structure. Nothing documents this. `integrable_spectralMeasure_iff` (simp at line ~205) and `integral_spectralMeasure` depend on the lemma, so a change to an upstream instance would break them in an unrelated place.",
+   "line": 148
+  },
+  {
+   "evidence": "grep `fun_inv`: lines 318 and 366, both `simpa only [fraction_def] using hr.fun_inv`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "fix": "Add a lemma, e.g. `theorem measurable_fraction_comp (hr : Measurable fun x => K.frequency (r x)) : Measurable fun x => K.fraction (r x)` (`@[fun_prop]` if suitable), and use it at both sites.",
+   "issue": "`have hf : Measurable fun x => K.fraction (r x) := by simpa only [fraction_def] using hr.fun_inv` is repeated word for word in `fractionMeasure_apply` and `ae_fractionMeasure_mem_Ioc`. This is a reusable fact proved inline twice.",
+   "line": 318
+  },
+  {
+   "evidence": "Lines 245-246: `simp only [...]` then `simp`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "fix": "Use one call, e.g. `simp [norm_smul, Complex.norm_exp_ofReal_mul_I]`. If two steps are really needed, add a comment saying what goal is left between them.",
+   "issue": "In `integrable_lightConeProfile_integrand`, `simp only [Pi.smul_apply', norm_smul, Complex.norm_exp_ofReal_mul_I, mul_one]` is followed by a bare `simp`. That leaves an intermediate goal the reader cannot see, and the `simp only` list is either partly redundant or incomplete.",
+   "line": 245
+  }
+ ],
+ "head_sha": "b73de11ca95a740f1f5250a9ac07a0785db56511",
+ "merge_base_sha": "7128ee49814d3014cc644b140805e5352947ee77",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 515,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "bdde4b2c87c2610450742b65342c4eef9833779974390034f39c80c5a1d0cd95",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261222T220357Z-515-proof-quality-7246f3",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-22T22:03:57Z",
+ "submitted_by": "wdconinc",
+ "summary": "Proofs are short and mostly use robust automation, but `coe_stateWeight` is closed by an undocumented definitional equality across the NNReal coercion, and a measurability fact is proved twice inline instead of as a lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "665ea4f3f440cb019d5acb960e8decb09c3ae236f11f5decdad74be9a1a9f69e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 41584,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 41584,
+  "cache_read_input_tokens": 105538,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3463,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3463,
+    "cache_read_input_tokens": 41431,
+    "input_tokens": 4,
+    "output_tokens": 1720,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 3670,
+  "output_tokens_details": {
+   "thinking_tokens": 1735
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
