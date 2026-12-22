@@ -1,0 +1,169 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.4652238000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 52.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 42801,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 42801,
+    "cache_read_input_tokens": 139439,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1831,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1831,
+      "cache_read_input_tokens": 44280,
+      "input_tokens": 4,
+      "output_tokens": 2220,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4744,
+    "output_tokens_details": {
+     "thinking_tokens": 2564
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "f2dc96ef7a360a997f44ebb59d69a3af4d440d43",
+ "cost_usd": 0.465224,
+ "dedupe_key": "eic/EpsilonEridani|497|3d8e3a6c4653ea095fc4e9d029aad3708d3265aa|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "cee792293c52b5ec2661a8ecdf5a4f5e842129d65d70653ae3c22956a08af585",
+ "diff_sha256": "cee792293c52b5ec2661a8ecdf5a4f5e842129d65d70653ae3c22956a08af585",
+ "duration_s": 52.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep for `Decidable|decidable_of_iff` in Robust.lean finds no hits; Basic.lean:289-293 define `instance : Decidable (x.Robust\u2082 y k (\u00b7 < \u00b7))` and the `\u2264` version.",
+   "file": "EpsilonEridani/Particles/Catalogue/Measured/Robust.lean",
+   "fix": "Add a declaration that turns `robust_iff_corner` into decidability, e.g. a `def Robust.decidable` taking the monotonicity hypotheses plus `[Decidable (P (fun i => (corner m k increasing i : \u211d)))]` and returning `Decidable (Robust m k P)` via `decidable_of_iff`. Otherwise drop the sentence.",
+   "issue": "The module docstring says the rational corner 'gives a decidable robust test', but the file declares no `Decidable` instance or `decidable_of_iff` helper. Users are pointed to an API that does not exist; compare `Basic.lean`, where `Robust\u2082` comes with `Decidable` instances for `<` and `\u2264`.",
+   "line": 18
+  },
+  {
+   "evidence": "grep for `Robust\u2082` in Robust.lean finds no hits; Basic.lean:247 `def Robust\u2082`, Basic.lean:263 `robust\u2082_iff_of_antitone_of_monotone`.",
+   "file": "EpsilonEridani/Particles/Catalogue/Measured/Robust.lean",
+   "fix": "Add `robust_fin_two_iff_robust\u2082 : Robust ![x, y] k (fun t => P (t 0) (t 1)) \u2194 x.Robust\u2082 y k P`. Alternatively redefine `Robust\u2082` through `Robust` and drop the duplicate corner theorem.",
+   "issue": "`Robust` is the n-ary generalization of the existing `Measured.Robust\u2082` (Basic.lean:247), and `robust_iff_corner` generalizes `robust\u2082_iff_of_antitone_of_monotone` (Basic.lean:263). No lemma links the two, so results like `robust\u2082_lt_iff` or `robust\u2082_sum_iff` cannot be moved to `Robust` without unfolding both definitions.",
+   "line": 32
+  },
+  {
+   "evidence": "Robust.lean:148 `simp [corner, increasing, \u2190 Rat.cast_mul]`; grep `corner_def` finds no hits.",
+   "file": "EpsilonEridani/Particles/Catalogue/Measured/Robust.lean",
+   "fix": "Add `theorem corner_def : corner m k increasing i = if increasing i then (m i).lower k else (m i).upper k := (rfl)`, and have the example use `corner_eq_lower`/`corner_eq_upper` or `corner_def` instead of unfolding `corner`.",
+   "issue": "`corner` is `@[expose]` but has no `corner_def` restatement, unlike `lower_def`/`upper_def` (Basic.lean:98,100). As a result the in-file example unfolds the body directly with `simp [corner, increasing, \u2190 Rat.cast_mul]` (line 148).",
+   "line": 55
+  }
+ ],
+ "head_sha": "3d8e3a6c4653ea095fc4e9d029aad3708d3265aa",
+ "merge_base_sha": "2449502c8091b6f2a59d2a46d0a0694a013e858c",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 497,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "cfdd8c4312cc3ed4e40f4486ea3619ace128e3eaac4be29b1a67a41390ffb475",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261222T101219Z-497-api-design-8813bb",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-22T10:12:19Z",
+ "submitted_by": "wdconinc",
+ "summary": "The new `Robust`/`corner` surface is missing characteristic API: the docstring claims a decidable robust test that the file never supplies, there is no lemma linking `Robust` to the existing `Robust\u2082`, and `corner` lacks a `corner_def`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Catalogue/Measured/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/ParticleData/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/ParticleData/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/ParticleData/README.md",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e0e69fc9fb439f92e6ad506e90fbfc13380c5bb7ce86acdd9cac4af31188749a",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 42801,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 42801,
+  "cache_read_input_tokens": 139439,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1831,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1831,
+    "cache_read_input_tokens": 44280,
+    "input_tokens": 4,
+    "output_tokens": 2220,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4744,
+  "output_tokens_details": {
+   "thinking_tokens": 2564
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
