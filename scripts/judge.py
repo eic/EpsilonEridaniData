@@ -9,10 +9,11 @@ go to eval/judgments/<id>.json (deterministic id -> idempotent re-runs).
     python3 scripts/judge.py --judge deepseek --pairs 5 --samples 3          # reliability pass
     python3 scripts/judge.py --judge deepseek --rubric correctness --all     # judge a cohort
     python3 scripts/judge.py --judge grok --models minimax,deepseek --all    # cover one matchup
+    python3 scripts/judge.py --judge gemini-hydrogen --models gpt-6.2-sol,claude-opus-5-5 --all  # Gemini via agy
 
 The judge sees the cached diff + both reviews rendered through one uniform, anonymized template
 (no model identity, order set by the pass). Model is invoked read-only via its CLI (pi for
-OpenRouter, claude/codex for subscription); pricing comes from the cost the runner-style call
+OpenRouter, claude/codex/agy for subscription); pricing comes from the cost the runner-style call
 reports. This is text-grounded judging (diff + structured reviews); a later version can give the
 judge the code checkout to verify findings by grep.
 
@@ -25,8 +26,10 @@ import gzip
 import hashlib
 import json
 import pathlib
+import re
 import secrets
 import subprocess
+import tempfile
 
 import tcdata
 
@@ -43,6 +46,7 @@ JUDGES = {
     "sonnet": ("claude", "claude-sonnet-4-6"),
     "opus": ("claude", "claude-opus-4-8"),
     "gpt-5.5": ("codex", "gpt-5.5"),
+    "gemini-hydrogen": ("agy", "gemini-4-hydrogen-xhigh"),
 }
 
 
@@ -112,9 +116,48 @@ def call_codex(model, prompt):
     return text
 
 
+def call_agy(model, prompt):
+    """Gemini via the Antigravity CLI, as a text-only judge.
+
+    The prompt carries untrusted PR text, so agy must not act on it. Neither --sandbox (it only
+    restricts the terminal) nor dropping --dangerously-skip-permissions stops agy from writing
+    files and running commands headless; `--mode plan` does, and still answers in text. The run
+    also starts in a fresh empty directory, so even a write it made would not touch this checkout.
+    agy rejects an --effort that disagrees with the model id's suffix (gemini-4-hydrogen-xhigh),
+    and rejects --effort outright for ids without one, so pass it only when the id carries it."""
+    cmd = ["agy", "--input-format", "text", "--output-format", "stream-json", "--model", model,
+           "--mode", "plan", "--disable-slash-commands", "--sandbox"]
+    m = re.search(r"-(low|medium|high|xhigh|max)$", model)
+    if m:
+        cmd += ["--effort", m.group(1)]
+    with tempfile.TemporaryDirectory(prefix="judge-agy-") as cwd:
+        r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=900, cwd=cwd)
+    result = None
+    for line in r.stdout.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except Exception:
+            continue
+        if ev.get("event") == "result":
+            result = ev.get("result") or {}
+    # Fail closed: anything but a SUCCESS result is an errored sample (returned as "", which
+    # extract() rejects, so it is never cached and a re-run retries it).
+    if result is None:
+        print(f"  agy exited {r.returncode} with no result event; stderr: {r.stderr.strip()[-500:]!r}",
+              flush=True)
+        return ""
+    if result.get("status") != "SUCCESS":
+        print(f"  agy {result.get('status')}: {str(result.get('error'))[:500]}", flush=True)
+        return ""
+    return result.get("response") or ""
+
+
 def call_judge(spec, prompt):
     transport, model = JUDGES[spec]
-    return {"pi": call_pi, "claude": call_claude, "codex": call_codex}[transport](model, prompt)
+    return {"pi": call_pi, "claude": call_claude, "codex": call_codex, "agy": call_agy}[transport](model, prompt)
 
 
 def extract(text, marker):
