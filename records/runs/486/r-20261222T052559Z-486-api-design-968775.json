@@ -1,0 +1,153 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.501976,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 48.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 46425,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 46425,
+    "cache_read_input_tokens": 121420,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1025,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1025,
+      "cache_read_input_tokens": 48710,
+      "input_tokens": 2,
+      "output_tokens": 2682,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5313,
+    "output_tokens_details": {
+     "thinking_tokens": 3011
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "8632b9a3afddf97e07ce3761287a856d088add04",
+ "cost_usd": 0.501976,
+ "dedupe_key": "eic/EpsilonEridani|486|94c85ad91a1c660a64774574f83a74599886ec6a|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|2",
+ "diff_blob": "f646ebd43d20defb496c5616685f86806799c7e588dba6453bf3348100fedefe",
+ "diff_sha256": "f646ebd43d20defb496c5616685f86806799c7e588dba6453bf3348100fedefe",
+ "duration_s": 48.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Sibling definitions all have `_def` lemmas: Frame/Basic.lean:246 `spatialNorm_def`, Algorithm/Distance.lean:219 `genKtDist_def`, Observable/Recombination.lean:153 `isUnital_def`. The new file has only `_zero`, `_singleton`, `_of_one_lt_card` and `_eq_sum_iff`.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/MomentumDefect.lean",
+   "fix": "Add `theorem pSchemeJetMomentum_def (B) : F.pSchemeJetMomentum B = if 1 < B.card then F.pScheme.merge B.sum 0 else B.sum := (rfl)`, matching the form of `energy_pSchemeJetMomentum`.",
+   "issue": "`pSchemeJetMomentum` is a non-exposed def with no `pSchemeJetMomentum_def` lemma. For a general block, downstream users can't unfold the `if` and must split cases by hand from `_zero`/`_singleton`/`_of_one_lt_card`.",
+   "line": 50
+  },
+  {
+   "evidence": "Partition.lean:47-49 `@[simp] theorem evalTree_add \u2026 = R.merge (R.evalTree p A) (R.evalTree p B)`. In the E scheme, `evalTree_eScheme` (Partition.lean:54) avoids this because `eScheme.merge` simplifies to `+`. The p-scheme merge has no such reduction.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/MomentumDefect.lean",
+   "fix": "Remove `@[simp]` from `evalTree_pScheme` and use it explicitly. Alternatively, keep the tag and add a simp lemma that reduces `F.pScheme.merge (F.pSchemeJetMomentum X) (F.pSchemeJetMomentum Y)` to `F.pSchemeJetMomentum (X + Y)` under the hypotheses `X \u2260 0` and `Y \u2260 0`.",
+   "issue": "`@[simp] evalTree_pScheme` clashes with the existing `@[simp] RecombinationScheme.evalTree_add`. On `F.pScheme.evalTree p (A + B)`, simp can end at `F.pScheme.merge (F.pSchemeJetMomentum ..) (F.pSchemeJetMomentum ..)` or at `F.pSchemeJetMomentum (..)` of the combined block, and the two never meet. No unconditional lemma can join them: the merge identity fails when one block is empty and the other is a massive singleton.",
+   "line": 100
+  }
+ ],
+ "head_sha": "94c85ad91a1c660a64774574f83a74599886ec6a",
+ "merge_base_sha": "8632b9a3afddf97e07ce3761287a856d088add04",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 486,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "9278f4de3ab71c24d42b2af1e8a7466d14da2001b7ecf0361b5ec710afc4bd72",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261222T052559Z-486-api-design-968775",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-22T05:25:59Z",
+ "submitted_by": "wdconinc",
+ "summary": "The earlier finding about momentum-as-label is fixed: the p-scheme partition theorems now take `{I : Multiset \u03b1} (p : \u03b1 \u2192 V)` and use the new generic `exists_constituents_of_reflTransGen_clusterStep_of_evalTree_eq`. Two problems remain: `pSchemeJetMomentum` has no `_def` lemma, and the `@[simp]` tag on `evalTree_pScheme` lets simp reach two different normal forms.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/MomentumDefect.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/Partition.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "2cde56e6f4c8cd610d6ab9a75924a3af2f510ed3c89906d4df25d5d9e65ef61c",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 46425,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 46425,
+  "cache_read_input_tokens": 121420,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1025,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1025,
+    "cache_read_input_tokens": 48710,
+    "input_tokens": 2,
+    "output_tokens": 2682,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5313,
+  "output_tokens_details": {
+   "thinking_tokens": 3011
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
