@@ -1,0 +1,162 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.3916134,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 68.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 28446,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 28446,
+    "cache_read_input_tokens": 110527,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 742,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 742,
+      "cache_read_input_tokens": 30927,
+      "input_tokens": 2,
+      "output_tokens": 2917,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7095,
+    "output_tokens_details": {
+     "thinking_tokens": 4682
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "7128ee49814d3014cc644b140805e5352947ee77",
+ "cost_usd": 0.391613,
+ "dedupe_key": "eic/EpsilonEridani|515|cc0791e1dea5b3b33bf9af269586e09da7a69c62|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "ae0984721798db3c3ff8a3721fc147442e59a12295846e839a3510c3a90ce085",
+ "diff_sha256": "ae0984721798db3c3ff8a3721fc147442e59a12295846e839a3510c3a90ce085",
+ "duration_s": 68.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 140\u2013144 define only `stateWeight` and the \u211d-coercion `coe_stateWeight`. The `hA` hypotheses are at lines 170, 216, 233 and 300. `measurable_coe_nnreal_real_iff` is at Mathlib/MeasureTheory/Constructions/BorelSpace/Real.lean:194.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "fix": "Add `theorem stateWeight_def (x) : K.stateWeight A x = \u2016A K 0 x\u2016\u208a ^ 2 := (rfl)` and `@[fun_prop] theorem measurable_stateWeight (h : Measurable (A K 0)) : Measurable (K.stateWeight A)`, or an AEMeasurable variant.",
+   "issue": "`stateWeight` has no `stateWeight_def` (every other def in the file has one) and no intro lemma for measurability. Yet `integral_spectralMeasure`, `lightConeProfile_eq_charFun`, `lightConeProfile_eq_charFun_of_translation` and `integral_fractionMeasure` all take `hA : Measurable (K.stateWeight A)`. Downstream users cannot unfold the unexposed body, so they must go through `coe_stateWeight` plus `measurable_coe_nnreal_real_iff`.",
+   "line": 140
+  },
+  {
+   "evidence": "The parallel spectral-measure API in the repo, QFT/Lattice/Correlator/SpectralMeasure.lean:91 `lintegral_spectralMeasure` and :107 `integrable_spectralMeasure_iff`, provides both. The roadmap's \u00a70.3 asks for the sum rule derived from this correlator.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "fix": "Add `lintegral_spectralMeasure (hr) {f : \u211d \u2192 \u211d\u22650\u221e} (hf : Measurable f) : \u222b\u207b \u03c9, f \u03c9 \u2202K.spectralMeasure \u03bc r A = \u222b\u207b x, K.stateWeight A x * f (K.frequency (r x)) \u2202\u03bc`, and `integrable_spectralMeasure_iff`, plus the matching `fractionMeasure` forms.",
+   "issue": "The pushforward measures `spectralMeasure` and `fractionMeasure` are characterised only by `*_apply`, finiteness and the Bochner `integral_*` lemmas. There is no `lintegral_spectralMeasure`/`lintegral_fractionMeasure` and no `integrable_*_iff`, so integrability of a test function such as `z \u21a6 z` cannot be moved between the spectral measure and the final-state sum. The \u00a70.3 momentum sum rule `\u222b z dD` needs exactly that.",
+   "line": 167
+  }
+ ],
+ "head_sha": "cc0791e1dea5b3b33bf9af269586e09da7a69c62",
+ "merge_base_sha": "7128ee49814d3014cc644b140805e5352947ee77",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 515,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "4c401d883ed344445a6e22f34a789901400712ba968928b63a6a6e498ef7c708",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261222T211325Z-515-api-design-52811f",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-22T21:13:25Z",
+ "submitted_by": "veprbl",
+ "summary": "The surface is minimal and bodies are hidden, but `stateWeight` has no `*_def` or measurability lemma even though four public theorems require its measurability. The pushforward measures `spectralMeasure`/`fractionMeasure` lack the `lintegral` and integrability characterizations that the \u00a70.3 sum rule will need.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Hadronization/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/MomentumEigenstate.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Lattice/Correlator/SpectralMeasure.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "9d3bc7e5820941ff180df4a2547830eedd0d3de1ebe00e92d8535b40fef30b04",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 28446,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 28446,
+  "cache_read_input_tokens": 110527,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 742,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 742,
+    "cache_read_input_tokens": 30927,
+    "input_tokens": 2,
+    "output_tokens": 2917,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7095,
+  "output_tokens_details": {
+   "thinking_tokens": 4682
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
