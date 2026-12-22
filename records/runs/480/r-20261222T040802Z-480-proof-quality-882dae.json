@@ -1,0 +1,197 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8068734,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 66.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 72270,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 72270,
+    "cache_read_input_tokens": 388347,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 826,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 826,
+      "cache_read_input_tokens": 74754,
+      "input_tokens": 2,
+      "output_tokens": 2547,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7549,
+    "output_tokens_details": {
+     "thinking_tokens": 3753
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "8632b9a3afddf97e07ce3761287a856d088add04",
+ "cost_usd": 0.806873,
+ "dedupe_key": "eic/EpsilonEridani|480|cd82b41ab3969dfb9547d748a893dca8589969cf|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "db3b72ebd84dbc0a7ab9343a4de1a70116512d340c3e79472309207d5d08c427",
+ "diff_sha256": "db3b72ebd84dbc0a7ab9343a4de1a70116512d340c3e79472309207d5d08c427",
+ "duration_s": 66.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 369 states `\u222b r in 1..\u03c9\u2080 / lam, chargedLineSoftWeight \u03b2 r / r`, but the proof term `softRadialIntegral_def ..` produces `softRadialWeight (chargedLineAngularAverage \u03b2) r / r`. The two only match by unfolding the def at line 348.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Basic.lean",
+   "fix": "Add explicit bridge lemmas, e.g. `chargedLineSoftWeight_eq : chargedLineSoftWeight \u03b2 = softRadialWeight (chargedLineAngularAverage \u03b2)`, `chargedLineSoftIntegral_eq_softRadialIntegral` and `chargedLineSoftRemainder_eq_softRadialRemainder`. Prove each once by `rfl`, then `rw` with them in the lemmas listed.",
+   "issue": "Several proofs go through only because Lean silently unfolds the wrappers `chargedLineSoftWeight`/`chargedLineSoftIntegral`/`chargedLineSoftRemainder`, including under binders: `chargedLineSoftWeight_def := softRadialWeight_def ..` (353), `chargedLineSoftIntegral_def := softRadialIntegral_def ..` (370), `chargedLineSoftRemainder_def := softRadialRemainder_def ..` (393), `chargedLineSoftIntegral_eq_integral_energy := softRadialIntegral_eq_integral_energy _ hlam` (383), and the bare `exact`s at 403 and 426. No stated lemma connects the wrappers to the generic API.",
+   "line": 353
+  },
+  {
+   "evidence": "upstream/mathlib/Mathlib/MeasureTheory/Measure/Typeclasses/Probability.lean:206 `instance isZeroOrProbabilityMeasureSMul : IsZeroOrProbabilityMeasure ((\u03bc univ)\u207b\u00b9 \u2022 \u03bc)`; :47 `lemma measureReal_le_one {\u03bc} [IsZeroOrProbabilityMeasure \u03bc] {s}`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Interference.lean",
+   "fix": "Close the bound with `measureReal_le_one`. The instance `isZeroOrProbabilityMeasureSMul` already makes `(\u03bc univ)\u207b\u00b9 \u2022 \u03bc` a zero-or-probability measure.",
+   "issue": "The Lipschitz proof ends with a brittle chain `rw [measureReal_def, smul_apply, smul_eq_mul, \u2190 ENNReal.div_eq_inv_mul]` plus `ENNReal.toReal_le_of_le_ofReal`, `ENNReal.ofReal_one` and `ENNReal.div_self_le_one`. It re-proves by hand that the normalised measure has real total mass at most 1.",
+   "line": 228
+  },
+  {
+   "evidence": "upstream/mathlib/Mathlib/Algebra/Order/Field/Basic.lean:43 `theorem one_le_div (hb : 0 < b) : 1 \u2264 a / b \u2194 b \u2264 a`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Interference.lean",
+   "fix": "Replace all three with `(one_le_div hlam).2 hcut`.",
+   "issue": "The step `1 \u2264 \u03c9\u2080 / lam` is derived by `(le_div_iff\u2080 hlam).2 (by simpa using hcut)` three times: Interference.lean:278, Interference.lean:305 and Radial.lean:275. A `simpa` clears the `1 * lam` each time.",
+   "line": 305
+  },
+  {
+   "evidence": "Body: `\u03b1 / Real.pi * softRadialIntegral (eikonalAngularAverage L M) lam \u03c9\u2080`, with no use of `_hL`, `_hM`, `_hQL` or `_hQM`. The statement of `softRealRelativeCorrection_sumElim_self` contains `(by simp [hQL, hQM]) (by simp [hQL, hQM])`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Interference.lean",
+   "fix": "Drop the unused arguments from the def and keep the hypotheses only on the theorems that need them, such as the Lipschitz, tendsto, bound and nonnegativity results.",
+   "issue": "`softRealRelativeCorrection` takes four proof arguments (`_hL _hM _hQL _hQM`) that its body never uses. As a result, `softRealRelativeCorrection_sumElim_self` has to put tactic proofs `(by simp [hQL, hQM])` and `Sum.rec hL hM` inside its statement, and every lemma has to carry the hypotheses along.",
+   "line": 244
+  }
+ ],
+ "head_sha": "cd82b41ab3969dfb9547d748a893dca8589969cf",
+ "merge_base_sha": "8632b9a3afddf97e07ce3761287a856d088add04",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 480,
+ "prices_sha": "4e43c1dc5d3b",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "75f18584f78123e0e12a4c6c1cf3d772abd8fcabce6b8aba370ba3d406a007c3",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "77d1f6ad8efbc7fc26196bbf61841d2dfe7a45f0",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261222T040802Z-480-proof-quality-882dae",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-22T04:08:02Z",
+ "submitted_by": "wdconinc",
+ "summary": "The radial refactor makes the single-line wrappers rely on definitional unfolding they never state, and the new Lipschitz proof ends in a brittle ENNReal rewrite chain that Mathlib's probability-measure API already covers. A repeated cutoff-ratio derivation and unused proof arguments on `softRealRelativeCorrection` should also be cleaned up.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory/Integral/Average.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory/Measure/Typeclasses/Probability.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory/Measure/Typeclasses",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 10,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3d4468adbea8074c9e60c93cc2d28cf66f926fd18dd6b67c3274782658f08ca2",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 72270,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 72270,
+  "cache_read_input_tokens": 388347,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 826,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 826,
+    "cache_read_input_tokens": 74754,
+    "input_tokens": 2,
+    "output_tokens": 2547,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7549,
+  "output_tokens_details": {
+   "thinking_tokens": 3753
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
