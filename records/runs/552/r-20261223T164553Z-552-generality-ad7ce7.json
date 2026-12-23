@@ -1,0 +1,174 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5240758000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 56.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 45522,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 45522,
+    "cache_read_input_tokens": 111499,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1723,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1723,
+      "cache_read_input_tokens": 47109,
+      "input_tokens": 2,
+      "output_tokens": 2669,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6878,
+    "output_tokens_details": {
+     "thinking_tokens": 3678
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "075d5b28263d14e74fe1bb8b4f5e57a06c316fb7",
+ "cost_usd": 0.524076,
+ "dedupe_key": "eic/EpsilonEridani|552|96a680b8b965257b1c441804f363e48e18c2ed72|generality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "0e3db5af0b3e77fba79f1a16e0a04875c6a9c86b5e7c6856b443ab727bcb8c2a",
+ "diff_sha256": "0e3db5af0b3e77fba79f1a16e0a04875c6a9c86b5e7c6856b443ab727bcb8c2a",
+ "duration_s": 56.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The proof at line 127 is `simp only [ioffeTimeDistribution_def, vectorIoffeTimeAmplitudes_def, h, separationSq_ofInvariants, mul_div_assoc]` and never uses any property of `straightLinkMassFactor`. At lines 153 and 202, `straightLinkMassFactor_ne_zero` is used only to show the product is nonzero.",
+   "file": "EpsilonEridani/QFT/Lattice/Ioffe/Ratio.lean",
+   "fix": "Prove `ioffeTimeDistribution_eq_mul (h : \u2200 K w, bare K w = Z K.separationSq * ren K w) : ioffeTimeDistribution bare hM \u03bd s = Z s.val * ioffeTimeDistribution ren hM \u03bd s`, plus the general division and tendsto versions with `hZ : Z s.val \u2260 0`. Derive the straight-link statements as one-line corollaries using `mul_ne_zero \u2026 straightLinkMassFactor_ne_zero`.",
+   "issue": "`ioffeTimeDistribution_eq_straightLinkMassFactor_mul` is a special case: `Z : \u211d \u2192 \u2102` is already any function of the separation, so `Z s * straightLinkMassFactor \u03b4m (\u221a(-s))` is just another such function. The general relation `bare K w = Z K.separationSq * ren K w` is never stated. The same applies to lines 142 and 186, whose only extra content is `straightLinkMassFactor_ne_zero`.",
+   "line": 127
+  },
+  {
+   "evidence": "Line 150 of the proof is `subst t`.",
+   "file": "EpsilonEridani/QFT/Lattice/Ioffe/Ratio.lean",
+   "fix": "Use a single `s`: `ioffeTimeDistribution bare hM \u03bd s / ioffeTimeDistribution bare hM 0 s = reducedIoffeTimeDistribution (ioffeTimeDistribution ren hM) \u03bd s`.",
+   "issue": "`div_ioffeTimeDistribution_eq_reduced_of_straightLinkMassFactor` takes `{s t}` with `hst : s = t` and removes it at once with `subst t`. The extra variable adds nothing and forces callers to pass `rfl`.",
+   "line": 142
+  },
+  {
+   "evidence": "The proof uses only `h\u03bdlim.div h0lim hA`, `.congr'` and `filter_upwards`, all of which work for any filter.",
+   "file": "EpsilonEridani/QFT/Lattice/Ioffe/Ratio.lean",
+   "fix": "State both for any `{\u03b9} {l : Filter \u03b9}` with `bare ren : \u03b9 \u2192 \u2026`, `hZ : \u2200\u1da0 a in l, \u2026`, and limits along `l`. The lattice limit is then the case `l = \ud835\udcdd[>] 0`.",
+   "issue": "`tendsto_reducedIoffeTimeDistribution_of_mul` and `_of_straightLinkMassFactor` (line 186) are tied to the filter `\ud835\udcdd[>] (0:\u211d)` and to a real cutoff variable, but the proofs work for any filter.",
+   "line": 162
+  },
+  {
+   "evidence": "In both models the value at zero Ioffe time is 1: `hc`, `hr` give `1 + 0 + 0`, and `Complex.exp (I*0) = 1`. The plane-wave double ratio is `x / x` with `x \u2260 0`.",
+   "file": "EpsilonEridani/QFT/Lattice/Ioffe/Ratio.lean",
+   "fix": "Add `reducedIoffeTimeDistribution_of_zero_eq_one (h : A 0 s = 1) : reducedIoffeTimeDistribution A \u03bd s = A \u03bd s` and `doubleReducedIoffeTimeDistribution_self (h\u03bd : A \u03bd s \u2260 0) (h0 : A 0 s \u2260 0) : doubleReducedIoffeTimeDistribution A A \u03bd s = 1`. Derive the three model lemmas from them.",
+   "issue": "`reducedIoffeTimeDistribution_log_add_power` and `_planeWave` (line 251) are both instances of \"if `A 0 s = 1`, the reduced amplitude is `A \u03bd s`\". `doubleReducedIoffeTimeDistribution_planeWave` (line 257) is an instance of \"a double ratio of an amplitude by itself is 1\". Each is proved by its own `simp`.",
+   "line": 243
+  },
+  {
+   "evidence": "The calc block uses only `norm_sub_le`, `norm_mul`, `add_le_add`, `mul_le_mul_of_nonneg_left` and `ring`. Nothing depends on `-s.val * \u039b ^ 2`.",
+   "file": "EpsilonEridani/QFT/Lattice/Ioffe/Ratio.lean",
+   "fix": "State it with `hR\u03bd : \u2016R \u03bd s\u2016 \u2264 \u03b5\u03bd` and `hR0 : \u2016R 0 s\u2016 \u2264 \u03b50`, concluding `\u2264 (\u03b5\u03bd + \u2016reducedIoffeTimeDistribution B \u03bd s\u2016 * \u03b50) / \u2016A 0 s\u2016`. Get the `(-s) \u039b\u00b2` bound by substitution.",
+   "issue": "`norm_reducedIoffeTimeDistribution_sub_le_of_add` hardwires `(-s.val * \u039b ^ 2)` as the size of the corrections, but the proof never uses that form.",
+   "line": 223
+  }
+ ],
+ "head_sha": "96a680b8b965257b1c441804f363e48e18c2ed72",
+ "merge_base_sha": "075d5b28263d14e74fe1bb8b4f5e57a06c316fb7",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 552,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "b70339609bea2e3a0ab2342d3c19f7a2293d594aab50cc8f8384c541bd498d20",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T164553Z-552-generality-ad7ce7",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T16:45:53Z",
+ "submitted_by": "wdconinc",
+ "summary": "The straight-link vector theorems are special cases of a missing general common-factor lemma, and the continuum limit is tied to `\ud835\udcdd[>] 0` for no reason. The model and bound lemmas each reprove a special case of a one-line general statement.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Lattice/Ioffe/Spacelike.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Lattice/Ioffe/Spacelike.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Lattice/Ioffe/Ratio.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "f08c4e3de6a2171122382715ffe6e85738e5e4a78036a3d710d55b40620132be",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 45522,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 45522,
+  "cache_read_input_tokens": 111499,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1723,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1723,
+    "cache_read_input_tokens": 47109,
+    "input_tokens": 2,
+    "output_tokens": 2669,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6878,
+  "output_tokens_details": {
+   "thinking_tokens": 3678
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
