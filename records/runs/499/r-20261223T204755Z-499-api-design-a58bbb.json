@@ -1,0 +1,192 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.9810029999999998,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 64.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 25602,
+     "ephemeral_5m_input_tokens": 105489
+    },
+    "cache_creation_input_tokens": 131091,
+    "cache_read_input_tokens": 543930,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 1918
+      },
+      "cache_creation_input_tokens": 1918,
+      "cache_read_input_tokens": 132483,
+      "input_tokens": 2,
+      "output_tokens": 3100,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6995,
+    "output_tokens_details": {
+     "thinking_tokens": 3559
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "da77d8296939bd61f9865f2eb4931e64190478d0",
+ "cost_usd": 0.981003,
+ "dedupe_key": "eic/EpsilonEridani|499|e73cd9517cbebbf9b7bba14e90bb279ac543b4cf|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "2883396106b310fabae3f811e3d5438f39e549f10e8d29f4c4bd9301f0c29200",
+ "diff_sha256": "2883396106b310fabae3f811e3d5438f39e549f10e8d29f4c4bd9301f0c29200",
+ "duration_s": 64.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Proofs are only `filter_upwards [h\u03ba] \u2026 rw [h\u03b8]` and `Measure.integral_bind \u03ba.aemeasurable hf` (TauCeti/MeasureTheory/Integral/Bind.lean:128) followed by `integral_congr_ae`. Neither uses `Measure.pi` or `AddCircle`.",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "State the result for any kernel `\u03ba` with `\u2200\u1d50 \u03b8 \u2202P, \u03ba \u03b8 = \u03bd \u03b8` on an arbitrary measurable space, as `\u222b x, f x \u2202(\u03ba \u2218\u2098 P) = \u222b \u03b8, \u222b x, f x \u2202\u03bd \u03b8 \u2202P`, and move it to a general measure-theory file. Delete the one-line `integral_kernel_ae_eq_integral_pi` and inline its `filter_upwards`.",
+   "issue": "`integral_kernel_ae_eq_integral_pi` and `integral_comp_eq_integral_pi` (line 407) are public general measure theory (Kernel, \u2218\u2098, ae-congruence) restricted to `\u03b9 \u2192 AddCircle T` and `Measure.pi` without need, under the `Nuclear.Medium.Collective` namespace. The product structure plays no role in either proof.",
+   "line": 399
+  },
+  {
+   "evidence": "Both statements mention only `\u211d`, `Real.sqrt` and `^`. Proofs use only `Real.sq_sqrt` and `Real.sqrt_sq`. grep finds no equivalent in Mathlib or the code tree.",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "Make them public lemmas in a general real-analysis file in the `Real` namespace, e.g. `Real.sqrt_sqrt_pow_four` and `Real.pow_four_sqrt_sqrt`.",
+   "issue": "`private pow_four_sqrt_sqrt` and `private sqrt_sqrt_pow_four` (line 254) are pure \u211d facts (`\u221a\u221ax ^ 4 = x`, `\u221a\u221a(x ^ 4) = x` for `0 \u2264 x`). They are general infrastructure hidden as private.",
+   "line": 249
+  },
+  {
+   "evidence": "Roadmap README.md:1089-1095 (event-plane ordering and Gaussian closed form) builds on the same moment comparison. Only the `vnCumulantFour_*_comp` corollaries are public.",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "Split it into named public lemmas: `sq_integral_norm_anisotropyCoeff_sq_le_integral_pow_four`, `integral_norm_anisotropyCoeff_pow_four_le_integral_sq`, and the iff `integral_pow_four_eq_sq_integral_sq_iff`. Drop the bundled conjunction.",
+   "issue": "`moments_norm_anisotropyCoeff` is a private four-way conjunction. It holds the substantive facts `\u27e8v\u2099\u00b2\u27e9\u00b2 \u2264 \u27e8v\u2099\u2074\u27e9` and equality \u2194 `v\u2099` P-a.e. constant. The remaining \u00a75.2 targets need these: `vnEventPlane` between `vn{4}` and `vn{2}`, and the Gaussian example. Downstream files cannot reach them.",
+   "line": 481
+  },
+  {
+   "evidence": "The proof routes through `integral_twoParticleCorrelation_pi _ hM n` only to recover `\u2016V_n\u2016\u00b2` from `\u27e82\u27e9`. The only consumer is the private `moments_norm_anisotropyCoeff` (line 489).",
+   "file": "EpsilonEridani/Nuclear/Medium/Collective/Cumulant.lean",
+   "fix": "Either make it private as a helper for the moment lemmas, or state it with a hypothesis about `\u03bc` alone (e.g. `Measurable \u03bc` / an a.e.-measurable family) and no `hM`.",
+   "issue": "The public `aestronglyMeasurable_norm_anisotropyCoeff_sq` has a proof-artifact hypothesis, `hM : 1 < Fintype.card \u03b9`, and an \u03b9-indexed kernel. Its conclusion is measurability of `\u03b8 \u21a6 \u2016anisotropyCoeff (\u03bc \u03b8) n\u2016 ^ 2` and does not involve \u03b9, so callers must invent a multiplicity to use it.",
+   "line": 472
+  }
+ ],
+ "head_sha": "e73cd9517cbebbf9b7bba14e90bb279ac543b4cf",
+ "merge_base_sha": "6d36938ac0975e240d7a8f9d8454aff56999292f",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 499,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "2e9f1fdbfbd16b187ed6a44e7a7edd36dc57f85f9bf612f9d2bce52045e87831",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T204755Z-499-api-design-a58bbb",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T20:47:55Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two general measure-theory lemmas are exported from the physics namespace and specialised for no reason, while general \u211d facts and the moment inequality needed by the rest of \u00a75.2 are hidden as `private`. One public measurability lemma also carries a hypothesis left over from its proof.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Nuclear/Medium/Collective/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/NuclearMedium/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/NuclearMedium/Suggested.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Probability",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "09b084190718b173d19f05a1a4f56f4f08b5452fd44941c4107dc0ca7283efc1",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 25602,
+   "ephemeral_5m_input_tokens": 105489
+  },
+  "cache_creation_input_tokens": 131091,
+  "cache_read_input_tokens": 543930,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 1918
+    },
+    "cache_creation_input_tokens": 1918,
+    "cache_read_input_tokens": 132483,
+    "input_tokens": 2,
+    "output_tokens": 3100,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6995,
+  "output_tokens_details": {
+   "thinking_tokens": 3559
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
