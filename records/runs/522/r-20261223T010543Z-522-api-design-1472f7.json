@@ -1,0 +1,160 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5593442,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 47.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 53748,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 53748,
+    "cache_read_input_tokens": 88781,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2195,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2195,
+      "cache_read_input_tokens": 54863,
+      "input_tokens": 2,
+      "output_tokens": 3255,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5579,
+    "output_tokens_details": {
+     "thinking_tokens": 2969
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a87985245aa6e94af8bcb6af2d52984a385a6e48",
+ "cost_usd": 0.559344,
+ "dedupe_key": "eic/EpsilonEridani|522|9f9ef8f9d0c04a0511540a1a09a64a25b0ded28f|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "6a19da99ff13b59fd7ed225f46ee55d42d735d80cbb59e8aef6d258aaa0a8b3a",
+ "diff_sha256": "6a19da99ff13b59fd7ed225f46ee55d42d735d80cbb59e8aef6d258aaa0a8b3a",
+ "duration_s": 47.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Spacelike.lean:248 `simp only [\u2190 hp, \u2190 hz, LinearMap.BilinForm.pairDualLeft, LinearMap.BilinForm.pairGramDet, he', map_smul, map_sub]`; line 251 does the same for `pairDualRight`; line 146 `simp only [LinearMap.BilinForm.pairGramDet, ...]`.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/Orthogonal/Spanning.lean",
+   "fix": "Add `pairGramDet_def`, `pairDualLeft_def` and `pairDualRight_def` proved by `(rfl)`. Add lemmas saying that a `g`-orthogonal linear map `f` satisfies `pairGramDet (f a) (f b) = pairGramDet a b` and sends `pairDualLeft a b` to `pairDualLeft (f a) (f b)` (likewise for `pairDualRight`). Then drop `@[expose]` and rewrite the downstream proofs to use these lemmas.",
+   "issue": "`pairGramDet`, `pairDualLeft`, `pairDualRight` (lines 151/156/161) are `@[expose]` because no lemmas characterize them. `Spacelike.lean` unfolds them directly: `gramDet_neg` (line 146) and the `hdP`/`hdZ` steps (lines 248, 251) both use `simp only [LinearMap.BilinForm.pairDualLeft, LinearMap.BilinForm.pairGramDet, ...]`.",
+   "line": 151
+  },
+  {
+   "evidence": "grep: Spanning.lean:199-200 has the longhand hypothesis; Spanning.lean:263 uses `(hD : g.pairGramDet a b \u2260 0)`.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/Orthogonal/Spanning.lean",
+   "fix": "Restate the hypothesis as `g.pairGramDet a b \u2260 0` and update the two callers (DIS/Tensors/Basic.lean:825 and Elastic/FormFactor/Witness.lean:71).",
+   "issue": "`isSpanningWithOrthogonalCompl_of_gramDet_ne_zero` still takes the longhand hypothesis `g a a * g b b - g a b * g b a \u2260 0`, while the new `pairGramDet` API (`apply_pairDual*`, `IsAnisotropicOrthogonalCompl.linearMap_apply_eq_smul_add_smul`, `gramDet_neg`) uses `g.pairGramDet a b \u2260 0`. The proof has to convert at line 202 (`have hD : g.pairGramDet a b \u2260 0 := h`).",
+   "line": 199
+  },
+  {
+   "evidence": "Spacelike.lean:125 `have h := e.polar_apply K.p K.z`; Spacelike.lean:241 `have h := e.polar_apply x y`. grep in upstream TauCeti finds only `polar_apply_of_mem_orthogonalGroup` (OrthogonalGroup/Basic.lean:304), which is stated for orthogonal-group members, not `IsometryEquiv`s, and no EpsilonEridani lemma converts an `IsometryEquiv` to `IsOrthogonal`.",
+   "file": "EpsilonEridani/QFT/Lattice/Ioffe/Spacelike.lean",
+   "fix": "Add a public lemma next to `exists_minkowskiIsometryEquiv_of_gram_eq` in `Relativity/Causality/TimeLikeExtensions.lean`, e.g. `minkowskiIsometryEquiv_isOrthogonal (e) : minkowskiProduct.toBilinForm.IsOrthogonal e.toLinearEquiv.toLinearMap` (or `\u27eae x, e y\u27eb\u2098 = \u27eax, y\u27eb\u2098`), and use it at both sites.",
+   "issue": "Proving that an `IsometryEquiv` of `minkowskiProduct.toBilinForm.toQuadraticMap` preserves the Minkowski inner product is general infrastructure, but it appears only as inline proof text, twice: inside `IsLorentzCovariant.vectorIoffeTimeAmplitudes_eq` (lines 239-245, `he`) and in the forward direction of `exists_isometryEquiv_iff` (lines 125-129), both via `e.polar_apply`. It is needed because `exists_isometryEquiv_iff` produces an `IsometryEquiv`, while `IsLorentzCovariant` quantifies over linear maps with `IsOrthogonal`.",
+   "line": 241
+  }
+ ],
+ "head_sha": "9f9ef8f9d0c04a0511540a1a09a64a25b0ded28f",
+ "merge_base_sha": "a87985245aa6e94af8bcb6af2d52984a385a6e48",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 522,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "1a683710563eb09675ce5ee460115338c56cd59af7f6732960c84bfbf9de7a5b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T010543Z-522-api-design-1472f7",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T01:05:43Z",
+ "submitted_by": "wdconinc",
+ "summary": "The new Gram-dual definitions are `@[expose]` and `Spacelike.lean` unfolds them instead of using lemmas, and the existing spanning lemma does not use the new `pairGramDet`. A general fact (a Minkowski isometry equivalence preserves the inner product) is proved twice inline instead of once as a public lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/LinearAlgebra/QuadraticForm",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "44a1dd95c9e0284f0979fbde111f45a7c6d7da85f5b910fd20002ace4eb72da3",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 53748,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 53748,
+  "cache_read_input_tokens": 88781,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2195,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2195,
+    "cache_read_input_tokens": 54863,
+    "input_tokens": 2,
+    "output_tokens": 3255,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5579,
+  "output_tokens_details": {
+   "thinking_tokens": 2969
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
