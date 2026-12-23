@@ -1,0 +1,167 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5120974,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 59.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 47225,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 47225,
+    "cache_read_input_tokens": 110487,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 459,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 459,
+      "cache_read_input_tokens": 50076,
+      "input_tokens": 2,
+      "output_tokens": 2309,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5608,
+    "output_tokens_details": {
+     "thinking_tokens": 3174
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "728d7db9b2decb17b83b854903b2bb9ab361378d",
+ "cost_usd": 0.512097,
+ "dedupe_key": "eic/EpsilonEridani|553|944965e14c36c8eb309bd389649496114e0b4c36|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "e56b949c96e455c89021edb8d0b60d4b19121518227848892cb7e6515ddb9eda",
+ "diff_sha256": "e56b949c96e455c89021edb8d0b60d4b19121518227848892cb7e6515ddb9eda",
+ "duration_s": 59.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Basic.lean:208 `theorem coe_coe (f : M\u2081 \u2192SL[\u03c3\u2081\u2082] M\u2082) : \u21d1(f : M\u2081 \u2192\u209b\u2097[\u03c3\u2081\u2082] M\u2082) = f`; the goal left by `LinearMap.mulVecLin_toMatrix'` is exactly this coercion mismatch.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/RenormalizationGroup.lean",
+   "fix": "Replace `rfl` with `rw [ContinuousLinearMap.coe_coe]` (or `simp only [ContinuousLinearMap.coe_coe]`), so the step is named.",
+   "issue": "After the rewrite chain, the closing `rfl` silently identifies the coercion of the `exp` operator (a `ContinuousLinearMap`) with the coercion of its underlying `LinearMap`. This is undocumented definitional equality across a coercion wrapper.",
+   "line": 72
+  },
+  {
+   "evidence": "PowerCounting.lean:251 `truncation (n : \u2115) : Finset (FreeMonoid B)` with `variable {B : Type*}` (line 72), so `DecidableEq` on the index needs `DecidableEq B`; lines 59+65 and 101+107 both open Classical and then call `classical`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/RenormalizationGroup.lean",
+   "fix": "Add a `[DecidableEq B]` variable (or `[DecidableEq (P.truncation n)]`) instead of `open Classical in`, and drop the redundant `classical` tactics at lines 65 and 107.",
+   "issue": "Lines 59/101 use statement-level `open Classical in`, which bakes `Classical.propDecidable` into the `DecidableEq` instance needed by `exp (t \u2022 \u03b3)` and `Matrix.diagonal d`. For any user with a real `[DecidableEq B]`, the instances won't match, so the `@[simp]` lemma `renormalizationGroup_diagonal_apply` and `rw [renormalizationGroup_apply]` won't fire. The `classical` tactics at lines 65 and 107 repeat the same instance and do nothing.",
+   "line": 101
+  },
+  {
+   "evidence": "Line 127 `lt_of_le_of_lt ho (lt_of_not_ge hj)` and line 161 `lt_of_le_of_lt hi (lt_of_not_ge (mt (hrange j).2 hj))`, each followed by `rw [... hij, zero_mul]`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/RenormalizationGroup.lean",
+   "fix": "Factor out a lemma, e.g. `BlockTriangular.apply_eq_zero_of_le_of_not_le (h\u03b3) (ho : deg o \u2264 k) (hj : \u00ac deg j \u2264 k) : \u03b3 o j = 0`, and use it in both places (with `h\u03b3.smul t |>.exp` for the first).",
+   "issue": "The step 'destination degree \u2264 k and source degree not \u2264 k, so the entry vanishes by block-triangularity' is proved inline twice: lines 124\u2013128 for `exp (t \u2022 \u03b3)` and lines 157\u2013162 for `\u03b3`.",
+   "line": 157
+  },
+  {
+   "evidence": "Line 137 `let e : P.truncation k \u2192 P.truncation n := Set.inclusion (P.truncation_mono hk)`, line 141 `dsimp only`, line 142 identical `let e`; lines 146\u2013148 `dsimp only [e]; rw [Set.range_inclusion ...]; exact P.mem_truncation`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/RenormalizationGroup.lean",
+   "fix": "State the theorem with `Set.inclusion (P.truncation_mono hk)` directly (or `intro e` instead of `dsimp only` plus a second `let`), and extract `hrange` as a lemma `mem_range_inclusion_truncation` next to `truncation_mono`.",
+   "issue": "`e` is bound by `let` in the statement, removed with `dsimp only`, then re-declared by hand at line 142. The proof works only because the two bindings match syntactically. The degree characterisation of `Set.range e` (`hrange`, lines 144\u2013148) is a reusable fact about truncations that is buried inside the proof.",
+   "line": 137
+  }
+ ],
+ "head_sha": "944965e14c36c8eb309bd389649496114e0b4c36",
+ "merge_base_sha": "075d5b28263d14e74fe1bb8b4f5e57a06c316fb7",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 553,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "7c2969d493f1500a3cb7874065affc112ca665d15f5d9723e6129c743159c943",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T183526Z-553-proof-quality-057648",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T18:35:26Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are short and readable, but `renormalizationGroup_apply` closes on an undocumented coercion `rfl`, and statement-level `open Classical` makes the `@[simp]` diagonal lemma brittle for users with `[DecidableEq B]`. The triangular-vanishing argument is duplicated, and `let e` is bound twice in the last theorem.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/NRQCD/PowerCounting.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/NRQCD/RenormalizationGroup.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Topology/Algebra/Module",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "ba2fb6a2b111bb7f3f1683ae0d7abbdf770cf6a5ec1c21442307d8ada9840970",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 47225,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 47225,
+  "cache_read_input_tokens": 110487,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 459,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 459,
+    "cache_read_input_tokens": 50076,
+    "input_tokens": 2,
+    "output_tokens": 2309,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5608,
+  "output_tokens_details": {
+   "thinking_tokens": 3174
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
