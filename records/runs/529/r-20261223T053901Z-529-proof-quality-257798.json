@@ -1,0 +1,182 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6270988,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 59.7,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 54019,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 54019,
+    "cache_read_input_tokens": 292854,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 238,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 238,
+      "cache_read_input_tokens": 57091,
+      "input_tokens": 2,
+      "output_tokens": 3171,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6816,
+    "output_tokens_details": {
+     "thinking_tokens": 3283
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "7aabe6626ee219130817dcc8ffe0d9e61512e267",
+ "cost_usd": 0.627099,
+ "dedupe_key": "eic/EpsilonEridani|529|2d30d9395db4b67ea3a21b38994f08643efe3e8d|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "a65e97f9f7f0aff841f6a5688da9b2f7b974f8a99e5d409546ae4a27865a202d",
+ "diff_sha256": "a65e97f9f7f0aff841f6a5688da9b2f7b974f8a99e5d409546ae4a27865a202d",
+ "duration_s": 59.7,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "DiracMatrix.lean:85-88 `have hg := gamma_toMatrix (Sum.inl 0)` / `dsimp only at hg` / `rw [\u2190 hg, \u2026]`; TMD/Correlator.lean:75 `simp only [regularQuarkDiracMatrix_def, gamma_toMatrix, GTMD.regularQuarkDiracMatrix_mul_gamma_inl_zero, \u2026]`.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Correlator/DiracMatrix.lean",
+   "fix": "State the lemma with `g\u2080`: `regularQuarkDiracMatrix \u2026 * g\u2080 = regularQuarkSpinMatrix \u2026`. Prove it with `regularQuarkDiracMatrix_def, mul_assoc` and a factored `g\u2080 * g\u2080 = 1` lemma. In the TMD proof, drop `gamma_toMatrix` and use that lemma directly.",
+   "issue": "`regularQuarkDiracMatrix_mul_gamma_inl_zero` (@[simp]) writes \u03b3\u2070 as the literal `!![0,0,1,0;\u2026]` in its LHS. The proof (`have hg := gamma_toMatrix (Sum.inl 0); dsimp only at hg; rw [\u2190 hg, \u2026]`) depends on dsimp reducing Physlib's `gamma_toMatrix` match to exactly this literal. `TMD/Correlator.lean:75` then fires the lemma only because `simp only [gamma_toMatrix, \u2026]` happens to produce the same literal. Both proofs rest on syntactic accident.",
+   "line": 80
+  },
+  {
+   "evidence": "DiracMatrix.lean:87-88, DiracMatrix.lean:155-156, TMD/Correlator.lean:85-86 (`have hg : g\u2080 * g\u2080 = 1 := by rw [\u2190 LinearMap.toMatrix_mul, gamma_inl_zero_mul_self, LinearMap.toMatrix_one]`).",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Correlator/DiracMatrix.lean",
+   "fix": "Add one lemma, e.g. `toMatrix_gamma_inl_zero_mul_self : g\u2080 * g\u2080 = 1`, next to `gamma_inl_zero_toMatrix` in GammaMatricesExtensions.lean. Use it at all three sites.",
+   "issue": "`toMatrix \u03b3\u2070 * toMatrix \u03b3\u2070 = 1` is re-derived inline three times with the same chain `\u2190 LinearMap.toMatrix_mul, gamma_inl_zero_mul_self, LinearMap.toMatrix_one`. This hides a reusable fact; no such matrix-level lemma exists in the repo.",
+   "line": 87
+  },
+  {
+   "evidence": "DiracMatrix.lean:154-157 rewrite chain.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Correlator/DiracMatrix.lean",
+   "fix": "After factoring the `g\u2080 * g\u2080 = 1` lemma, prove it as `rw [regularQuarkDiracMatrix_def, regularQuarkDiracMatrix_def, regularQuarkSpinMatrix_swap]` followed by `simp [Matrix.conjTranspose_mul, \u2190 Module.End.toMatrix_chiralAdjoint, \u2190 mul_assoc, toMatrix_gamma_inl_zero_mul_self]`, or use a short calc.",
+   "issue": "`regularQuarkDiracMatrix_swap` is proved by a single `rw` chain of about 14 named rewrites (conjTranspose_mul, toMatrix_chiralAdjoint, chiralAdjoint_gamma_inl_zero, mul_assoc, toMatrix_mul, gamma_inl_zero_mul_self, toMatrix_one, one_mul, \u2026). It is brittle under upstream renames and hides why the result holds.",
+   "line": 154
+  },
+  {
+   "evidence": "TMD/Correlator.lean:89-90.",
+   "file": "EpsilonEridani/Particles/Parton/TMD/Correlator.lean",
+   "fix": "Remove the opposing associativity lemmas: e.g. `rw [regularQuarkDiracMatrix_def, GTMD.regularQuarkDiracMatrix_swap]; simp only [\u2190 mul_assoc, toMatrix_gamma_inl_zero_mul_self, one_mul]; simp only [mul_assoc, toMatrix_gamma_inl_zero_mul_self, mul_one]`, or write it as an explicit calc.",
+   "issue": "The closing `simpa only [regularQuarkDiracMatrix_def, \u2190 mul_assoc, hg, one_mul, mul_assoc _ g\u2080 g\u2080, mul_one] using hs.symm` contains both `\u2190 mul_assoc` and `mul_assoc _ g\u2080 g\u2080`, which rewrite in opposite directions. It terminates only because `hg` fires on the inner product first, so it is a short but fragile proof.",
+   "line": 89
+  }
+ ],
+ "head_sha": "2d30d9395db4b67ea3a21b38994f08643efe3e8d",
+ "merge_base_sha": "7aabe6626ee219130817dcc8ffe0d9e61512e267",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 529,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "5da4c17c733fee387367b860b2ba2a8d87b3e87fadfe07638752b0ecbffdbbdb",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T053901Z-529-proof-quality-257798",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T05:39:01Z",
+ "submitted_by": "wdconinc",
+ "summary": "Several proofs rest on fragile syntactic matching of the literal \u03b3\u2070 matrix and on long or self-opposing rewrite chains, and the \u03b3\u2070\u03b3\u2070 = 1 step is reproved three times instead of being factored out.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "8d162b347fe7e656c590a6348f84d08c3b27d317c832f81639ec3111527aa6cf",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 54019,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 54019,
+  "cache_read_input_tokens": 292854,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 238,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 238,
+    "cache_read_input_tokens": 57091,
+    "input_tokens": 2,
+    "output_tokens": 3171,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6816,
+  "output_tokens_details": {
+   "thinking_tokens": 3283
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

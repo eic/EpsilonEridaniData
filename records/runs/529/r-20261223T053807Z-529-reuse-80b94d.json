@@ -1,0 +1,197 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8398762000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 67.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 75694,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 75694,
+    "cache_read_input_tokens": 412601,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1370,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1370,
+      "cache_read_input_tokens": 77634,
+      "input_tokens": 2,
+      "output_tokens": 2417,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7587,
+    "output_tokens_details": {
+     "thinking_tokens": 3953
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "7aabe6626ee219130817dcc8ffe0d9e61512e267",
+ "cost_usd": 0.839876,
+ "dedupe_key": "eic/EpsilonEridani|529|2d30d9395db4b67ea3a21b38994f08643efe3e8d|reuse|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "a65e97f9f7f0aff841f6a5688da9b2f7b974f8a99e5d409546ae4a27865a202d",
+ "diff_sha256": "a65e97f9f7f0aff841f6a5688da9b2f7b974f8a99e5d409546ae4a27865a202d",
+ "duration_s": 67.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "TMD/Correlator.lean:52-57: `def regularQuarkDiracMatrix ... := GTMD.regularQuarkDiracMatrix W \u03c1 \u03c8 f L \u039b v u h x kT` and `regularQuarkDiracMatrix_def ... := (rfl)`. Both proofs open by unfolding it (`simp only [regularQuarkDiracMatrix_def, ...]`, lines 75 and 89).",
+   "file": "EpsilonEridani/Particles/Parton/TMD/Correlator.lean",
+   "fix": "Delete `TMD.regularQuarkDiracMatrix` and `TMD.regularQuarkDiracMatrix_def`. State `regularQuarkDiracMatrix_mul_gamma_inl_zero_apply_eq_integral` and `conjTranspose_regularQuarkDiracMatrix` directly on `GTMD.regularQuarkDiracMatrix W \u03c1 \u03c8 f L \u039b v u h x kT` with `v u : MomentumEigenstate T p`. They can stay in this forward-specialization module, or the hermiticity lemma can sit next to `GTMD.isHermitian_regularQuarkSpinMatrix`.",
+   "issue": "`TMD.regularQuarkDiracMatrix` (and its `_def`) is a thin alias: its body is exactly `GTMD.regularQuarkDiracMatrix W \u03c1 \u03c8 f L \u039b v u h x kT`. That definition already accepts bra and ket at the same momentum, since `p'` is implicit. The result is a second name for the same object, and users have to rewrite between them.",
+   "line": 52
+  },
+  {
+   "evidence": "grep `toMatrix_one` finds the identical rewrite chain at DiracMatrix.lean:88, DiracMatrix.lean:156 and TMD/Correlator.lean:86. No existing matrix-level lemma exists: only the endomorphism lemma `gamma_inl_zero_mul_self` and `gamma_inl_zero_toMatrix` (GammaMatricesExtensions.lean:169). `spaceTime.\u03b30_mul_\u03b30` uses the Dirac-representation `\u03b30` (CliffordAlgebraExtensions.lean:114), not the chiral-basis matrix.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Correlator/DiracMatrix.lean",
+   "fix": "Add one lemma next to `gamma_inl_zero_toMatrix` in Relativity/Fermions/Dirac/GammaMatricesExtensions.lean, e.g. `toMatrix_gamma_inl_zero_mul_self : toMatrix chiralBasis chiralBasis (gamma (Sum.inl 0)) * toMatrix chiralBasis chiralBasis (gamma (Sum.inl 0)) = 1`, and use it at all three sites.",
+   "issue": "The proof that the chiral-basis `\u03b3\u2070` matrix squares to 1 (`\u2190 LinearMap.toMatrix_mul, gamma_inl_zero_mul_self, LinearMap.toMatrix_one`) is repeated three times: DiracMatrix.lean:87-88, DiracMatrix.lean:155-156, and as `hg` in TMD/Correlator.lean:85-86.",
+   "line": 87
+  }
+ ],
+ "head_sha": "2d30d9395db4b67ea3a21b38994f08643efe3e8d",
+ "merge_base_sha": "7aabe6626ee219130817dcc8ffe0d9e61512e267",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 529,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "39b0a9e1b924c3a481e8c4b0cd00b696d1aca332d0d9ad887d933f44755df58b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T053807Z-529-reuse-80b94d",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T05:38:07Z",
+ "submitted_by": "wdconinc",
+ "summary": "The GTMD open-index spin and Dirac matrices are new material. The forward `TMD.regularQuarkDiracMatrix` is a pure alias of `GTMD.regularQuarkDiracMatrix`, and the chiral-basis `\u03b3\u2070\u00b7\u03b3\u2070 = 1` matrix step is re-derived inline three times.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/CliffordAlgebraExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/CliffordAlgebraExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/GammaMatricesExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/TMD",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/Basic.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 13,
+  "trace_truncated": false
+ },
+ "transcript_blob": "6c3b25ae225bcf396896d91e88fbd3a33573c7a2382fcfc1007afcb93c76730a",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 75694,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 75694,
+  "cache_read_input_tokens": 412601,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1370,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1370,
+    "cache_read_input_tokens": 77634,
+    "input_tokens": 2,
+    "output_tokens": 2417,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7587,
+  "output_tokens_details": {
+   "thinking_tokens": 3953
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
