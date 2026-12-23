@@ -1,0 +1,158 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.44757140000000006,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 35.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 42346,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 42346,
+    "cache_read_input_tokens": 186837,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1328,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1328,
+      "cache_read_input_tokens": 44328,
+      "input_tokens": 2,
+      "output_tokens": 1363,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 3569,
+    "output_tokens_details": {
+     "thinking_tokens": 1321
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "7aabe6626ee219130817dcc8ffe0d9e61512e267",
+ "cost_usd": 0.447571,
+ "dedupe_key": "eic/EpsilonEridani|529|bc9774dd768519e1853adde0395521b3991b19f1|generality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "45651e1f73d06d6f6ec107d378aba4654d503bb5a7d9b8d6420d41bff9a94f3d",
+ "diff_sha256": "45651e1f73d06d6f6ec107d378aba4654d503bb5a7d9b8d6420d41bff9a94f3d",
+ "duration_s": 35.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`GTMD/Correlator/Basic.lean:206-207` declares `{p p'}` with `(v : MomentumEigenstate T p') (u : MomentumEigenstate T p)`. `GTMD.regularQuarkCorrelator_swap` (Basic.lean:441) and `GTMD.regularQuarkCorrelator_gaugeLink_smul` (Basic.lean:451) are stated at that generality. In the PR, `p + p` appears only in `hp` and in the `phase` let-binding of `trace_mul_regularQuarkSpinMatrix`, which only needs `continuity`.",
+   "file": "EpsilonEridani/Particles/Parton/TMD/Correlator.lean",
+   "fix": "Move the definitions and theorems into `GTMD/Correlator` (e.g. `GTMD.regularQuarkSpinMatrix`/`GTMD.regularQuarkDiracMatrix`) with `{p p'}`, and state the integral formula with phase `x * plusComponent (2\u207b\u00b9 \u2022 (p + p'))`. Then define the forward TMD `\u03a6` as the `p' = p` instance and keep only the `hp`-simplified integral formula in `TMD/Correlator.lean`.",
+   "issue": "`(v u : MomentumEigenstate T p)` uses one momentum for both states. Only `regularQuarkSpinMatrix_apply_eq_integral` relies on this, via `hp : 2\u207b\u00b9 \u2022 (p + p) = p`. `regularQuarkSpinMatrix`, `regularQuarkCorrelator`, `forall_integrable_quarkLightFrontProfile_iff`, `trace_mul_*`, `eq_regularQuarkCorrelator_iff`, `*_swap` and `*_gaugeLink_smul` all go through for `v : MomentumEigenstate T p'`, `u : MomentumEigenstate T p`, because they only invoke the GTMD lemmas, which are already off-forward.",
+   "line": 46
+  },
+  {
+   "evidence": "`GTMD/Correlator/Basic.lean:129` already has `\u2211 i, \u2211 j, LinearMap.toMatrix chiralBasis chiralBasis A i j * \u2026` for the bilocal. The PR's `profile_eq_sum` only rewrites with `quarkLightFrontProfile_def` and `quarkBilocalOfLinkPath_eq_sum`.",
+   "file": "EpsilonEridani/Particles/Parton/TMD/Correlator.lean",
+   "fix": "State `quarkLightFrontProfile_eq_sum_single` and the integrability iff in `GTMD/Correlator/Basic.lean` for general `p, p'`, and use them from the TMD file.",
+   "issue": "`profile_eq_sum` and `forall_integrable_quarkLightFrontProfile_iff` decompose the GTMD profile into elementary chiral insertions. They do not depend on the TMD forward setting, yet they sit in the TMD module as private or forward-only API next to the GTMD bilocal decomposition (`quarkBilocalOfLinkPath_eq_sum`, Basic.lean:129).",
+   "line": 125
+  }
+ ],
+ "head_sha": "bc9774dd768519e1853adde0395521b3991b19f1",
+ "merge_base_sha": "7aabe6626ee219130817dcc8ffe0d9e61512e267",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 529,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "83f62ab76d288e1500fa4ac424f101b8c5e7b4e673b02883ef14e3c2478048ba",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T010020Z-529-generality-8dacf6",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T01:00:20Z",
+ "submitted_by": "wdconinc",
+ "summary": "The open-index spin matrix and Dirac matrix are defined only for equal bra and ket momenta, with a single `p` for both `v` and `u`. Every proof except the explicit integral formula works unchanged for the off-forward GTMD states (`v : MomentumEigenstate T p'`, `u : MomentumEigenstate T p`), so the general construction belongs at the GTMD level and the forward TMD correlator should be its specialization.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/TransverseMomentumDistributions/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d1b87d52bcf7cfe13e66ba6eccc9335a96fc7501af0f9f215dc96091fce69916",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 42346,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 42346,
+  "cache_read_input_tokens": 186837,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1328,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1328,
+    "cache_read_input_tokens": 44328,
+    "input_tokens": 2,
+    "output_tokens": 1363,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 3569,
+  "output_tokens_details": {
+   "thinking_tokens": 1321
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
