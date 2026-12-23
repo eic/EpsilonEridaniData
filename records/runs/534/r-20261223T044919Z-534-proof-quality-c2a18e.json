@@ -1,0 +1,177 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.49694960000000005,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 52.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 42137,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 42137,
+    "cache_read_input_tokens": 194328,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 842,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 842,
+      "cache_read_input_tokens": 44605,
+      "input_tokens": 2,
+      "output_tokens": 1786,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6047,
+    "output_tokens_details": {
+     "thinking_tokens": 3265
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6595f23dc9a122f714d16d48c877d5bd530f6cad",
+ "cost_usd": 0.49695,
+ "dedupe_key": "eic/EpsilonEridani|534|f525643877148316127f7015ad7e072f5fa37b0f|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "03578132da5e9e15148961d104f7ea1d32815967fc876f91917c3d620d341ca6",
+ "diff_sha256": "03578132da5e9e15148961d104f7ea1d32815967fc876f91917c3d620d341ca6",
+ "duration_s": 52.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 336-337, 345-346 and 354-355 differ only in rTensor vs lTensor and in which factor lemma is used.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/StateSpace.lean",
+   "fix": "Add two lemmas: if `f * ColorChannel.proj N c = a \u2022 ColorChannel.proj N c` then `f.rTensor _ * colorSpinProj N (c, s) = a \u2022 colorSpinProj N (c, s)`, plus the `lTensor`/`SpinChannel.proj` analogue. Each of the three theorems then becomes a one-line application.",
+   "issue": "`rTensor_casimir_genM_mul_colorSpinProj`, `lTensor_Jsq_mul_colorSpinProj` (341) and `lTensor_comm_mul_colorSpinProj` (350) all repeat the same 6-step chain `rw [colorSpinProj_eq_*, \u2190 mul_assoc, \u2190 LinearMap.*Tensor_mul, <factor lemma>, LinearMap.*Tensor_smul, smul_mul_assoc]`. The reusable fact behind them is never stated.",
+   "line": 333
+  },
+  {
+   "evidence": "Mathlib/RingTheory/TensorProduct/Maps.lean:46-53: `@[simps!] def lTensorAlgHom/rTensorAlgHom := .ofLinearMap (lTensorHom \u2026) \u2026`. There is no hand-written `_apply` lemma.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/StateSpace.lean",
+   "fix": "State the target directly, e.g. `convert h using 2 with ch; exact colorSpinProj_eq_rTensor_mul_lTensor ch`, or use an explicit `simp only [...]` set with a comment.",
+   "issue": "`simpa [\u2190 colorSpinProj_eq_rTensor_mul_lTensor] using h` only closes the goal after simp unfolds `Function.comp`, `AlgHom.toRingHom` and the `@[simps!]` projections of `rTensorAlgHom`/`lTensorAlgHom` (through `rTensorHom`/`lTensorHom`). This depends on Mathlib's generated simp lemmas.",
+   "line": 306
+  },
+  {
+   "evidence": "Line 164: `Nat.cast_sub (Nat.one_le_pow _ _ (Nat.pos_of_ne_zero (NeZero.ne N)))]`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/StateSpace.lean",
+   "fix": "`have : 1 \u2264 N ^ 2 := Nat.one_le_pow _ _ (NeZero.pos N)`, then `simp [trace_colorOctetProj, Nat.cast_sub this]` (or `push_cast [this]`).",
+   "issue": "The octet case of `ColorChannel.trace_proj` is a `rw` chain that builds the cast-subtraction side condition by hand: `Nat.cast_sub (Nat.one_le_pow _ _ (Nat.pos_of_ne_zero (NeZero.ne N)))`. It breaks if `Nat.one_le_pow`'s argument order or signature changes.",
+   "line": 163
+  },
+  {
+   "evidence": "Lines 235-236: `\u00b7 simp [trace_symmetrizer_euclideanSpace_fin_two]` / `norm_num`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/StateSpace.lean",
+   "fix": "Replace both lines with a single terminal `norm_num [trace_symmetrizer_euclideanSpace_fin_two]`.",
+   "issue": "`SpinChannel.trace_proj` triplet case uses a non-terminal `simp [trace_symmetrizer_euclideanSpace_fin_two]` followed by `norm_num`. This breaks if simp's normal form changes.",
+   "line": 235
+  }
+ ],
+ "head_sha": "f525643877148316127f7015ad7e072f5fa37b0f",
+ "merge_base_sha": "6595f23dc9a122f714d16d48c877d5bd530f6cad",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 534,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "fd6d926cd1d0cef2557b483e1e384cfcf9dbbad86d270e482c736259686eefac",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T044919Z-534-proof-quality-c2a18e",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T04:49:19Z",
+ "submitted_by": "wdconinc",
+ "summary": "Proofs are short and free of `change`/`show` tactics, but the same rewrite chain appears three times instead of as a shared lemma, and a few steps are brittle: a `simpa` that relies on Mathlib's auto-generated projections, a hand-built cast-subtraction term, and a non-terminal `simp`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/RingTheory/TensorProduct/Maps.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/NRQCD/StateSpace.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "34d5a9eae75d62a8aac4136bad496aac66592ecb6d71992c1346582a7f2e2520",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 42137,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 42137,
+  "cache_read_input_tokens": 194328,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 842,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 842,
+    "cache_read_input_tokens": 44605,
+    "input_tokens": 2,
+    "output_tokens": 1786,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6047,
+  "output_tokens_details": {
+   "thinking_tokens": 3265
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
