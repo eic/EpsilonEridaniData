@@ -1,0 +1,160 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.49094099999999996,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 50.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 44881,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 44881,
+    "cache_read_input_tokens": 161365,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1965,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1965,
+      "cache_read_input_tokens": 46226,
+      "input_tokens": 2,
+      "output_tokens": 2284,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4979,
+    "output_tokens_details": {
+     "thinking_tokens": 2291
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "afaed31b6ed71970a3431ea35291a47666c9b6dc",
+ "cost_usd": 0.490941,
+ "dedupe_key": "eic/EpsilonEridani|550|71346a5b66f9e9119f3f3ed72c8f6913dff12c87|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "c51045616447ed832e50acde2f39572044b9df2a069491a971fc7310b18ebb8e",
+ "diff_sha256": "c51045616447ed832e50acde2f39572044b9df2a069491a971fc7310b18ebb8e",
+ "duration_s": 50.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib/Analysis/Calculus/LineDeriv/Basic.lean:281 `lemma HasFDerivAt.hasLineDerivAt (hf : HasFDerivAt f L x) (v : E) : HasLineDerivAt \ud835\udd5c f (L v) x v`; :85 `def HasLineDerivAt \u2026 := HasDerivAt (fun t \u21a6 f (x + t \u2022 v)) f' 0`.",
+   "file": "EpsilonEridani/QuantumMechanics/AngularMomentum/Orbital.lean",
+   "fix": "Use `h\u03c8.hasFDerivAt.hasLineDerivAt w`, which gives `HasDerivAt (fun t \u21a6 \u03c8 (x + t \u2022 w)) (fderiv \u211d \u03c8 x w) 0`, at all three sites. Alternatively, state `orbitalAngularMomentumAlong_eq_of_hasDerivAt` with `HasLineDerivAt` and reuse it.",
+   "issue": "The derivative of `t \u21a6 \u03c8 (x + t \u2022 v)` at 0 is rebuilt by hand (`hasDerivAt_id \u2026 smul_const \u2026 const_add` plus `comp_hasDerivAt_of_eq \u2026 (by simp)`) in three places: here, at Orbital.lean:137 and at TensorOperator.lean:419-422.",
+   "line": 93
+  },
+  {
+   "evidence": "Orbital.lean:140, 147-150.",
+   "file": "EpsilonEridani/QuantumMechanics/AngularMomentum/Orbital.lean",
+   "fix": "Use `set w := \u2026 with hw` and close the step with automation: derive `L w = 0` from `h` with `simpa`/`linarith`-style reasoning or a self-negation lemma (`neg_eq_self`/`CharZero`), then finish with `simp [orbitalAngularMomentumAlong_def, \u2190 hw, this]`.",
+   "issue": "About ten named lemmas are chained by hand (`map_neg, neg_eq_iff_add_eq_zero, \u2190 two_smul \u211d, smul_eq_zero`, then `h.resolve_left two_ne_zero, smul_zero, neg_zero, Pi.zero_apply`) to go from `-L w = L w` to the goal. `w` is introduced with the `obtain \u27e8w, hw\u27e9 : \u2203 w, w = \u2026 := \u27e8_, rfl\u27e9` workaround.",
+   "line": 148
+  },
+  {
+   "evidence": "TensorOperator.lean:437-441.",
+   "file": "EpsilonEridani/QuantumMechanics/SpinHalf/TensorOperator.lean",
+   "fix": "State `hc2 : HasDerivAt (fun t : \u211d \u21a6 ((t ^ 2 : \u211d) : \u2102)) 0 0 := by simpa using (hasDerivAt_pow 2 (0 : \u211d)).ofReal_comp`.",
+   "issue": "`hc2` states its derivative as the literal output of `hasDerivAt_pow`, `(((2 : \u2115) * 0 ^ (2 - 1) : \u211d) : \u2102)`. The later `congr_deriv \u2026 simp` depends on that exact form, so it breaks if the statement of `hasDerivAt_pow` changes.",
+   "line": 437
+  }
+ ],
+ "head_sha": "71346a5b66f9e9119f3f3ed72c8f6913dff12c87",
+ "merge_base_sha": "afaed31b6ed71970a3431ea35291a47666c9b6dc",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 550,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "0775f9e32904592c7798dc2f758df32c8d09712be9006d6990245bbd453a19e2",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T174505Z-550-proof-quality-3c4c8a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T17:45:05Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs work, but three of them rebuild by hand a line-derivative fact Mathlib already provides as `HasFDerivAt.hasLineDerivAt`. Two other steps depend on the exact current statements of Mathlib lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QuantumMechanics",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "db446b86c6388fe25a55b4ee08f57da22dd259b8474e035eae32a7f169c646c2",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 44881,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 44881,
+  "cache_read_input_tokens": 161365,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1965,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1965,
+    "cache_read_input_tokens": 46226,
+    "input_tokens": 2,
+    "output_tokens": 2284,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4979,
+  "output_tokens_details": {
+   "thinking_tokens": 2291
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
