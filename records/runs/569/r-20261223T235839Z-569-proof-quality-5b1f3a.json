@@ -1,0 +1,157 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0042346,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 42.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 111638,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 111638,
+    "cache_read_input_tokens": 132193,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 5732,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 5732,
+      "cache_read_input_tokens": 109216,
+      "input_tokens": 4,
+      "output_tokens": 3517,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4233,
+    "output_tokens_details": {
+     "thinking_tokens": 1941
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "aacc13fad2cd35b0b20c8849702031b3de9c8b72",
+ "cost_usd": 1.004235,
+ "dedupe_key": "eic/EpsilonEridani|569|ea285c95a409e32a676d9a9a20cd6c0aeb7d97b8|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "b63ce215c86187c11b73b91b0a30b664d472bfcb332af2a369839c7df591ede8",
+ "diff_sha256": "b63ce215c86187c11b73b91b0a30b664d472bfcb332af2a369839c7df591ede8",
+ "duration_s": 42.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 87-93 use only `h\u03c6i 1 A`, `h\u03c6`, and `intervalIntegral.continuousOn_primitive_interval_left`; `\u03c6` enters only as an integrable function.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Nuclear/FermiRise.lean",
+   "fix": "State it as a standalone lemma (e.g. `exists_mem_Ioo_integral_pos_of_integral_pos` for an integrable `f` on `[a, b]`) and call it here.",
+   "issue": "Step 1 proves a general integral fact inline: if `\u222b_a^b f > 0`, some `c \u2208 (a, b)` has `\u222b_c^b f > 0` (via `continuousOn_primitive_interval_left`). Nothing in it is about nuclei or PDFs, and it makes the proof longer than 50 lines.",
+   "line": 86
+  },
+  {
+   "evidence": "Lines 101-111 use only `hc`, `hb`, `isCompact_Icc.exists_bound_of_continuousOn`, and `mem_nhdsLT_iff_exists_Ioo_subset`; no `\u03c6` or `nuc` structure.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Nuclear/FermiRise.lean",
+   "fix": "Split it into a lemma taking `ContinuousOn g (Ioo 0 1)`, the bound near 1, and `0 < a`, returning `\u2203 C, \u2200 z \u2208 Ico a 1, |g z| \u2264 C`.",
+   "issue": "Step 3 proves inline that a function continuous on `Ioo 0 1` and `IsBoundedUnder (\u00b7 \u2264 \u00b7) (\ud835\udcdd[<] 1)` is bounded on `Ico a 1` for `0 < a`. This is ~11 lines of general analysis inside a physics lemma.",
+   "line": 100
+  },
+  {
+   "evidence": "`grep IntervalIntegrable|intervalIntegrable Convolution.lean` finds only `intervalIntegrable_density` (on `0..A`) and the integrability of the convolution itself; nothing covers the integrand or subintervals.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Nuclear/FermiRise.lean",
+   "fix": "Move them to `Convolution.lean` as `NucleonMomentumDistribution.integrableOn_density_Icc` and an integrand-integrability lemma next to `convolve_perNucleon_eq_integral`, and use them here.",
+   "issue": "Step 4 (integrability of `y \u21a6 \u03c6.density y * fN i (x / y) Q2 / y` on `[x, A]` for bounded continuous `f^N`) and the helper `h\u03c6i` (line 82: `\u03c6.density` integrable on any `Icc a b \u2286 [0, A]`) are reusable convolution facts. They are proved inline and are missing from `Convolution.lean`.",
+   "line": 116
+  },
+  {
+   "evidence": "The identical subterm appears in the `integral_add_adjacent_intervals` rewrite and again as the second argument of `intervalIntegral.integral_mono_on`.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Nuclear/FermiRise.lean",
+   "fix": "Bind the two restricted integrability facts (`[x, y\u2080]` and `[y\u2080, A]`) once with `have`, then use them in the `rw` and `integral_mono_on` steps.",
+   "issue": "Step 5 spells out the same long term `hint.mono_set (uIcc_subset_uIcc_right (mem_uIcc_of_le (by linarith) hy\u2080A.le))` twice inside one nested `rw`/`refine`.",
+   "line": 137
+  }
+ ],
+ "head_sha": "ea285c95a409e32a676d9a9a20cd6c0aeb7d97b8",
+ "merge_base_sha": "d1ea0ce91b16cfc02236523faed62cc7a83caaa6",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 569,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "9226734eb23cf3dda09fdf4b42621de45a090f27b6e3c55e169ed2117da7925b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T235839Z-569-proof-quality-5b1f3a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T23:58:39Z",
+ "submitted_by": "wdconinc",
+ "summary": "The main lemma `exists_pos_eventually_le_convolve_perNucleon` has a ~95-line proof containing three general facts (a positive-mass split point, a boundedness extension, integrand integrability) that should be separate lemmas. The other declarations and the `LargeX.lean` refactor are fine.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Nuclear/Convolution.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Nuclear/Convolution.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 2,
+  "trace_truncated": false
+ },
+ "transcript_blob": "c375c4f9ef833e778669a31d17620fd179683b50608dfee7e2f128aa305d0be7",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 111638,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 111638,
+  "cache_read_input_tokens": 132193,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5732,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 5732,
+    "cache_read_input_tokens": 109216,
+    "input_tokens": 4,
+    "output_tokens": 3517,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4233,
+  "output_tokens_details": {
+   "thinking_tokens": 1941
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
