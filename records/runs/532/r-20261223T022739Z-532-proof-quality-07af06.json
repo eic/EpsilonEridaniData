@@ -1,0 +1,153 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.44894980000000007,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 28.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 46709,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 46709,
+    "cache_read_input_tokens": 63129,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 8448,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 8448,
+      "cache_read_input_tokens": 41571,
+      "input_tokens": 4,
+      "output_tokens": 1926,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 3131,
+    "output_tokens_details": {
+     "thinking_tokens": 1031
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "33dc95e2485de1eb1ac112b200cf80793515b41f",
+ "cost_usd": 0.44895,
+ "dedupe_key": "eic/EpsilonEridani|532|6f80920ade12f720b6238bb1984333d8326abedd|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "d689c60e3975be111c48de99e690b1b1af8e4b7524cd54d3484ff586eedd9d48",
+ "diff_sha256": "d689c60e3975be111c48de99e690b1b1af8e4b7524cd54d3484ff586eedd9d48",
+ "duration_s": 28.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`TIntegration.lean` has `tIntegrate_congr` (pointwise `EqOn`, l.100) but no almost-everywhere version. Example: l.248 `rw [integral_sub (h\u2082.const_mul _) (h\u2081.const_mul _), integral_const_mul, integral_const_mul]` after `simp only [..., tIntegrate_def]`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Diffractive/IntegratedStructureFunctions.lean",
+   "fix": "Add `tIntegrate_congr_ae (h : f =\u1d50[volume.restrict (Icc tLo tHi)] g) : tIntegrate tLo tHi f = tIntegrate tLo tHi g` to `TIntegration.lean`. Then rewrite these four proofs with it plus `tIntegrate_sub` and `tIntegrate_const_mul`, without unfolding `tIntegrate_def`.",
+   "issue": "`F2D3_eq_add_massBand` (l.161\u2013162), `F1D3_eq_of_spectator` (l.180\u2013182), `F2D3_eq_of_spectator` (l.187\u2013189) and `FLD3_eq_FLExact` (l.246\u2013248) all unfold `tIntegrate_def` and use raw `integral_congr_ae`. Two of them then also use `integral_sub` and `integral_const_mul` even though `tIntegrate_sub` and `tIntegrate_const_mul` exist. The same reasoning is repeated, and the proofs bypass the `tIntegrate` API.",
+   "line": 161
+  },
+  {
+   "evidence": "A grep of `TIntegration.lean` for `^theorem tIntegrate` finds no adjacent-range additivity lemma, only `tIntegrate_add`, `tIntegrate_mono_set` and similar.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Diffractive/IntegratedStructureFunctions.lean",
+   "fix": "Add `tIntegrate_add_adjacent (hLo : tLo \u2264 tMid) (hHi : tMid \u2264 tHi) (hf : IntegrableOn f (Icc tLo tHi))` to `TIntegration.lean`. Then prove `F2D3_eq_add_adjacent` with a single `simpa only [F2D3_def] using tIntegrate_add_adjacent hLo hHi hi`.",
+   "issue": "`F2D3_eq_add_adjacent` proves additivity of `tIntegrate` over adjacent ranges inline. It rewrites with `tIntegrate_eq_intervalIntegral` three times, converts integrability with `intervalIntegrable_iff_integrableOn_Icc_of_le` and applies `integral_add_adjacent_intervals`. This is a general fact about `tIntegrate`, hidden inside an `F2D3`-specific proof, so it cannot be reused for `F1D3` and `FLD3`.",
+   "line": 97
+  }
+ ],
+ "head_sha": "6f80920ade12f720b6238bb1984333d8326abedd",
+ "merge_base_sha": "33dc95e2485de1eb1ac112b200cf80793515b41f",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 532,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "61154efa8b5f4e35ee0bf073dac9849f337d1ca0722b0419a7925b9d3d58e13b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T022739Z-532-proof-quality-07af06",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T02:27:39Z",
+ "submitted_by": "wdconinc",
+ "summary": "Four proofs unfold `tIntegrate_def` and rewrite the raw set integral because `tIntegrate` has no almost-everywhere congruence lemma. Additivity of `tIntegrate` over adjacent ranges is a general fact proved inline inside `F2D3_eq_add_adjacent` and should be its own lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive/TIntegration.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "bce3df80d45ad5a35724bff205020dfbdab48dcadeb1557b35f476f8bb9bf52a",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 46709,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 46709,
+  "cache_read_input_tokens": 63129,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8448,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 8448,
+    "cache_read_input_tokens": 41571,
+    "input_tokens": 4,
+    "output_tokens": 1926,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 3131,
+  "output_tokens_details": {
+   "thinking_tokens": 1031
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
