@@ -1,0 +1,190 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2822053999999998,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 75.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 119544,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 119544,
+    "cache_read_input_tokens": 974627,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 22,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1391,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1391,
+      "cache_read_input_tokens": 121463,
+      "input_tokens": 2,
+      "output_tokens": 2319,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6542,
+    "output_tokens_details": {
+     "thinking_tokens": 2915
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "1e35aa2e469d36ee928958a8e7d07ff89f15889b",
+ "cost_usd": 1.282205,
+ "dedupe_key": "eic/EpsilonEridani|558|e5290c7a55725a65de848e461204849e3923b666|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "98d859d02b0d7fb706a9b0576290d314aa909b3d1a8ac181608103967432073b",
+ "diff_sha256": "98d859d02b0d7fb706a9b0576290d314aa909b3d1a8ac181608103967432073b",
+ "duration_s": 75.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 164-165 define `local notation \"e\"`/`\"B\"`; line 183 `have hB (i j : Fin 2) : B i j = r[i,j]`; line 207 `have hB : B\u1d40 * B = 1`; line 223 `have hdet : Matrix.det B = ...`. Grep finds no existing named transverse matrix (only hits are this file and unrelated SpinHalf/PauliMatrices uses).",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Correlator/Gluon/Parity.lean",
+   "fix": "Add a public named definition of the complex Cartesian matrix of `R : Transverse \u2243\u2097\u1d62[\u211d] Transverse`, next to the transverse isometry API. Give it an `@[simp]` `_apply` lemma (entry `((R (e j) i : \u211d) : \u2102)`), `transpose_mul_self` (= 1) and `det` (= `LinearMap.det R.toLinearMap`). State `hF` and all the covariance and contraction theorems in terms of it.",
+   "issue": "`regularGluonCorrelatorContract_transverseIsometry` states its result with local notation `B` (`RingHom.mapMatrix Complex.ofRealHom (LinearMap.toMatrix e.toBasis e.toBasis R.toLinearMap)`). Users see this anonymous term. `hF` and the bilocal, profile and correlator theorems encode the same matrix as `((R (e j) i : \u211d) : \u2102)`, and the facts tying them together (`B i j = r[i,j]`, `B\u1d40 * B = 1`, `det B = det R`) exist only as proof-local `have`s (lines 183, 207, 223). The \u00a71.1/\u00a71.7 gluon decomposition, which needs to transport other contraction matrices, would have to prove them again.",
+   "line": 165
+  },
+  {
+   "evidence": "Gluon: `(n : Transverse) (hn : n \u2260 0) (hR : R = (\u211d \u2219 n)\u15ee.reflection)`. Quark `Parity.lean:46` `local notation \"R[\" n \"]\" => Submodule.reflection ((\u211d \u2219 n)\u15ee)`, used directly in `regularQuarkSpinMatrix_lightFrontParity` etc.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Correlator/Gluon/Parity.lean",
+   "fix": "Drop `R`/`hR` from this theorem and instantiate `R := (\u211d \u2219 n)\u15ee.reflection` in its statement and in the `hW`/`hF`/`hU` hypotheses, as `GTMD/Correlator/Parity.lean` does with `local notation \"R[\" n \"]\"`.",
+   "issue": "`regularGluonCorrelatorContract_\u03c32_lightFrontParity` takes the free variable `R` plus `hR : R = (\u211d \u2219 n)\u15ee.reflection`. This redundant equation-to-variable hypothesis makes callers pass `rfl`. It also breaks parallelism with the quark parity API, which states its laws directly at `Submodule.reflection ((\u211d \u2219 n)\u15ee)`.",
+   "line": 236
+  },
+  {
+   "evidence": "grep `integrable_comp_emb`: `Correlator/Covariance.lean:76` and `Gluon/Parity.lean:116`; `MeasurePreserving (Prod.map` at `Basic.lean:362`, `Covariance.lean:74`, `Gluon/Parity.lean:114`.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Correlator/Basic.lean",
+   "fix": "Add a public `integrable_comp_transverseIsometry_iff : Integrable (fun z => \u03c6 (z.1, R z.2)) \u2194 Integrable \u03c6` beside `lightFrontFourier_transverseIsometry`. Use it in both `integrable_gluonLightFrontProfile_transverseIsometry` and `integrable_quarkLightFrontProfile_transverseIsometry`.",
+   "issue": "The PR exports the Fourier change of variables (`lightFrontFourier_transverseIsometry`) but not its integrability counterpart. The same `MeasurePreserving (Prod.map id R)` plus `integrable_comp_emb` argument is still duplicated, unexported, in the new gluon file and in the quark covariance file.",
+   "line": 357
+  }
+ ],
+ "head_sha": "e5290c7a55725a65de848e461204849e3923b666",
+ "merge_base_sha": "1e35aa2e469d36ee928958a8e7d07ff89f15889b",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 558,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "39f3d47677ca64ebbacfa7137e0678b2f0099204e9ed140126d981cf78aa218d",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T203806Z-558-api-design-8f9229",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T20:38:06Z",
+ "submitted_by": "wdconinc",
+ "summary": "The gluon transverse-covariance and parity surface leaves the transverse isometry's complex Cartesian matrix as an unnamed expression in a public statement, its characteristic lemmas buried in proofs. The parity corollary takes a redundant equation hypothesis, and the integrability change of variables is still duplicated rather than exported.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/Parity.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/Gluon/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/Parity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/TransverseMomentumDistributions",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/TransverseMomentumDistributions/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 10,
+  "trace_truncated": false
+ },
+ "transcript_blob": "6c4c2d15a6057a5bbad32699b40fb6605805d0aaeb5170adffabd4e77d56ff8a",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 119544,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 119544,
+  "cache_read_input_tokens": 974627,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 22,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1391,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1391,
+    "cache_read_input_tokens": 121463,
+    "input_tokens": 2,
+    "output_tokens": 2319,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6542,
+  "output_tokens_details": {
+   "thinking_tokens": 2915
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
