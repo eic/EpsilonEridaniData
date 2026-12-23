@@ -1,0 +1,163 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.3305812,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 60.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 136628,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 136628,
+    "cache_read_input_tokens": 632466,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4386,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4386,
+      "cache_read_input_tokens": 135552,
+      "input_tokens": 4,
+      "output_tokens": 2332,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5550,
+    "output_tokens_details": {
+     "thinking_tokens": 2717
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "aacc13fad2cd35b0b20c8849702031b3de9c8b72",
+ "cost_usd": 1.330581,
+ "dedupe_key": "eic/EpsilonEridani|567|54b46f002cd7dd9cc15bdc96b880579216d20319|generality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "d3e532a49527144675739f8fb83c20fa04282e6576199c469de6ca84a10b6b7f",
+ "diff_sha256": "d3e532a49527144675739f8fb83c20fa04282e6576199c469de6ca84a10b6b7f",
+ "duration_s": 60.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Basic.lean:221-225: `structure SumRuleAssumptions ... momentum : \u2200 Q2, (\u2211 i, mellinMoment f 1 i Q2) = 1; valenceTarget : Flavor \u2192 \u211d; valence : \u2200 i Q2, mellinMoment f 0 i Q2 = valenceTarget i`. The proof at ChargeConjugation.lean:188 uses only `have hm := h.momentum Q2`. The downstream proofs reach `h` only through this lemma, and each statement is at a single fixed `Q2`.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/ChargeConjugation.lean",
+   "fix": "State the core lemma as `theorem sum_mellinMoment_one_quark_add_antiquark_eq_one_sub [Fintype Flavor] {f : Pdf (Species Flavor)} {Q2 : \u211d} (hmom : \u2211 s, mellinMoment f 1 s Q2 = 1) : \u2211 i, (mellinMoment f 1 (.quark i) Q2 + mellinMoment f 1 (.antiquark i) Q2) = 1 - mellinMoment f 1 .gluon Q2`. Give the four DIS theorems the same `hmom` instead of `h : SumRuleAssumptions f`. Bundle users pass `h.momentum Q2`, and the model theorem passes `(sumRuleAssumptionsWeightModelPdfZeroOne hw).momentum Q2`.",
+   "issue": "`SumRuleAssumptions.sum_mellinMoment_one_quark_add_antiquark_eq_one_sub` takes the full bundle, including `valenceTarget`/`valence`, which pins every species' zeroth moment at all scales. The proof only uses `h.momentum Q2`. The same over-strong hypothesis is repeated in `momentF_f2LO_quarkAddAntiquark_weight_one_of_sq_eq` (MomentumSumRule.lean:109), `momentF_f2LO_quarkAddAntiquark_weight_one_le` (:123), `mul_one_sub_le_momentF_f2LO_quarkAddAntiquark_weight_one` (:139) and `momentF_f2CCMinusLO_add_f2CCPlusLO_div_two_weight_one` (:162). As a result, a density that satisfies the momentum sum rule at one scale cannot use any of them.",
+   "line": 184
+  },
+  {
+   "evidence": "Moment.lean:119: `theorem momentF_f2LO_pow \u2026 {n : \u2115} \u2026 momentF (f2LO e q) (fun x => x ^ n) Q2 = \u2211 i, e i ^ 2 * mellinMoment q (n + 1) i Q2`. ChargeConjugation.lean:367: `theorem mellinMoment_quarkAddAntiquark \u2026 {n : \u2115} \u2026`. The new proof just instantiates `(n := 0)` (MomentumSumRule.lean:97).",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Inclusive/MomentumSumRule.lean",
+   "fix": "Prove `momentF_f2LO_quarkAddAntiquark_pow (hq : \u2200 i, IntervalIntegrable (fun x => x ^ (n + 1) * f (.quark i) x Q2) volume 0 1) (hqbar : \u2026) (e) : momentF (f2LO e (quarkAddAntiquark f)) (fun x => x ^ n) Q2 = \u2211 i, e i ^ 2 * (mellinMoment f (n + 1) (.quark i) Q2 + mellinMoment f (n + 1) (.antiquark i) Q2)` with the same proof. Derive the weight-1 form, or use the general lemma directly at `n = 0` in the sum-rule corollaries.",
+   "issue": "`momentF_f2LO_quarkAddAntiquark_weight_one` is the `n = 0` case of a decomposition that holds for every weight: both `momentF_f2LO_pow` and `PDF.mellinMoment_quarkAddAntiquark` are already stated for arbitrary `n`. Fixing the weight at 1 means users who need higher OPE moments of F\u2082 would have to repeat the proof.",
+   "line": 91
+  }
+ ],
+ "head_sha": "54b46f002cd7dd9cc15bdc96b880579216d20319",
+ "merge_base_sha": "d1ea0ce91b16cfc02236523faed62cc7a83caaa6",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 567,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "8eeaddf0af4a8f3d4767de367a6d22b9864f9eed0538695e28b45b08293c5670",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261223T234651Z-567-generality-7ed76b",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-23T23:46:51Z",
+ "submitted_by": "wdconinc",
+ "summary": "The momentum-sum-rule lemmas take the full `SumRuleAssumptions` bundle (which also fixes every species' zeroth moment at all scales), but they only use its momentum field at one scale. The F\u2082 moment decomposition is also fixed at weight 1, though both lemmas it is built from hold for any weight `x^n`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/MomentSpace.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "c0b479f0ef91796b36b6809fa294132a5be5e586031d2d032b1d61f8fc19039a",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 136628,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 136628,
+  "cache_read_input_tokens": 632466,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4386,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4386,
+    "cache_read_input_tokens": 135552,
+    "input_tokens": 4,
+    "output_tokens": 2332,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5550,
+  "output_tokens_details": {
+   "thinking_tokens": 2717
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
