@@ -1,0 +1,185 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2084812000000003,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 57.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 122762,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 122762,
+    "cache_read_input_tokens": 507946,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1073,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1073,
+      "cache_read_input_tokens": 124999,
+      "input_tokens": 2,
+      "output_tokens": 3278,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6237,
+    "output_tokens_details": {
+     "thinking_tokens": 3064
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "aacc13fad2cd35b0b20c8849702031b3de9c8b72",
+ "cost_usd": 1.208481,
+ "dedupe_key": "eic/EpsilonEridani|572|b7914033425c0532bb9054bb638ab7b11a83f3ec|naming|claude-opus-5-5|30e3cfe49d22c07d|production|2",
+ "diff_blob": "c2547777d9f5c68f7530efd26c38748c3f4877abace34d89134367927414542e",
+ "diff_sha256": "c2547777d9f5c68f7530efd26c38748c3f4877abace34d89134367927414542e",
+ "duration_s": 57.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Every existing matrix file in the repo uses `namespace Matrix`, for example `Mathematics/Data/Matrix/Mul.lean:22`, `Mathematics/LinearAlgebra/Matrix/Trace.lean:31` and `Mathematics/LinearAlgebra/Matrix/Symmetric.lean:30`. The scoped instance lives at `Mathlib/LinearAlgebra/Matrix/Module.lean:40` (`scoped instance matrixModule`), with `smul_def`/`smul_apply` in the same namespace.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/Matrix/ColumnSums.lean",
+   "fix": "Put them in `namespace Matrix.Module`, next to Mathlib's `Matrix.Module.smul_apply`/`smul_def` for the scoped action, or in `namespace Matrix`. Drop the redundant `matrix_` infix: e.g. `Matrix.Module.sum_smul`, `Matrix.Module.sum_smul_of_one_vecMul_eq_one`, `Matrix.Module.sum_smul_fin_two`, `Matrix.Module.integral_smul_apply`, `Matrix.one_vecMul_one_add_smul_eq_one_iff`.",
+   "issue": "`matrix_smul_eq_mulVec`, `sum_matrix_smul`, `sum_matrix_smul_eq`, `one_vecMul_one_add_smul_eq_one_iff` and `integral_matrix_smul` all take a Mathlib `Matrix` as their first explicit argument, but they are declared as `EpsilonEridani.*`. So `Z.sum_smul \u2026` dot notation does not work, and the lemmas cannot be upstreamed without renaming. The same applies to `EpsilonEridani.QFT.QCD.EnergyMomentumTensor.sum_matrix_smul_fin_two` (Mixing.lean:51), a general `Fin 2` matrix-action fact.",
+   "line": 21
+  },
+  {
+   "evidence": "`upstream/mathlib/Mathlib/LinearAlgebra/Matrix/Action.lean:41`: `@[simp] lemma smul_eq_mulVec (A : Matrix n n R) (v : n \u2192 R) : A \u2022 v = A *\u1d65 v := rfl`",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/Matrix/ColumnSums.lean",
+   "fix": "Delete it and use `Matrix.smul_eq_mulVec`. If a separate lemma is really needed for the scoped `Matrix.Module` instance, name it `Matrix.Module.smul_eq_mulVec` and say in its docstring that it is for the scoped instance.",
+   "issue": "`@[simp] matrix_smul_eq_mulVec` copies the name and statement of Mathlib's `@[simp] Matrix.smul_eq_mulVec`, differing only by a `matrix_` prefix and the root namespace. The PR description itself says Mathlib's `Matrix.smul_eq_mulVec` provides this identity.",
+   "line": 33
+  },
+  {
+   "evidence": "The naming conventions say the word \"of\" separates hypotheses that disambiguate (`lt_of_le_of_ne`). ColumnSums.lean:38 `sum_matrix_smul \u2026 = \u2211 j, ((1 : n \u2192 R) \u1d65* Z) j \u2022 v j` against :45 `sum_matrix_smul_eq \u2026 (hZ : (1 : n \u2192 R) \u1d65* Z = 1)`. In Mixing.lean, `grep` finds `simplePoleMixingMatrix_def` and `sum_matrix_smul_of_one_vecMul_eq_one` nowhere.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/Matrix/ColumnSums.lean",
+   "fix": "Rename it to `\u2026sum_smul_of_one_vecMul_eq_one`, under the namespace from the first finding, following the Mathlib `C_of_A` rule. Make the PR description use the real names (`simplePoleMixingMatrix_apply` is the right suffix for the entrywise lemma).",
+   "issue": "`sum_matrix_smul_eq` tells the reader nothing beyond `sum_matrix_smul`, which is also an equation. It leaves out the key hypothesis `(1 : n \u2192 R) \u1d65* Z = 1`. The PR description calls this lemma `sum_matrix_smul_of_one_vecMul_eq_one` and calls the entry lemma `simplePoleMixingMatrix_def`, but the code has `sum_matrix_smul_eq` and `simplePoleMixingMatrix_apply`, so the description points readers to names that do not exist.",
+   "line": 45
+  }
+ ],
+ "head_sha": "b7914033425c0532bb9054bb638ab7b11a83f3ec",
+ "merge_base_sha": "aacc13fad2cd35b0b20c8849702031b3de9c8b72",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 572,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "26196b62c94ccd21449bd7fff8958335a8c9f085b11fc2ede16874b97f7ceeba",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "naming",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T090847Z-572-naming-dd56bb",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T09:08:47Z",
+ "submitted_by": "wdconinc",
+ "summary": "The general matrix-action lemmas sit in the root `EpsilonEridani` namespace, although they act on a Mathlib `Matrix` and the repo puts such lemmas under `namespace Matrix`. One name copies Mathlib's `Matrix.smul_eq_mulVec`, and one name hides its hypothesis and does not match the name given in the PR description.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor/Mixing.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/Matrix/ColumnSums.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/Matrix/Module.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Data/Matrix/Mul.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/Matrix/Module.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/Matrix/Action.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "ad6bd222090267646f1317bc57ab9eebe3342be0a1f3dc7df6b0991ddf72a12f",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 122762,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 122762,
+  "cache_read_input_tokens": 507946,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1073,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1073,
+    "cache_read_input_tokens": 124999,
+    "input_tokens": 2,
+    "output_tokens": 3278,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6237,
+  "output_tokens_details": {
+   "thinking_tokens": 3064
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
