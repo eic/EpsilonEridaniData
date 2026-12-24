@@ -1,0 +1,175 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7290324,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 53.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 67866,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 67866,
+    "cache_read_input_tokens": 327402,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 733,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 733,
+      "cache_read_input_tokens": 70443,
+      "input_tokens": 2,
+      "output_tokens": 2351,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6028,
+    "output_tokens_details": {
+     "thinking_tokens": 2912
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a2c07ae02e6cc80982e200edcf4a73c6e6d45607",
+ "cost_usd": 0.729032,
+ "dedupe_key": "eic/EpsilonEridani|600|2a9aacaafcabc59f88ad4791e76428fbee07a79a|generality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "43defd102aaa9555165696db580bebc5e023be62e46a5c02ccd3e2604aaf38ce",
+ "diff_sha256": "43defd102aaa9555165696db580bebc5e023be62e46a5c02ccd3e2604aaf38ce",
+ "duration_s": 53.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Grep of `upstream/TauCeti` for `bochnerMeasure.*withDensity` finds only the time-slice/Laplace-kernel lemmas, with no Lebesgue-density statement. The proof uses only `Real.fourierInv_eq_fourier_neg`, `integrable_fourier_of_posSemidef`, `integral_fourierAtom_withDensity_re_fourierInv` and `eq_bochnerMeasure`, all of which are stated for general `F`.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Wigner.lean",
+   "fix": "Add `TauCeti.bochnerMeasure_eq_withDensity_fourier_neg (hint : Integrable F) (hcont : Continuous F) (hpd : IsPositiveDefiniteSub F)` to a `namespace TauCeti` extensions module under `EpsilonEridani/Mathematics/Analysis/` (precedent: `PositiveDefinite/CondNegDefExtensions.lean`). Then make the GTMD lemma a one-line specialisation.",
+   "issue": "`bochnerMeasure_zeroSkewnessProfile` never uses the GTMD structure. Its statement and proof hold for any integrable, continuous, positive-definite `F : V \u2192 \u2102`: `bochnerMeasure F = volume.withDensity fun q => ENNReal.ofReal (\ud835\udcd5 F (-q)).re`. Proving it only for the zero-skewness profile leaves out the other consumer that already exists, the GPD profile in `GPD/ImpactParameter.lean`.",
+   "line": 391
+  },
+  {
+   "evidence": "Neither proof uses the GTMD structure. TauCeti has `isPositiveDefiniteSub_iff_fourier_nonneg` (`Fourier/Criterion.lean:118`), but grep finds no iff that includes integrability of `\ud835\udcd5 F` and the inversion clause; the only `continuous_and_isPositiveDefiniteSub_iff_*` hits are the Pontryagin-measure forms in `Bochner/LocallyCompactGroup.lean`.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Wigner.lean",
+   "fix": "Prove the general iff and its `Matrix.PosSemidef` variant in the same TauCeti-namespace extensions module. Derive both GTMD theorems from them by `wignerTransform_eq_fourier`.",
+   "issue": "`continuous_and_isPositiveDefiniteSub_zeroSkewnessProfile_iff` is the general L\u00b9 Bochner criterion `Integrable F \u2192 (Continuous F \u2227 IsPositiveDefiniteSub F \u2194 (\u2200 \u03be, 0 \u2264 \ud835\udcd5 F \u03be) \u2227 Integrable (\ud835\udcd5 F) \u2227 \ud835\udcd5\u207b (\ud835\udcd5 F) = F)`, specialised by renaming. Its kernel form (line 375) has the same problem.",
+   "line": 349
+  },
+  {
+   "evidence": "`Fourier/Criterion.lean:72`: `fourier_nonneg_of_isPositiveDefiniteSub (hc : Continuous F) (hp : IsPositiveDefiniteSub F) : \u2200 x, 0 \u2264 \ud835\udcd5 F x`. It needs no integrability, the same as `fourier_re_nonneg_of_posSemidef`.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Wigner.lean",
+   "fix": "Add `wignerTransform_nonneg (hcont) (hpd : TauCeti.IsPositiveDefiniteSub _) : 0 \u2264 wignerTransform W x kT bT`. Derive `wigner_nonneg` from it via `Complex.nonneg_iff`, and use it in the iff's forward direction.",
+   "issue": "`wigner_nonneg` concludes only `0 \u2264 wigner W x kT bT`, the real part. From the same hypotheses, `TauCeti.fourier_nonneg_of_isPositiveDefiniteSub` gives the stronger `0 \u2264 wignerTransform W x kT bT` in `ComplexOrder`. The forward direction of the iff (line 361) re-derives that inline instead of citing a lemma. The hypothesis form also differs from its neighbours: `wigner_nonneg` takes the `Matrix.PosSemidef` kernel, while `integrable_wignerTransform`, `integrable_wigner` and `bochnerMeasure_zeroSkewnessProfile` take `IsPositiveDefiniteSub`.",
+   "line": 321
+  }
+ ],
+ "head_sha": "2a9aacaafcabc59f88ad4791e76428fbee07a79a",
+ "merge_base_sha": "d29d8e30eee65fad5bea31a55d89097917f70428",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 600,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "c47e878f346d77e4468424819a78158505c1dc93c8e9577614ddabbec6bfc2e6",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T170926Z-600-generality-97faf4",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T17:09:26Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two results with nothing GTMD-specific in them, the L\u00b9 Bochner criterion with its inversion clause and the density of the Bochner measure, are proved only for `zeroSkewnessProfile W x kT` instead of once for any `F : V \u2192 \u2102`. `wigner_nonneg` concludes only real-part non-negativity, although its hypotheses give the stronger complex `0 \u2264 wignerTransform`, which the iff reproves inline.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/ImpactParameter.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Bochner",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3e3b5297aff2d7c6948b201b2e0314aa1f92e58922ac8719fe2eb2e1b7e29122",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 67866,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 67866,
+  "cache_read_input_tokens": 327402,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 733,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 733,
+    "cache_read_input_tokens": 70443,
+    "input_tokens": 2,
+    "output_tokens": 2351,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6028,
+  "output_tokens_details": {
+   "thinking_tokens": 2912
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
