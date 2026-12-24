@@ -1,0 +1,179 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6145231999999999,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 63.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 55734,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 55734,
+    "cache_read_input_tokens": 131196,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4085,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4085,
+      "cache_read_input_tokens": 54959,
+      "input_tokens": 2,
+      "output_tokens": 3997,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7119,
+    "output_tokens_details": {
+     "thinking_tokens": 3597
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "016f7cf82026571eea9d117153558501a1019ce7",
+ "cost_usd": 0.614523,
+ "dedupe_key": "eic/EpsilonEridani|606|b0ac5740ff6c6c10172eb9619620c25b53d77359|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "6c53f146f6f6960cafd3bb4e1ef669bbce766d50e14cac9e21b05016cb11375e",
+ "diff_sha256": "6c53f146f6f6960cafd3bb4e1ef669bbce766d50e14cac9e21b05016cb11375e",
+ "duration_s": 63.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`hmap` at lines 118\u2013121, `hpair` at 115\u2013126 and `hmass` at 143\u2013147 are each proved in place with `simp only [AffineMap.lineMap_apply_module, map_add, map_smul, \u2026]`. No existing lineMap lemma for Minkowski products: grep finds only the new `norm_spatialPart_lineMap_*`.",
+   "file": "EpsilonEridani/Relativity/Tensors/RealTensor/Vector/AngularAverage.lean",
+   "fix": "Move `minkowskiProduct_lineMap_left` and `minkowskiProduct_lineMap_self` into MinkowskiProductExtensions.lean, and state the Feynman pairing as its own lemma before the averaging theorem.",
+   "issue": "Reusable Minkowski facts are buried as local `have`s: `hmap` (\u27ealineMap p q t, k\u27eb\u2098 = lineMap \u27eap,k\u27eb\u2098 \u27eaq,k\u27eb\u2098 t), `hmass` (expansion of \u27ealineMap p q t, lineMap p q t\u27eb\u2098) and `hpair` (the Feynman-parameter identity for photon denominators, which is the step the module docstring names).",
+   "line": 115
+  },
+  {
+   "evidence": "NullCoefficient.lean:61\u201371: `simp only [f, minkowskiProduct_eq_timeComponent_spatialPart, \u2026]` followed by `simpa only [minkowskiProduct_eq_timeComponent_spatialPart, timeComponent_ofTimeAndSpatial_eq, spatialPart_ofTimeAndSpatial_eq, mul_one] using mul_ne_zero \u2026`. AngularAverage.lean:129\u2013133 repeats the same `simp only` before `fun_prop`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/NullCoefficient.lean",
+   "fix": "Add a `@[fun_prop]` continuity lemma for `fun u => \u27eap, ofTimeAndSpatial 1 u\u27eb\u2098` (and for the `lineMap` variant). Prove `hf` and `hc` with `fun_prop` plus the nonvanishing lemma, without the unfold/`simpa` round-trip.",
+   "issue": "To prove continuity of n \u21a6 \u27eap, ofTimeAndSpatial 1 n\u27eb\u2098, the proof unfolds Minkowski products into components so `fun_prop` can run, then uses an unfolding-heavy `simpa` to fold `minkowskiProduct_ofTimeAndSpatial_one_ne_zero` back into the unfolded shape. The same unfolding appears again in `hc` (AngularAverage.lean:128\u2013133) and before at Interference.lean:154.",
+   "line": 61
+  },
+  {
+   "evidence": "Profile.lean:31 hypothesis `(hf : Continuous f)`. AngularAverage.lean:52 `let f (s : \u211d) := ((a - min s r) ^ 2)\u207b\u00b9` has no comment.",
+   "file": "EpsilonEridani/Relativity/Tensors/RealTensor/Vector/AngularAverage.lean",
+   "fix": "Add a comment explaining the clamp. Better: weaken `average_inner_toSphere_three` to `ContinuousOn f (Icc (-\u2016z\u2016) \u2016z\u2016)`, if PhyslibAlpha's `sphereIntegral_dir` permits it, so the clamp is unnecessary.",
+   "issue": "Nothing explains the clamped integrand `f s := ((a - min s r)^2)\u207b\u00b9` or the later `min_eq_left` rewrites (lines 57\u201363, 74\u201376). It exists only because `average_inner_toSphere_three` requires `Continuous f` on all of \u211d, while (a - s)^2 vanishes at s = a > r.",
+   "line": 52
+  },
+  {
+   "evidence": "Lines 462\u2013464: `ext \u03bc; simp only [AffineMap.lineMap_apply_module, apply_add, apply_smul, Lorentz.Vector.neg_apply, mul_neg, neg_add]`. The same `simpa only [spatialPart_neg, norm_neg, timeComponent_neg]` appears at MinkowskiProductExtensions.lean:459, :460 and AngularAverage.lean:97.",
+   "file": "EpsilonEridani/Relativity/Tensors/RealTensor/Vector/MinkowskiProductExtensions.lean",
+   "fix": "Prove `hflip` at module level (e.g. `simp [AffineMap.lineMap_apply_module, smul_neg, neg_add]`) without `ext`. Factor one lemma that turns `\u2016p.spatialPart\u2016 < -p.timeComponent` into the future condition for `-p`, and reuse it.",
+   "issue": "`hflip` (lineMap (-p) (-q) t = -lineMap p q t) is a pure module identity but is proved component by component with `ext \u03bc` and Lorentz-vector component lemmas. The past-to-future reduction via `simpa only [spatialPart_neg, norm_neg, timeComponent_neg]` is repeated three times (lines 459\u2013460 and AngularAverage.lean:96\u201397).",
+   "line": 461
+  },
+  {
+   "evidence": "Reciprocal.lean:43\u201345: `have hpow := integral_zpow (a := a) (b := b) (n := -2) \u2026; norm_num [zpow_neg, div_neg, neg_sub] at hpow; exact hpow`.",
+   "file": "EpsilonEridani/Mathematics/Analysis/SpecialFunctions/Integrals/Reciprocal.lean",
+   "fix": "Use `rw [integral_zpow \u2026]` followed by a closing `simp`/`ring`, or `convert \u2026 using 2 <;> simp [zpow_neg]`, so the expected shape is explicit.",
+   "issue": "`norm_num [zpow_neg, div_neg, neg_sub] at hpow; exact hpow` only works if `norm_num` reshapes `integral_zpow`'s statement (integrand x^(-2), RHS (b^(-1) - a^(-1))/(-1)) into exactly `(x^2)\u207b\u00b9` and `a\u207b\u00b9 - b\u207b\u00b9`. This breaks easily if simp-normal forms change.",
+   "line": 43
+  }
+ ],
+ "head_sha": "b0ac5740ff6c6c10172eb9619620c25b53d77359",
+ "merge_base_sha": "016f7cf82026571eea9d117153558501a1019ce7",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 606,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "4028dbc6ff43a521908394030a8425dcc59130e080c7b6e97e0b165bf457996a",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T193636Z-606-proof-quality-f5f536",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T19:36:36Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are reasonably structured, but the key Minkowski facts along a segment (linearity, square, Feynman pairing) and a continuity fact used in several places are buried in local `have`s or re-derived by unfolding. The `min` workaround that lets the sphere-average lemma apply has no comment.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "eca08860ed05440f50f5df6b718e9ed2ca9a805e2435380907c8405694cbf247",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 55734,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 55734,
+  "cache_read_input_tokens": 131196,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4085,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4085,
+    "cache_read_input_tokens": 54959,
+    "input_tokens": 2,
+    "output_tokens": 3997,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7119,
+  "output_tokens_details": {
+   "thinking_tokens": 3597
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
