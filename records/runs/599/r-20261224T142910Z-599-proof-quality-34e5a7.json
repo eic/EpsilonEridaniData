@@ -1,0 +1,155 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0495066,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 49.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 114382,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 114382,
+    "cache_read_input_tokens": 144033,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 896,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 896,
+      "cache_read_input_tokens": 116796,
+      "input_tokens": 2,
+      "output_tokens": 2275,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5281,
+    "output_tokens_details": {
+     "thinking_tokens": 2834
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "5a6d960a978d379fb8532522526278e4f0f2e6d2",
+ "cost_usd": 1.049507,
+ "dedupe_key": "eic/EpsilonEridani|599|af276ee9390239c5393e8415ffc77f8a3d8b243c|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "ab968ce885950b263375fddae9d0e126b460cb973f58c1bb0dc1fd7a58fcecbc",
+ "diff_sha256": "ab968ce885950b263375fddae9d0e126b460cb973f58c1bb0dc1fd7a58fcecbc",
+ "duration_s": 49.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`private def totalEnergy (m\u2081 m\u2082 r : \u211d) : \u211d := radialEnergy m\u2081 r + radialEnergy m\u2082 r`; `exact strictMonoOn_sqrt_add_sqrt_sq m\u2081 m\u2082 (le_rfl : (0 : \u211d) \u2264 0) hr.le hr`; `\u27e8twoBodyMomentum M m\u2081 m\u2082, twoBodyMomentum_pos h\u2081 h\u2082 hM, sqrt_add_sqrt_twoBodyMomentum_eq h\u2081 h\u2082 hM\u27e9`.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/PhaseSpace/TwoBody.lean",
+   "fix": "Remove the private wrappers and state the local lemmas on `fun r => \u221a(m\u2081^2+r^2)+\u221a(m\u2082^2+r^2)` directly. Otherwise, add `radialEnergy_def`/`totalEnergy_def` lemmas and `rw` with them before applying the public lemmas.",
+   "issue": "Private `radialEnergy`/`totalEnergy` have no unfolding lemma. Proofs use lemmas about the raw sqrt expression as if they were about the wrappers, relying on definitional unfolding: `hasDerivAt_radialEnergy := hasDerivAt_sqrt_add_sq \u2026`; `totalEnergy_mem_Ioi` closes with `exact strictMonoOn_sqrt_add_sqrt_sq \u2026`; `image_totalEnergy_Ioi` passes `sqrt_add_sqrt_twoBodyMomentum_eq` as `totalEnergy m\u2081 m\u2082 _ = M`; `lintegral_radialWeight` uses `(strictMonoOn_sqrt_add_sqrt_sq m\u2081 m\u2082).mono \u2026 |>.injOn` as `InjOn (totalEnergy m\u2081 m\u2082)`, `hp := twoBodyMomentum_sqrt_add_sqrt h\u2081 h\u2082 hr` at `totalEnergy`, and `(hasDerivAt_radialEnergy m\u2081 hr).add \u2026` as the derivative of `totalEnergy m\u2081 m\u2082`.",
+   "line": 45
+  },
+  {
+   "evidence": "In `twoBodyMomentum_sqrt_add_sqrt`: `have hM : m\u2081 + m\u2082 < \u221a(m\u2081 ^ 2 + r ^ 2) + \u221a(m\u2082 ^ 2 + r ^ 2) := by simpa only [...] using hmono (le_rfl \u2026) hr.le hr`. Privately: `totalEnergy_mem_Ioi \u2026 := by rw [\u2190 totalEnergy_zero h\u2081 h\u2082]; exact strictMonoOn_sqrt_add_sqrt_sq \u2026`.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/TwoBody.lean",
+   "fix": "Add one public lemma in TwoBody.lean, e.g. `add_lt_sqrt_add_sqrt (h\u2081 h\u2082) (hr : 0 < r)`. Use it in `twoBodyMomentum_sqrt_add_sqrt` and `image_totalEnergy_Ioi`, and delete `totalEnergy_zero`/`totalEnergy_mem_Ioi`.",
+   "issue": "The threshold fact `m\u2081 + m\u2082 < \u221a(m\u2081\u00b2+r\u00b2) + \u221a(m\u2082\u00b2+r\u00b2)` for `0 < r` is proved twice: inline in `twoBodyMomentum_sqrt_add_sqrt` (a `simpa only [zero_pow \u2026, Real.sqrt_sq h\u2081, \u2026]` applied to `hmono`), and again in PhaseSpace/TwoBody.lean as `totalEnergy_zero` + `totalEnergy_mem_Ioi`.",
+   "line": 0
+  },
+  {
+   "evidence": "Both sites: `simp only [twoBodyMomentum_def, kallen_def]` then `fun_prop`. Grep for `measurable_twoBodyMomentum|continuous_twoBodyMomentum` in the repo finds nothing.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/PhaseSpace/TwoBody.lean",
+   "fix": "Add `@[fun_prop] theorem measurable_twoBodyMomentum (m\u2081 m\u2082) : Measurable (twoBodyMomentum \u00b7 m\u2081 m\u2082)` (or a continuity version) in TwoBody.lean. Then both sites become plain `fun_prop`.",
+   "issue": "Measurability of `twoBodyMomentum` is reproved inline twice by unfolding `twoBodyMomentum_def` and `kallen_def`: in `measurable_twoBodyRestMomenta` and in `hcoeff` inside `setLIntegral_Ioi_lintegral_twoBodyRestMeasure`.",
+   "line": 0
+  }
+ ],
+ "head_sha": "af276ee9390239c5393e8415ffc77f8a3d8b243c",
+ "merge_base_sha": "5a6d960a978d379fb8532522526278e4f0f2e6d2",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 599,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "9114811a599272f1158f676401adb1b78c459f5eba106c1d649e24616f30d6fb",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T142910Z-599-proof-quality-34e5a7",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T14:29:10Z",
+ "submitted_by": "wdconinc",
+ "summary": "The private `radialEnergy`/`totalEnergy` wrappers are matched to public lemmas stated on the raw `\u221a(m\u2081\u00b2+r\u00b2)+\u221a(m\u2082\u00b2+r\u00b2)` form only through undocumented definitional unfolding. The threshold inequality and the measurability of `twoBodyMomentum` are each proved twice instead of once in a reusable lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 3,
+  "trace_truncated": false
+ },
+ "transcript_blob": "2adc71840b249f7a6e0df7dfaf2a0fa39ca2c38b5c0ff2d0e806e87cdfd58480",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 114382,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 114382,
+  "cache_read_input_tokens": 144033,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 896,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 896,
+    "cache_read_input_tokens": 116796,
+    "input_tokens": 2,
+    "output_tokens": 2275,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5281,
+  "output_tokens_details": {
+   "thinking_tokens": 2834
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
