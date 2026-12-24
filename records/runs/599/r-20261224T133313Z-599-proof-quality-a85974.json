@@ -1,0 +1,157 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.988434,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 45.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 109003,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 109003,
+    "cache_read_input_tokens": 136030,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 799,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 799,
+      "cache_read_input_tokens": 111514,
+      "input_tokens": 2,
+      "output_tokens": 2269,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4459,
+    "output_tokens_details": {
+     "thinking_tokens": 2176
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "5a6d960a978d379fb8532522526278e4f0f2e6d2",
+ "cost_usd": 0.988434,
+ "dedupe_key": "eic/EpsilonEridani|599|8517081f1c42769687fe6f62d2264decb632e407|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "0ca591856f97423d3078cfe1beaf6ed53264be05518c34972a5b462d9d442691",
+ "diff_sha256": "0ca591856f97423d3078cfe1beaf6ed53264be05518c34972a5b462d9d442691",
+ "duration_s": 45.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib `lintegral_smul_measure` (Lebesgue/Basic.lean:427) gives `\u222b\u207b a, f a \u2202c \u2022 \u03bc = c \u2022 \u222b\u207b a, f a \u2202\u03bc`, but the theorem states `ENNReal.ofReal \u2026 * \u222b\u207b \u2026`.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/PhaseSpace/TwoBody.lean",
+   "fix": "Add `smul_eq_mul` to the preceding `rw` (or finish with `rw [smul_eq_mul]`) instead of `rfl`.",
+   "issue": "The closing `rfl` of `lintegral_twoBodyRestMeasure_eq_lintegral_toSphere` turns `c \u2022 \u222b\u207b \u2026` into the stated `c * \u222b\u207b \u2026` only through the definitional equality of `\u2022` and `*` on \u211d\u22650\u221e.",
+   "line": 170
+  },
+  {
+   "evidence": "grep `measurable_prodMk_left` gives hits at lines 152, 168, 240, 266.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/PhaseSpace/TwoBody.lean",
+   "fix": "Add a `@[fun_prop]` lemma `measurable_twoBodyRestMomenta_right (M m\u2081 m\u2082) : Measurable (twoBodyRestMomenta M m\u2081 m\u2082)` and use it at all four sites.",
+   "issue": "`Measurable (twoBodyRestMomenta M m\u2081 m\u2082)` is rebuilt inline as `(measurable_twoBodyRestMomenta m\u2081 m\u2082).comp measurable_prodMk_left` four times: lines 152, 168, 240, 266. Each copy depends on unification through the `x.1`/`x.2` lambda.",
+   "line": 152
+  },
+  {
+   "evidence": "grep `smul_apply, smul_eq_mul` matches lines 154 and 267, each followed by the same `map_apply`/`preimage_univ` steps.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/PhaseSpace/TwoBody.lean",
+   "fix": "State `twoBodyRestMeasure_apply_univ (hM : m\u2081 + m\u2082 < M) : twoBodyRestMeasure M m\u2081 m\u2082 univ = ENNReal.ofReal (\u2026) * (volume).toSphere univ` once and use it in both proofs.",
+   "issue": "The total-mass computation `rw [smul_apply, smul_eq_mul, Measure.map_apply hm MeasurableSet.univ, preimage_univ]` is written out in both the `IsFiniteMeasure` instance (line 154) and `twoBodyRestMeasure_zero_zero_univ` (line 267).",
+   "line": 154
+  },
+  {
+   "evidence": "Line 97 is the only place this threshold identity appears, and it is buried inside the `simpa` call.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/PhaseSpace/TwoBody.lean",
+   "fix": "Add a private lemma `totalEnergy_zero (h\u2081 h\u2082) : totalEnergy m\u2081 m\u2082 0 = m\u2081 + m\u2082` and prove membership with `by simpa [totalEnergy_zero h\u2081 h\u2082] using h` or `(totalEnergy_zero h\u2081 h\u2082) \u25b8 h`.",
+   "issue": "`simpa [totalEnergy, radialEnergy, Real.sqrt_sq, h\u2081, h\u2082] using h` unfolds both private definitions and depends on `sqrt_sq` firing under side conditions. The fact it needs, `totalEnergy m\u2081 m\u2082 0 = m\u2081 + m\u2082`, is never stated.",
+   "line": 97
+  }
+ ],
+ "head_sha": "8517081f1c42769687fe6f62d2264decb632e407",
+ "merge_base_sha": "5a6d960a978d379fb8532522526278e4f0f2e6d2",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 599,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "74020a59ad6259a550b97929b9b18810668e97e04e2100416714b4348af26eb7",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T133313Z-599-proof-quality-a85974",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T13:33:13Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs rely on one undocumented `\u2022`/`*` definitional equality and repeat the same measurability and total-mass reasoning in several places instead of stating it once as a lemma. One `simpa` also hides the fact `totalEnergy m\u2081 m\u2082 0 = m\u2081 + m\u2082` behind unfolding.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Kinematics/PhaseSpace/TwoBody.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 2,
+  "trace_truncated": false
+ },
+ "transcript_blob": "c2bcc73182c54320d8ed8f2a5df2aef81c2ea5f03e7d111fa8779772bea1900e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 109003,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 109003,
+  "cache_read_input_tokens": 136030,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 799,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 799,
+    "cache_read_input_tokens": 111514,
+    "input_tokens": 2,
+    "output_tokens": 2269,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4459,
+  "output_tokens_details": {
+   "thinking_tokens": 2176
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
