@@ -1,0 +1,165 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.3431584,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 42.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 29435,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 29435,
+    "cache_read_input_tokens": 119292,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1432,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1432,
+      "cache_read_input_tokens": 31313,
+      "input_tokens": 2,
+      "output_tokens": 2442,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4189,
+    "output_tokens_details": {
+     "thinking_tokens": 1448
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "9185fe68defca8c50019495a5afafaf477c40906",
+ "cost_usd": 0.343158,
+ "dedupe_key": "eic/EpsilonEridani|564|e66cc9a4c9be2bcaf5ac0932bea4f68bacceabf4|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "fc47d0fe90336292d0999d2793db5724c7dc5345cbe25f3eed1d40dcf06a5be8",
+ "diff_sha256": "fc47d0fe90336292d0999d2793db5724c7dc5345cbe25f3eed1d40dcf06a5be8",
+ "duration_s": 42.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep `let \u03b9 : (C \u2243\u2097\u1d62[\u2102] C) \u2192* (C \u2192L[\u2102] C)` hits LocalOperator.lean:89 and :118, each followed by the same `map_one'`/`map_mul'` proofs and the same `simp only ... at` step; grep of the Mathlib source finds no existing monoid hom of this kind.",
+   "file": "EpsilonEridani/QFT/Lattice/Moments/LocalOperator.lean",
+   "fix": "Make `\u03b9` a single (private) definition with a simp lemma `\u03b9 e z = e z`. Better still, state the isometry-representation versions of `iterate_covariantDerivAlong_smul` and `iteratedDeriv_map_apply_add_smul_zero_eq_iterate_covariantDerivAlong` once and use them in both proofs.",
+   "issue": "The monoid hom `\u03b9 : (C \u2243\u2097\u1d62[\u2102] C) \u2192* (C \u2192L[\u2102] C)`, its `h\u03b9 := rfl`, and the `simp only [covariantDerivAlong_comp _ \u03c1 a n \u03b9 h\u03b9, ...] at \u2026` transfer step are copied verbatim at line 89 (`localCovariantBilinear_gaugeLink_smul`) and line 118 (`iteratedDeriv_quarkBilocal_zero_eq_localCovariantBilinear`).",
+   "line": 89
+  },
+  {
+   "evidence": "grep `comp_deriv f t` hits Derivative.lean:131 and :168; grep `unitsEquiv \u2102 C` hits :126 and :163, with identical `simpa only [e, Function.comp_def, ContinuousLinearEquiv.restrictScalars_apply, ContinuousLinearEquiv.unitsEquiv_apply, MonoidHom.coe_toHomUnits]` lists.",
+   "file": "EpsilonEridani/Particles/Parton/TMD/GaugeLink/Derivative.lean",
+   "fix": "Add a lemma such as `deriv_map_apply (g : G) (f : \u211d \u2192 C) (t : \u211d) : deriv (fun s => \u03c1 g (f s)) t = \u03c1 g (deriv f t)` and use it in both `deriv_map_apply_add_smul_eq_map_covariantDerivAlong` and `covariantDerivAlong_smul`.",
+   "issue": "The fact `deriv (fun s => \u03c1 g (f s)) t = \u03c1 g (deriv f t)` (holds without differentiability because `\u03c1 g` is invertible) is proved twice inline: lines 126-131 with `g = W x (x + t \u2022 v)` and lines 163-168 with `g = \u03a9 (x + t \u2022 v)`. Both use the same `unitsEquiv`/`restrictScalars`/`comp_deriv` `simpa`, which leans heavily on unfolding.",
+   "line": 126
+  },
+  {
+   "evidence": "Derivative.lean:172-173; `smul_apply` at Basic.lean:216 gives `(\u03a9 \u2022 W) x y = \u03a9 x * W x y * (\u03a9 y)\u207b\u00b9`, and the analogous transport lemmas at Basic.lean:192-199 live in Basic.",
+   "file": "EpsilonEridani/Particles/Parton/TMD/GaugeLink/Derivative.lean",
+   "fix": "State it as a lemma in GaugeLink/Basic.lean next to `smul_apply` / `map_apply_map_apply_add_smul` (e.g. `map_smul_apply_map_apply`), proved with `simp [\u2190 mul_apply_eq_comp, \u2190 map_mul, smul_apply, mul_assoc]` or `group` after `\u2190 map_mul`, and cite it here.",
+   "issue": "The pointwise cancellation `\u03c1 (\u03a9 x * W x y * (\u03a9 y)\u207b\u00b9) (\u03c1 (\u03a9 y) z) = \u03c1 (\u03a9 x) (\u03c1 (W x y) z)` is closed by a nine-step rewrite chain (`\u2190 mul_apply_eq_comp, \u2190 map_mul, smul_apply, mul_assoc, mul_assoc, inv_mul_cancel, mul_one, map_mul, mul_apply_eq_comp`). It depends on the exact association order and breaks easily.",
+   "line": 172
+  }
+ ],
+ "head_sha": "e66cc9a4c9be2bcaf5ac0932bea4f68bacceabf4",
+ "merge_base_sha": "57bb435a805c59b12f22cd1830af4a010304f30a",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 564,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "9da1992e60ada1c0fb978bc22fa3b86bbcdabdcb8ae4a3f40f1d682269409ae6",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T003638Z-564-proof-quality-ddb2cc",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T00:36:38Z",
+ "submitted_by": "veprbl",
+ "summary": "The proofs are mostly readable, but two blocks of reasoning are copied verbatim instead of being factored out as lemmas, and the gauge-cancellation step is a long, brittle rewrite chain.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/TMD/GaugeLink/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "c8a1293cc7886703bf930beec5a377f37c4703a4246eb349ebdc364aa1c91cc2",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 29435,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 29435,
+  "cache_read_input_tokens": 119292,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1432,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1432,
+    "cache_read_input_tokens": 31313,
+    "input_tokens": 2,
+    "output_tokens": 2442,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4189,
+  "output_tokens_details": {
+   "thinking_tokens": 1448
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
