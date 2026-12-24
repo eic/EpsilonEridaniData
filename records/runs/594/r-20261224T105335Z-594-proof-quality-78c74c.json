@@ -1,0 +1,165 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.4962804,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 37.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 48478,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 48478,
+    "cache_read_input_tokens": 165442,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 5051,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 5051,
+      "cache_read_input_tokens": 46737,
+      "input_tokens": 4,
+      "output_tokens": 1404,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 3766,
+    "output_tokens_details": {
+     "thinking_tokens": 1607
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "731bb29107edfc9aecf772e901cbe81f325b5f3c",
+ "cost_usd": 0.49628,
+ "dedupe_key": "eic/EpsilonEridani|594|21bc3356151fe2e6ea92a4772c4d8067a5bb879a|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "48f5f8370161de0dffcaf1dff4475f7c0abd675a0ae7ad51e64d110fceded81b",
+ "diff_sha256": "48f5f8370161de0dffcaf1dff4475f7c0abd675a0ae7ad51e64d110fceded81b",
+ "duration_s": 37.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 376-378. `flavorBlindMatrix_mulVec_quark` carries `@[simp]` (SingletDecomposition.lean:490), as does `loMatchingMatrix_mulVec_gluon` in this diff.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/HeavyQuarkMatching.lean",
+   "fix": "Use `simpa [momentRhs_eq_smul_mulVec, h\u03b3, hm, loMatchingMatrix_mulVec_quark_of_notMem_range e v hh] using hG (quark h) \u03c4m`. `flavorBlindMatrix_mulVec_quark` and `loMatchingMatrix_mulVec_gluon` are already `@[simp]`, so simp handles the rest.",
+   "issue": "`hasDerivAt_apply_quark_of_notMem_range` is closed by a 10-step `rwa` chain (`momentRhs_eq_smul_mulVec, h\u03b3, hm, Pi.smul_apply, flavorBlindMatrix_mulVec_quark, \u2026, mul_zero, zero_add, smul_eq_mul`). This is the brittle named-lemma chain the rubric warns about, and it breaks if any intermediate form changes.",
+   "line": 376
+  },
+  {
+   "evidence": "Lines 387-389 match lines 376-378 except for `flavorBlindMatrix_mulVec_antiquark` and `loMatchingMatrix_mulVec_antiquark_of_notMem_range`.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/HeavyQuarkMatching.lean",
+   "fix": "Use the same `simpa [...] using hG (antiquark h) \u03c4m` form. Or prove a common lemma for any `s` with `s \u2209 Set.range (Species.map e)` and the flavour-blind row, and derive both theorems from it.",
+   "issue": "`hasDerivAt_apply_antiquark_of_notMem_range` repeats the same 10-step `rwa` chain, changing only the quark/antiquark lemma names.",
+   "line": 387
+  },
+  {
+   "evidence": "grep `simpa \\[(Matrix\\.)?vecMul, dotProduct\\] using hcol`: MomentSpace.lean:464 and :575, HeavyQuarkMatching.lean:348 and :350.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/MomentSpace.lean",
+   "fix": "Add one lemma to MomentSpace.lean, e.g. `one_vecMul_gamma_eq_zero_of_sum_eq_zero`, saying vanishing column sums make `1` a left null vector. Use it in `one_vecMul_momentEvolution`, `sumRule_conserved`, and both `hw`/`hw'` in `IsMomentSolution.sum_eq_sum_of_eq_loMatchingMatrix_mulVec`.",
+   "issue": "The step from `hcol : \u2200 j, \u2211 i, S.gamma N i j = 0` to `1 \u1d65* S.gamma N = 0` is written out by hand with `funext fun j => by simpa [vecMul, dotProduct] using hcol j` in four places. That hides a reusable fact.",
+   "line": 575
+  }
+ ],
+ "head_sha": "21bc3356151fe2e6ea92a4772c4d8067a5bb879a",
+ "merge_base_sha": "731bb29107edfc9aecf772e901cbe81f325b5f3c",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 594,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "933f3e24f88ec7bbfb564148eb7a6d4240fe710fec3b6441d1b4281af5ae3e56",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T105335Z-594-proof-quality-78c74c",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T10:53:35Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are mostly robust, but the two heavy-quark generation theorems each close with a 10-step `rwa` chain of named lemmas, nearly copied between them. The column-sum to left-null-vector step is now hand-rolled in four places instead of being one lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Matrix",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/SingletDecomposition.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/HeavyQuarkMatching.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "8a075b0a02ac7d172c2c7a0cd286b117b09279543c2758524e0e60afdf04d7ae",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 48478,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 48478,
+  "cache_read_input_tokens": 165442,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5051,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 5051,
+    "cache_read_input_tokens": 46737,
+    "input_tokens": 4,
+    "output_tokens": 1404,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 3766,
+  "output_tokens_details": {
+   "thinking_tokens": 1607
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
