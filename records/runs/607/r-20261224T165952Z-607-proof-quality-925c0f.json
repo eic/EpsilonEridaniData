@@ -1,0 +1,170 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5433928,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 71.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 44188,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 44188,
+    "cache_read_input_tokens": 188404,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4072,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4072,
+      "cache_read_input_tokens": 43426,
+      "input_tokens": 2,
+      "output_tokens": 2231,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7608,
+    "output_tokens_details": {
+     "thinking_tokens": 4377
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "016f7cf82026571eea9d117153558501a1019ce7",
+ "cost_usd": 0.543393,
+ "dedupe_key": "eic/EpsilonEridani|607|be953a37544366989dcb09ce89fc58d1e9043a08|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "1273f39bb2d5effa6240ada74ee4f902d4106f651accb1afafb49a0be2d4ada1",
+ "diff_sha256": "1273f39bb2d5effa6240ada74ee4f902d4106f651accb1afafb49a0be2d4ada1",
+ "duration_s": 71.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 156\u2013168 use `exists_isSpanningForest_superset`, `hcard`, `eq_of_subset_of_ncard_le` and `hSU'`; nothing there depends on matrices.",
+   "file": "EpsilonEridani/Mathematics/Graph/FundamentalCycleMatrix.lean",
+   "fix": "Pull out the cardinality fact as its own graph theorem (e.g. `IsSpanningForest.of_isForest_of_ncard_sdiff_eq`) and split the result into `isUnit_det_submatrix_fundamentalCycleMatrix` and `det_submatrix_fundamentalCycleMatrix_eq_zero`.",
+   "issue": "`det_submatrix_fundamentalCycleMatrix` runs about 60 lines (106\u2013168). Its zero branch re-proves inline that a forest S inside E(G) whose complement is the same size as the complement of a spanning forest is spanning (lines ~150\u2013168). The two independent halves of the conclusion share one proof.",
+   "line": 106
+  },
+  {
+   "evidence": "`dsimp only` followed by `let S := E(G) \\ range (Subtype.val \u2218 f)` repeats line 110; `let C := \u2026` at lines 64 and 70 is the same duplication.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/FirstSymanzik/Determinant.lean",
+   "fix": "Write the terms out in the statements, or make `C`/`S` named definitions with simp lemmas, then rewrite the summand explicitly instead of relying on `exact`.",
+   "issue": "Statements bind `let S`/`let C` (FundamentalCycleMatrix.lean:110; Determinant.lean:48, 64), so each proof unfolds them with `dsimp only` and declares the same `let` again (FundamentalCycleMatrix.lean:113\u2013114; Determinant.lean:69\u201370). `exact loopMatrix_minor_term \u2026` matches the Cauchy\u2013Binet summand only because Lean silently unfolds these bindings, with no comment saying so.",
+   "line": 146
+  },
+  {
+   "evidence": "`rw [cycleSpace_def, LinearMap.mem_ker, map_sub, transpose_signedIncMatrix_mulVecLin_single, hboundary, sub_self]`; `rw [hcompl, ncard_range_of_injective \u2026, Nat.card_congr r, Nat.card_coe_set_eq, ncard_sdiff_eq_of_isSpanningForest hT hU]`.",
+   "file": "EpsilonEridani/Mathematics/Graph/FundamentalCycleMatrix.lean",
+   "fix": "Use `simp [cycleSpace_def, transpose_signedIncMatrix_mulVecLin_single, hboundary]` for `hz`; for `hcard`/`hk`, write one lemma for the size of `E(G) \\ range (Subtype.val \u2218 f)` and finish with `simp`/`omega`.",
+   "issue": "Long named-lemma `rw` chains break on upstream renames: `hz` (line 52, six rewrites), `hcard` (line 159, five lemmas), and `hk` in Determinant.lean:132 repeats the pattern.",
+   "line": 52
+  }
+ ],
+ "head_sha": "be953a37544366989dcb09ce89fc58d1e9043a08",
+ "merge_base_sha": "016f7cf82026571eea9d117153558501a1019ce7",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 607,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "21db5095b155778e884d6ab10eecf00af79b95333b7691519c527f777cc88939",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T165952Z-607-proof-quality-925c0f",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T16:59:52Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are hard to follow: the minor-criterion theorem runs about 60 lines and re-proves a reusable spanning-forest fact inline, `let` bindings in theorem statements force unfold-and-redeclare steps plus one undocumented definitional match, and several long named-lemma rewrite chains will break on upstream renames.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "bc70100c6d11d3ca1edb5b8abdff62e7375ad8393e78ea93ed4b9ae94cb36feb",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 44188,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 44188,
+  "cache_read_input_tokens": 188404,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4072,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4072,
+    "cache_read_input_tokens": 43426,
+    "input_tokens": 2,
+    "output_tokens": 2231,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7608,
+  "output_tokens_details": {
+   "thinking_tokens": 4377
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
