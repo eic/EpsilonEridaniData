@@ -1,0 +1,153 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.47404440000000003,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 29.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 49883,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 49883,
+    "cache_read_input_tokens": 79842,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 5253,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 5253,
+      "cache_read_input_tokens": 47940,
+      "input_tokens": 4,
+      "output_tokens": 2279,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 2949,
+    "output_tokens_details": {
+     "thinking_tokens": 1004
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "cost_usd": 0.474044,
+ "dedupe_key": "eic/EpsilonEridani|575|c22a29ec17c3cf77e40ed98ba952f81a81d9a76a|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|3",
+ "diff_blob": "2f8c872afb22c7a75db745500a43c05df3e14ef5fbb92e3dcf28e7ee48b00861",
+ "diff_sha256": "2f8c872afb22c7a75db745500a43c05df3e14ef5fbb92e3dcf28e7ee48b00861",
+ "duration_s": 29.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep `_root_\\.EpsilonEridani\\.` in Mathematics/Graph matches only Subgraph.lean:85,91,100 and Contract.lean:544,570. Every Graph file opens `namespace Graph`. AGENTS.md:23-33 says upstream-namespace material must be able to move without renaming. No rule requires `Graph.Iso` lemmas to sit under `EpsilonEridani`, and this PR's own `restrictIso`/`subgraphFamilyEquiv`/`disjoint_mapSubgraph_iff` are in `Graph.Iso`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Drop the `_root_.EpsilonEridani.` prefix so the three become `Graph.Iso.subgraphIsoOfEq` and its lemmas, and use dot notation at the call sites (`restrictIso`, `coe_restrictIso_*`).",
+   "issue": "`_root_.EpsilonEridani.subgraphIsoOfEq` and its lemmas `coe_subgraphIsoOfEq_vertexEquiv_apply` (l.91) and `coe_subgraphIsoOfEq_edgeEquiv_apply` (l.100) are `Graph.Iso` API placed outside `Graph.Iso`. `f.subgraphIsoOfEq` therefore fails, and `Graph.Iso.restrictIso` depends on an `EpsilonEridani`-namespaced def. That blocks moving this upstream-namespace file to PhyslibAlpha unchanged.",
+   "line": 85
+  },
+  {
+   "evidence": "Contract.lean:544 and :570 declare `theorem _root_.EpsilonEridani.\u2026` inside `namespace Iso`. The `map_isLink_iff` proof in `contractIso` uses the qualified `EpsilonEridani.contractVertexEquiv_eq_iff` four times.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Rename both to `Graph.Iso.contractVertexEquiv_eq_iff` and `Graph.Iso.coe_contractEdgeEquiv_symm_apply` by dropping the root prefix, and call them as `f.contractVertexEquiv_eq_iff F h \u2026`.",
+   "issue": "`_root_.EpsilonEridani.contractVertexEquiv_eq_iff` and `_root_.EpsilonEridani.coe_contractEdgeEquiv_symm_apply` (l.570) have the same misplacement. Their siblings `Graph.Iso.coe_contractVertexEquiv_symm_apply` and `Graph.Iso.coe_contractEdgeEquiv_apply` are in `Graph.Iso`. The bare name `EpsilonEridani.contractVertexEquiv_eq_iff` reads like a fact about the unrelated `Graph.contractVertexEquiv`, and without dot notation `contractIso` has to spell out `EpsilonEridani.contractVertexEquiv_eq_iff f F h \u2026` four times.",
+   "line": 544
+  }
+ ],
+ "head_sha": "c22a29ec17c3cf77e40ed98ba952f81a81d9a76a",
+ "merge_base_sha": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 575,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "3d0a9895506691b14c126995e4930118592c61dbff2178153c8e6b1fae2eedea",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 3,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T055919Z-575-api-design-764cf1",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T05:59:19Z",
+ "submitted_by": "wdconinc",
+ "summary": "Five new declarations that take `f : Graph.Iso G H` still sit in the root `EpsilonEridani` namespace, while their siblings in the same `namespace Iso` blocks live in `Graph.Iso`. This breaks dot notation and leaves a `Graph.Iso` file that cannot move upstream intact. The author's claimed 'required namespace' constraint does not appear in AGENTS.md or CLAUDE.md, and this same PR places most of its new API in `Graph.Iso`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/AGENTS.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/AGENTS.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "bc388125355288a5a55fb1d3c8fcac7a05cbab3f508a9660d1f91611d266cd35",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 49883,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 49883,
+  "cache_read_input_tokens": 79842,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5253,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 5253,
+    "cache_read_input_tokens": 47940,
+    "input_tokens": 4,
+    "output_tokens": 2279,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 2949,
+  "output_tokens_details": {
+   "thinking_tokens": 1004
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
