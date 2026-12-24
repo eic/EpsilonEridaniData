@@ -1,0 +1,214 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.5494998000000002,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 85.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 136358,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 136358,
+    "cache_read_input_tokens": 1318259,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 26,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2053,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2053,
+      "cache_read_input_tokens": 137615,
+      "input_tokens": 2,
+      "output_tokens": 3910,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 9744,
+    "output_tokens_details": {
+     "thinking_tokens": 5325
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "cost_usd": 1.5495,
+ "dedupe_key": "eic/EpsilonEridani|575|a9249355e81f64f0fffe71046c2941c43ad522fb|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "15f7557bf3742d7d7d61b8c3647c2fae312064fced8a78b2e72bdc579779a4ce",
+ "diff_sha256": "15f7557bf3742d7d7d61b8c3647c2fae312064fced8a78b2e72bdc579779a4ce",
+ "duration_s": 85.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`grep _root_.EpsilonEridani.` returns only these PR-added hits in the file; the file is otherwise entirely `namespace Graph` (l.47) / `namespace Iso` (l.508). `scripts/module_graph.py:169-177` sets `upstream_namespace` only when a module has no `EpsilonEridani.*` declarations, so these names make the module lose PhyslibAlpha eligibility (AGENTS.md:23-35).",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Rename them to `Graph.edgeSet_contract_subset`, `Graph.notMem_of_mem_edgeSet_contract`, `Graph.Iso.contractVertex_eq_contractVertexEquiv_iff` (or `Graph.Iso.contractVertexEquiv_eq_iff`) and `Graph.Iso.coe_contractEdgeEquiv_symm_apply`. Update the call sites in `Contract.lean` and `Forests/Isomorphism.lean`.",
+   "issue": "`EpsilonEridani.edgeSet_contract_subset` (l.91), `EpsilonEridani.notMem_of_mem_edgeSet_contract` (l.96), `EpsilonEridani.iso_contractVertexEquiv_eq_iff` (l.554) and `EpsilonEridani.coe_iso_contractEdgeEquiv_symm_apply` (l.585) are filed under `_root_.EpsilonEridani` while their siblings (`Graph.edgeSet_contract`, `Graph.Iso.coe_contractEdgeEquiv_apply`, `Graph.Iso.coe_contractVertexEquiv_symm_apply`) are in `Graph`/`Graph.Iso`, so `_apply` and `_symm_apply` partners are in different namespaces and `f.`/`he.` dot notation does not reach them.",
+   "line": 91
+  },
+  {
+   "evidence": "Subgraph.lean is `namespace Graph` (l.34) / `namespace Iso` (l.59) and had no `EpsilonEridani.*` declarations before this PR. TauCeti/Combinatorics/Graph/Isomorphism/Subgraph.lean:280,288 keeps `coe_subgraphIso_*_symm_apply` in `Graph.Iso`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Declare all five in `Graph.Iso` (`Graph.Iso.subgraphIsoOfEq`, `Graph.Iso.coe_subgraphFamilyEquiv_symm_apply`, \u2026), matching TauCeti's `Graph.Iso.coe_subgraphIso_*_symm_apply`. Update the call sites.",
+   "issue": "`EpsilonEridani.subgraphIsoOfEq` (l.72), `EpsilonEridani.coe_subgraphIsoOfEq_vertexEquiv_apply` (l.78), `EpsilonEridani.coe_subgraphIsoOfEq_edgeEquiv_apply` (l.87), `EpsilonEridani.coe_subgraphFamilyEquiv_symm_apply` (l.132) and `EpsilonEridani.coe_subgraphFamilyMemberEquiv_symm_apply` (l.166) sit outside `Graph.Iso`, unlike their `_apply` partners `Graph.Iso.coe_subgraphFamilyEquiv_apply` and `Graph.Iso.coe_subgraphFamilyMemberEquiv_apply`. As a result, `Forests/Isomorphism.lean` has to call the `_apply` forms with dot notation (`f.coe_subgraphFamilyEquiv_apply`) and the `_symm_apply` forms bare.",
+   "line": 72
+  },
+  {
+   "evidence": "Mathlib/Logic/Equiv/Basic.lean:345 defines `subtypeSubtypeEquivSubtype`. Its simps lemma `subtypeSubtypeEquivSubtype_symm_apply_coe_coe` is already used upstream (TauCeti/Topology/Homotopy/Isotopy/Interior.lean:65).",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Use Mathlib's existing `Equiv.subtypeSubtypeEquivSubtype_symm_apply_coe_coe` (with `Subtype.ext`) directly in the two `simp` calls. If a packaged form is really needed, make it public in the `Equiv` namespace.",
+   "issue": "`private theorem _root_.EpsilonEridani.coe_subtypeSubtypeEquivSubtype_symm_apply` mentions only Mathlib types (`Equiv.subtypeSubtypeEquivSubtype`) and does not depend on graphs: it is general infrastructure hidden as `private` under an unrelated namespace.",
+   "line": 570
+  }
+ ],
+ "head_sha": "a9249355e81f64f0fffe71046c2941c43ad522fb",
+ "merge_base_sha": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 575,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "3ef1d69b2ffde8e2aa2dd56af129afc05b31b28ae83991fb55abeb9461e6c14e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T083601Z-575-api-design-f92665",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T08:36:01Z",
+ "submitted_by": "wdconinc",
+ "summary": "The transport API is well characterized, but ten new graph-isomorphism declarations are filed under `_root_.EpsilonEridani.*` rather than `Graph`/`Graph.Iso`, so `_apply` and `_symm_apply` partners end up in different namespaces, dot notation breaks, and two upstream-namespace modules lose PhyslibAlpha eligibility. A general `Equiv` lemma is also hidden as `private`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/OneParticleIrreducible.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/AGENTS.md",
+   "tool": "Read"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lint-dot-notation.py",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lint-dot-notation.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lean_source.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/module_graph.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Logic/Equiv",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 15,
+  "trace_truncated": false
+ },
+ "transcript_blob": "60da0d75b4462978ffc79c96d3f5d9c8020f661fe0e3eb9456318bc579698528",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 136358,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 136358,
+  "cache_read_input_tokens": 1318259,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 26,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2053,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2053,
+    "cache_read_input_tokens": 137615,
+    "input_tokens": 2,
+    "output_tokens": 3910,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 9744,
+  "output_tokens_details": {
+   "thinking_tokens": 5325
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
