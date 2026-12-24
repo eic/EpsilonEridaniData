@@ -1,0 +1,157 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.9828322,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 43.7,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 107038,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 107038,
+    "cache_read_input_tokens": 130021,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1591,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1591,
+      "cache_read_input_tokens": 108757,
+      "input_tokens": 2,
+      "output_tokens": 1931,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5025,
+    "output_tokens_details": {
+     "thinking_tokens": 2666
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "9852c9819f5637d823cf7472977c8d8b0b307fdc",
+ "cost_usd": 0.982832,
+ "dedupe_key": "eic/EpsilonEridani|582|58bccef0ad3e860473e92a2bf3136926fe7fb0b0|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "5de01a9b74be539aaa41b29e290901aa2f5758712be2fc98c726bfce40f1479f",
+ "diff_sha256": "5de01a9b74be539aaa41b29e290901aa2f5758712be2fc98c726bfce40f1479f",
+ "duration_s": 43.7,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 704-705 in `isLittleO_oneLoopA4LogScale_sub_sub_iff` and line 736 in `isBigO_oneLoopA4LogScale_sub_sub_iff` contain the same three-lemma chain.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/OneLoopCoupling.lean",
+   "fix": "Add `landauLogScale_eq_add_div_iff (h\u03b2 : \u03b2\u2080 \u2260 0) : landauLogScale \u03b2\u2080 a\u2080' = landauLogScale \u03b2\u2080 a\u2080 + c\u2081 / \u03b2\u2080 \u2194 a\u2080\u207b\u00b9 - a\u2080'\u207b\u00b9 = c\u2081` and rewrite with it in both theorems.",
+   "issue": "The step from `landauLogScale \u03b2\u2080 a\u2080' = landauLogScale \u03b2\u2080 a\u2080 + c\u2081 / \u03b2\u2080` to `a\u2080\u207b\u00b9 - a\u2080'\u207b\u00b9 = c\u2081` is done by the same rewrite chain twice, at 705 and at 736 (`\u2190 sub_eq_iff_eq_add', landauLogScale_sub_landauLogScale, div_left_inj\u2080 h\u03b2`). This is a reusable fact about the Landau log-scale that is never stated as a lemma.",
+   "line": 705
+  },
+  {
+   "evidence": "Grep finds `const_sub 1` at lines 662, 702 and 742.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/OneLoopCoupling.lean",
+   "fix": "Make the limit its own lemma, e.g. `tendsto_one_sub_mul_oneLoopA4LogScale (h\u03b2) (C) : Tendsto (fun t => 1 - C * oneLoopA4LogScale \u03b2\u2080 a\u2080 t) atTop (\ud835\udcdd 1)`. Derive `eventually_one_sub_mul_oneLoopA4LogScale_ne_zero` from it and use it for `hg` and `hk`.",
+   "issue": "The limit `1 - C * oneLoopA4LogScale \u03b2\u2080 a\u2080 t \u2192 1` is proved three times with the same `simpa using (\u2026 .const_mul C).const_sub 1`: inside the private lemma at 662, then again inside `hg` at 702 and inside `hk` at 742. The private lemma only exposes the `\u2260 0` consequence, so the two main theorems prove the limit again.",
+   "line": 659
+  },
+  {
+   "evidence": "Line 679 `rw [mul_comm] at h\u2082` sits under the comment \"`field_simp` normalises the denominator to `1 - x * C`\". Line 751 repeats the same pattern with `c\u2081`.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/OneLoopCoupling.lean",
+   "fix": "Move the algebra into one private lemma over plain variables, e.g. `x / (1 - C*x) - x - c*x^2 = x^2 * (C/(1 - C*x) - c)` given `1 - C*x \u2260 0`. Prove it with `div_sub'`/`eq_div_iff h\u2082` and `ring` rather than relying on the order `field_simp` picks. Use it in `eventually_sub_sub_eq_sq_mul` and in the `O(a\u00b3)` step.",
+   "issue": "At 679 and again at 751, `rw [mul_comm] at h\u2082` flips the hypothesis so that `field_simp` can find it in the form it produces internally, `1 - x * C`. The comments admit this. If `field_simp` changes how it orders factors in a future Mathlib version, both proofs break.",
+   "line": 679
+  },
+  {
+   "evidence": "Lines 653-655: `rw [\u2190 inv_inv \u2026, inv_oneLoopA4LogScale \u03b2\u2080 ha', \u2190 inv_div, sub_div, one_div, mul_div_cancel_right\u2080 _ hne, inv_oneLoopA4LogScale \u03b2\u2080 ha]; ring`.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/OneLoopCoupling.lean",
+   "fix": "Rewrite both reciprocals with `inv_oneLoopA4LogScale` and close with `field_simp; ring`, or with `eq_div_iff` and `ring`. That way the proof shows the reciprocal identity directly.",
+   "issue": "`oneLoopA4LogScale_eq_div_one_sub_mul` is proved by an 8-lemma rewrite chain (`inv_inv`, `inv_oneLoopA4LogScale`, `inv_div`, `sub_div`, `one_div`, `mul_div_cancel_right\u2080`, \u2026) followed by `ring`. The chain hides the one-line reason the identity holds, `1/a' = 1/a - C`, and any upstream rename breaks it.",
+   "line": 653
+  }
+ ],
+ "head_sha": "58bccef0ad3e860473e92a2bf3136926fe7fb0b0",
+ "merge_base_sha": "9852c9819f5637d823cf7472977c8d8b0b307fdc",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 582,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "62a8591c9a6c60fadbf562b500605c135e77150d2c56c6a2047ce39ef54dfe62",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T042548Z-582-proof-quality-bc6e11",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T04:25:48Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs re-derive the same limit fact and the same Landau-log-scale rewrite in several places instead of stating each once as a lemma. Two `field_simp` closings work only because `h\u2082` is flipped by hand to match `field_simp`'s internal form of the denominator.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/OneLoopCoupling.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/OneLoopCoupling.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 2,
+  "trace_truncated": false
+ },
+ "transcript_blob": "da2c1c237537658cf3a43ccf28b65f8e5d6721d6b6b467314885c2500120d635",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 107038,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 107038,
+  "cache_read_input_tokens": 130021,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1591,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1591,
+    "cache_read_input_tokens": 108757,
+    "input_tokens": 2,
+    "output_tokens": 1931,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5025,
+  "output_tokens_details": {
+   "thinking_tokens": 2666
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
