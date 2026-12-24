@@ -1,0 +1,165 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5362264,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 51.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 48877,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 48877,
+    "cache_read_input_tokens": 124152,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1113,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1113,
+      "cache_read_input_tokens": 51074,
+      "input_tokens": 2,
+      "output_tokens": 2044,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6017,
+    "output_tokens_details": {
+     "thinking_tokens": 3102
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "3dcd83fdca24c9637b54c677d7f364980bc590dc",
+ "cost_usd": 0.536226,
+ "dedupe_key": "eic/EpsilonEridani|595|352e867ca3838478b970dbaa091bbe086ec1fa8c|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "0e225c6c0da54990067343426ab5f86e2fea4dea937790a70fd543f0f949deff",
+ "diff_sha256": "0e225c6c0da54990067343426ab5f86e2fea4dea937790a70fd543f0f949deff",
+ "duration_s": 51.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 347-378: the inline proof is about 30 lines and the rw at 370-373 chains polar, substitution, TauCeti and 9 algebraic rewrites.",
+   "file": "EpsilonEridani/Particles/Parton/TMD/TransverseMoment.lean",
+   "fix": "Factor out a lemma \u222b r in Ioi 0, r * (r^2)^n * exp(-a r^2) = n!/(2 a^(n+1)); then finish with a case split on M = 0 and `field_simp; ring` instead of the rewrite chain and generalize.",
+   "issue": "transverseMoment_gaussianProfile closes its algebra with a 17-step rw chain (inv_pow, inv_pow, div_inv_eq_mul, mul_pow, mul_inv, div_pow, div_eq_mul_inv ((w ^ 2) ^ n), \u2190 inv_pow (M ^ 2), \u2026) plus `generalize ((M ^ 2)\u207b\u00b9) ^ n = B` (line 375), which breaks on lemma renames and hides the reusable radial Gaussian moment.",
+   "line": 373
+  },
+  {
+   "evidence": "Lines 384-390: `by_cases h : (n.factorial : \u211d) * (w ^ 2 / M ^ 2) ^ n = 0`, then `Integrable.of_integral_ne_zero (by rwa [\u2190 transverseMoment_def, transverseMoment_gaussianProfile M n hw])`.",
+   "file": "EpsilonEridani/Particles/Parton/TMD/TransverseMoment.lean",
+   "fix": "Bound gaussianProfile by C(1+\u2016kT\u2016)^(-r) and apply integrable_transverseMomentWeight_mul_of_abs_le, or prove integrability of the radial Gaussian moment directly; drop the case split on the value.",
+   "issue": "integrable_transverseMomentWeight_mul_gaussianProfile gets integrability from `Integrable.of_integral_ne_zero` on the computed moment, which relies on the Bochner integral being 0 for non-integrable functions and forces a special case for M = 0; the actual reason (Gaussian decay) is hidden.",
+   "line": 389
+  },
+  {
+   "evidence": "Line 216: `rw [\u2190 funext (inverseSquareTail_def k\u2080)] at h`; line 231: `funext (inverseSquareTail_def k\u2080)` followed by `((measurable_id.pow_const 2).inv.indicator measurableSet_Ici).comp measurable_norm`.",
+   "file": "EpsilonEridani/Particles/Parton/TMD/TransverseMoment.lean",
+   "fix": "Add an `inverseSquareTail_eq` lemma for the unfolded function and a `measurable_inverseSquareTail` lemma, and use them in both proofs.",
+   "issue": "The unfolded form of inverseSquareTail is rebuilt by hand with `funext (inverseSquareTail_def k\u2080)` in two proofs (lines 216 and 231), and its measurability is proved inline.",
+   "line": 231
+  }
+ ],
+ "head_sha": "352e867ca3838478b970dbaa091bbe086ec1fa8c",
+ "merge_base_sha": "731bb29107edfc9aecf772e901cbe81f325b5f3c",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 595,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "aa0df345b5153b55ca902ba100d7b7dd31582e42dae3d72f9538e8f7c1c0fe0d",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T105552Z-595-proof-quality-4260e2",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T10:55:52Z",
+ "submitted_by": "wdconinc",
+ "summary": "The Gaussian moment proof relies on a long, brittle chain of named algebra rewrites, and Gaussian integrability is obtained from the nonzero value of the Bochner integral rather than from decay. The unfolding of inverseSquareTail is also rebuilt by hand in two proofs.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/TMD/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/TMD/TransverseMoment.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "a7c1dff64fa894dca4a6741a369dd68a8113f2cc906654815b852b0d3d108644",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 48877,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 48877,
+  "cache_read_input_tokens": 124152,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1113,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1113,
+    "cache_read_input_tokens": 51074,
+    "input_tokens": 2,
+    "output_tokens": 2044,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6017,
+  "output_tokens_details": {
+   "thinking_tokens": 3102
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
