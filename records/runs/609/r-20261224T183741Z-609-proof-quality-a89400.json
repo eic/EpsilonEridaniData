@@ -1,0 +1,192 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.29578,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 80.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 124333,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 124333,
+    "cache_read_input_tokens": 744920,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 18,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1913,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1913,
+      "cache_read_input_tokens": 125730,
+      "input_tokens": 2,
+      "output_tokens": 2396,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7603,
+    "output_tokens_details": {
+     "thinking_tokens": 3676
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "c2bc8fcfd70ef4e645112b953d4d157528e02498",
+ "cost_usd": 1.29578,
+ "dedupe_key": "eic/EpsilonEridani|609|7cdb4e1bed760c7b5953e21dfa498b142aa84705|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "81833164fa0f73f177f3e15febd10a3857a54eb5a31d92a8fb292b197935fc5d",
+ "diff_sha256": "81833164fa0f73f177f3e15febd10a3857a54eb5a31d92a8fb292b197935fc5d",
+ "duration_s": 80.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 52\u201360 and 70\u201387 prove set equalities on `\u2115 \u2192 \u03b1` that never mention `\u03ba`. The theorem spans lines 45\u2013104.",
+   "file": "EpsilonEridani/Mathematics/Probability/MarkovChain/HittingLaw.lean",
+   "fix": "Factor both event identities into lemmas next to `hittingAfter_succ_eq_of_notMem`, e.g. `hittingAfter_one_eq_one_iff` and `hittingAfter_one_eq_succ_succ_iff`. The induction then keeps only the Markov-property step.",
+   "issue": "`markovChainLaw_dirac_hittingAfter_eq_succ` runs about 60 lines. Its two `hevent` blocks (lines 52 and 70) are pure path facts mixed into the measure computation: `hittingAfter \u03c9 A 1 = 1 \u2227 \u03c9 1 \u2208 B \u2194 \u03c9 1 \u2208 B \u2229 A`, and `hittingAfter \u03c9 A 1 = n+2 \u2194 \u03c9 1 \u2209 A \u2227 hittingAfter (shift \u03c9) A 1 = n+1`. The second takes about 20 lines.",
+   "line": 45
+  },
+  {
+   "evidence": "`hunion` uses only `Function.start_le_hittingAfter` and `WithTop.ne_top_iff_exists`. `hdisj` uses only `WithTop.coe_injective`. Neither mentions `K` or `G`.",
+   "file": "EpsilonEridani/QFT/Shower/FirstAcceptance.lean",
+   "fix": "In HittingLaw.lean, prove the general statement: the law of `\u03c9 \u03c4` under `markovChainLaw (dirac x) \u03ba` restricted to `{\u03c4 \u2260 \u22a4}` is `Kernel.sum (fun n => \u03ba.restrict hA \u2218\u2096 (\u03ba.restrict hA.compl)^n) x`, or at least the union/disjointness lemmas. Then obtain the veto version by rewriting with `hbranch`.",
+   "issue": "`map_restrict_vetoTrajectory_stoppedValue` re-derives generic first-entrance facts for the veto chain: `hdisj` (line 185, the fibres `{hittingAfter = n+1}` are disjoint), `hunion` (line 190, `{hittingAfter \u03c9 A 1 \u2260 \u22a4} = \u22c3 n, {\u2026 = n+1}`, closed by an opaque `simp [hn]`), and the `restrict_iUnion`/`map_sum` summation. None of this depends on the veto kernel.",
+   "line": 175
+  },
+  {
+   "evidence": "Lines 150\u2013158. `rw [Kernel.prodMkRight]` rewrites with the definition's equation, so the proof depends on how `prodMkRight` is implemented.",
+   "file": "EpsilonEridani/QFT/Shower/FirstAcceptance.lean",
+   "fix": "Promote `hbranch` (with `ha`/`hr`) to a public lemma about the trial kernel's restrictions, which the planned trajectory rejection-cost result can reuse. Replace `rw [Kernel.prodMkRight]` with a stated lemma such as `(\u03b7.prodMkRight \u211d) \u2218\u2096 \u03ba` composed through `fst`, rather than unfolding the definition.",
+   "issue": "`hbranch` is a reusable kernel identity, `((vetoTrialKernel G).restrict hA \u2218\u2096 ((vetoTrialKernel G).restrict hA.compl)^n).fst = (vetoBranchKernel K G n).prodMkRight \u211d`, proved inline by induction. Its succ step is a brittle chain: `rw [..., Kernel.fst_comp, ih, Kernel.prodMkRight, \u2190 Kernel.comp_map _ _ measurable_fst, \u2190 Kernel.fst_eq, hr]`, which unfolds the `prodMkRight` definition by `rw`, followed by `ext` and a `simp only` that unfolds `vetoBranchKernel_def`.",
+   "line": 150
+  },
+  {
+   "evidence": "`IntervalIntegral/Basic.lean:76-89` already houses an analogous divergence-comparison lemma built on `tendsto_atTop_mono'`. Lines 74\u201381 here repeat that pattern ad hoc.",
+   "file": "EpsilonEridani/QFT/Shower/FirstAcceptance.lean",
+   "fix": "State these as lemmas, e.g. `intervalIntegral.tendsto_integral_atBot_atTop_mono` and `..._of_upper`, next to `intervalIntegral.tendsto_integral_finsetSum_atBot_atTop` in `Mathematics/MeasureTheory/Integral/IntervalIntegral/Basic.lean`.",
+   "issue": "`isMarkovKernel_vetoTrialKernel_of_tendsto` proves inline two general interval-integral facts: divergence of `\u222b t..T, K` transfers to `\u222b t..T, G` when `K \u2264 G`, and divergence at hard scale `T` gives divergence at any `U` via `integral_add_adjacent_intervals`.",
+   "line": 74
+  }
+ ],
+ "head_sha": "7cdb4e1bed760c7b5953e21dfa498b142aa84705",
+ "merge_base_sha": "016f7cf82026571eea9d117153558501a1019ce7",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 609,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "52d2357516496adf30a82a5e6c60b8ed7cfe2cc189fc95b79aa88f1c76f5ede1",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T183741Z-609-proof-quality-a89400",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T18:37:41Z",
+ "submitted_by": "wdconinc",
+ "summary": "Several substantial, reusable facts are proved inline: path-level first-entrance characterisations, the summation of the stopped-endpoint law over finite hitting times, the branch-kernel identity, and a divergence comparison. The branch-kernel induction also uses a brittle rewrite chain that unfolds `Kernel.prodMkRight` by its definition.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Shower",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Shower/EmissionScale.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Shower/Veto.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/MeasureTheory/Integral/IntervalIntegral/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "995fda5f197ba89c64fd384a64215b3bd5e52fd2c6c6595e132d6b9d684dcc0e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 124333,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 124333,
+  "cache_read_input_tokens": 744920,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 18,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1913,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1913,
+    "cache_read_input_tokens": 125730,
+    "input_tokens": 2,
+    "output_tokens": 2396,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7603,
+  "output_tokens_details": {
+   "thinking_tokens": 3676
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
