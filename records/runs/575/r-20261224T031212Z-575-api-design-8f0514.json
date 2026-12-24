@@ -1,0 +1,178 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6994608,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 61.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 65469,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 65469,
+    "cache_read_input_tokens": 308024,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2923,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2923,
+      "cache_read_input_tokens": 65856,
+      "input_tokens": 2,
+      "output_tokens": 1764,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5702,
+    "output_tokens_details": {
+     "thinking_tokens": 2944
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "cost_usd": 0.699461,
+ "dedupe_key": "eic/EpsilonEridani|575|3af544a2e3127f96328802d784d5caa27dfe546f|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "6a93a862386dafec5c914b2bec3a2ef59ce34036b01ca5c40dc736a4cdffb57e",
+ "diff_sha256": "6a93a862386dafec5c914b2bec3a2ef59ce34036b01ca5c40dc736a4cdffb57e",
+ "duration_s": 61.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The body is `by have h := ...; rw [coe_disjointPartsEquiv_apply, \u2190 f.coe_subgraphFamilyEquiv_apply ..., h]; exact f.contractIso _`, and no lemma about `disjointPartsContractIso` exists in the diff. `Contract.lean:414` has `def contractContractIso (G : Graph \u03b1 \u03b2) (h : F\u2081 \u222a F\u2082 = F)`, the project's pattern for taking an edge-set equation instead of a cast.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Isomorphism.lean",
+   "fix": "Have `Graph.Iso.contractIso` take `{F' : Set \u03b2'} (h : f.mapEdgeSet F = F')`, like the existing `contractContractIso (h : F\u2081 \u222a F\u2082 = F)`. Then define `disjointPartsContractIso` as `f.contractIso _ (biUnion_edgeSet_subgraphFamilyEquiv ..).symm`, with no cast, and add `@[simp]` lemmas for its `vertexEquiv` and `edgeEquiv` (or reduce it to a `Nonempty (Iso ..)` theorem if only existence is needed).",
+   "issue": "`disjointPartsContractIso` is a `noncomputable def` built by `rw [...]; exact f.contractIso _`. Its vertex and edge equivalences sit behind an `Eq.mpr` cast and have no lemmas, so nobody downstream can compute what it does to quotient classes or surviving edges.",
+   "line": 121
+  },
+  {
+   "evidence": "In `TauCeti/Combinatorics/Graph/Isomorphism/Subgraph.lean`, every analogous lemma is `@[simp, grind =]`, e.g. `mapSubgraph_le_mapSubgraph_iff` (l.138), `mapSubgraph_inj` (l.201) and `coe_subgraphOrderIso_apply` (l.170). In this PR only `coe_subgraphFamilyMemberEquiv_apply` and `mapSubgraph_mem_subgraphFamilyEquiv_iff` carry `@[simp]`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Tag `mapSubgraph_disjoint_iff`, `coe_subgraphFamilyEquiv_apply` and `coe_disjointPartsEquiv_apply` with `@[simp, grind =]`, and add `grind =` to `mapSubgraph_lt_iff`.",
+   "issue": "These lemmas lack the tags of their upstream counterparts: `mapSubgraph_disjoint_iff`, `coe_subgraphFamilyEquiv_apply` and `coe_disjointPartsEquiv_apply` (Isomorphism.lean:86) have neither `@[simp]` nor `@[grind =]`, and `mapSubgraph_lt_iff` has `@[simp]` but no `@[grind =]`. Without them, `simp` and `grind` cannot rewrite transported indices or decide disjointness.",
+   "line": 64
+  }
+ ],
+ "head_sha": "3af544a2e3127f96328802d784d5caa27dfe546f",
+ "merge_base_sha": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 575,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "df51ef3f34113b726db0f155c6ca7afe39ee66d8c4349fc974a9b712e7b9b8c7",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T031212Z-575-api-design-8f0514",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T03:12:12Z",
+ "submitted_by": "wdconinc",
+ "summary": "`disjointPartsContractIso` is built with a tactic `rw` cast and nothing describes its vertex or edge action, so later consumers cannot work with it without unfolding the cast. Several new lemmas that state how transport acts lack the `@[simp, grind =]` tags their TauCeti counterparts carry.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Isomorphism/Subgraph.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Connectivity/Isomorphism.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Isomorphism/Subgraph.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Isomorphism",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "ba3541971bd8499bdd797d8d6a0a61292e8b483c6ff1280aa5d528e541cacfdf",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 65469,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 65469,
+  "cache_read_input_tokens": 308024,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2923,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2923,
+    "cache_read_input_tokens": 65856,
+    "input_tokens": 2,
+    "output_tokens": 1764,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5702,
+  "output_tokens_details": {
+   "thinking_tokens": 2944
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

@@ -1,0 +1,177 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6160618,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 54.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 57064,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 57064,
+    "cache_read_input_tokens": 187409,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 975,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 975,
+      "cache_read_input_tokens": 59399,
+      "input_tokens": 2,
+      "output_tokens": 1976,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6101,
+    "output_tokens_details": {
+     "thinking_tokens": 3148
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "cost_usd": 0.616062,
+ "dedupe_key": "eic/EpsilonEridani|575|3af544a2e3127f96328802d784d5caa27dfe546f|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "6a93a862386dafec5c914b2bec3a2ef59ce34036b01ca5c40dc736a4cdffb57e",
+ "diff_sha256": "6a93a862386dafec5c914b2bec3a2ef59ce34036b01ca5c40dc736a4cdffb57e",
+ "duration_s": 54.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Subgraph.lean:87 uses `\u25b8` on an `Iso`, and lines 94\u2013103 and 108\u2013117 contain the duplicated `suffices \u2026 subst K` blocks. TauCeti has no `Iso.ofEq`: a grep of `upstream/TauCeti/TauCeti/Combinatorics/Graph` finds only `refl` and `trans`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Define the vertex and edge equivalences directly, using the same `subtypeSubtypeEquivSubtype`/`subtypeEquiv` pattern as TauCeti's `subgraphIso`, so that both coe lemmas hold by `rfl`. Alternatively, add one generic `Graph.Iso.ofEq` (or `cast`) with simp lemmas and compose with it.",
+   "issue": "`restrictIso` casts data with `f.mapSubgraph_restrict_self F \u25b8 f.subgraphIso \u2026`. Because of the cast, `coe_restrictIso_vertexEquiv` and `coe_restrictIso_edgeEquiv` (lines 90\u2013117) each repeat the same `suffices \u2200 K h, \u2026 ; subst K` workaround.",
+   "line": 86
+  },
+  {
+   "evidence": "Forests/Isomorphism.lean:125\u2013131: a `def \u2026 := by have \u2026; rw [\u2026]; exact f.contractIso _`. No `coe_disjointPartsContractIso_*` lemma is declared.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Isomorphism.lean",
+   "fix": "Define it as `(f.contractIso _).trans (Iso.ofEq/cast \u2026)` along `biUnion_edgeSet_subgraphFamilyEquiv`, as in the previous finding. Add `@[simp]` lemmas stating that its vertex and edge maps agree with `contractVertexEquiv` and `contractEdgeEquiv`.",
+   "issue": "`disjointPartsContractIso` builds its data with a tactic `rw [coe_disjointPartsEquiv_apply, \u2190 f.coe_subgraphFamilyEquiv_apply \u2026, h]`. The result is an opaque `Eq.mpr` cast with no lemma saying how it acts on vertices or edges, although the PR presents it as the component used to transport coproduct terms. The forward-then-backward rewrite also works only because `(disjointPartsEquiv f h\u03c9 M).val` and `(f.subgraphFamilyEquiv _).val` are definitionally equal, and no comment says so.",
+   "line": 121
+  },
+  {
+   "evidence": "A grep for `isZimmermannForest.le` in Forests/Isomorphism.lean returns 8 hits with the same lambda. No such lemma exists in Forests/Basic.lean, which has only `IsZimmermannForest.le` at line 113.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Isomorphism.lean",
+   "fix": "Add `IsNormalForest.subset_Iic : IsNormalForest \u03c9 G M \u2192 M \u2286 Iic G` to Forests/Basic.lean, or a helper that sends `M` to `{M // M \u2286 Iic G}`, and use it everywhere.",
+   "issue": "The proof that a normal forest lies in `Iic G` (`fun _ h => M.property.1.isZimmermannForest.le h` or its variants) is restated inline eight times, at lines 79, 83, 90, 98, 106, 109, 127 and 129.",
+   "line": 79
+  },
+  {
+   "evidence": "Contract.lean:552\u2013566 builds `ha'`, `hb'`, `ha\u2080` and `hb\u2080` through `(f.contractVertexEquiv F).injective`. The only coe lemma declared is `coe_contractVertexEquiv_apply`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Add `coe_contractVertexEquiv_symm_apply`, which sends the class of `y` to the class of `f.vertexEquiv.symm y`, and prove both directions by rewriting with the forward or inverse lemma.",
+   "issue": "In `contractIso.map_isLink_iff`, the forward direction recovers class equality by injectivity: it builds `ha'` and `hb'`, then applies `congrArg Subtype.val (injective \u2026)` to each. The reason is that only the forward lemma `coe_contractVertexEquiv_apply` exists, with no version for the inverse map. As a result the two directions use different arguments, and each one repeats its `a`/`b` reasoning.",
+   "line": 555
+  }
+ ],
+ "head_sha": "3af544a2e3127f96328802d784d5caa27dfe546f",
+ "merge_base_sha": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 575,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "5d1a60f5c6804d5516271d24d2068fb39331865dd6ba6b02442ef8a1cb52640e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T031301Z-575-proof-quality-08dd14",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T03:13:01Z",
+ "submitted_by": "wdconinc",
+ "summary": "`restrictIso` and `disjointPartsContractIso` are built by casting along graph equalities, so their vertex and edge maps sit behind `Eq.rec`/`Eq.mpr`; this forces a duplicated generalize-and-`subst` workaround and leaves the contracted isomorphism with no lemmas describing its action. The same `IsNormalForest \u2192 M \u2286 Iic G` argument is also pasted eight times, and one proof rewrites back and forth relying on an undocumented definitional equality.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Isomorphism/Subgraph.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "2b81a10d7333bd076a161dcc452ebc9940370070c342ff8da674e0dc9a3e4626",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 57064,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 57064,
+  "cache_read_input_tokens": 187409,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 975,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 975,
+    "cache_read_input_tokens": 59399,
+    "input_tokens": 2,
+    "output_tokens": 1976,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6101,
+  "output_tokens_details": {
+   "thinking_tokens": 3148
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
