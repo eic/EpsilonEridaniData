@@ -1,0 +1,186 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6160982,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 43.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 58164,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 58164,
+    "cache_read_input_tokens": 330211,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 512,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 512,
+      "cache_read_input_tokens": 60962,
+      "input_tokens": 2,
+      "output_tokens": 2474,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4234,
+    "output_tokens_details": {
+     "thinking_tokens": 1051
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "cost_usd": 0.616098,
+ "dedupe_key": "eic/EpsilonEridani|575|c889176b07110e9006e6265bebd9b0f5d2cfb94b|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|6",
+ "diff_blob": "9207af6fa2c1fc2d721a670e3e075036781271a5baf679e2c489646d3e041d7e",
+ "diff_sha256": "9207af6fa2c1fc2d721a670e3e075036781271a5baf679e2c489646d3e041d7e",
+ "duration_s": 43.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "scripts/lean_source.py:841-843, the lint's own fix message: 'Move the declaration to the type's root namespace.' The nested `EpsilonEridani.Graph.Iso` fails the lint only because it is not root; root `Graph.Iso` passes, since the lint only checks names whose first component is `EpsilonEridani` (l.718). AGENTS.md:23-35 allows upstream namespaces. The author's 'stay under EpsilonEridani' is a task-prompt instruction, not a repo rule, so root `Graph.Iso` satisfies both the lint and the dot-notation requirement.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Move them into root `namespace Graph.Iso` in this file, which already has a root `namespace Graph`, and switch call sites to dot notation.",
+   "issue": "`disjoint_mapSubgraph_iff`, `subgraphIsoOfEq`, `restrictIso`, `subgraphFamilyEquiv`, `subgraphFamilyMemberEquiv`, `pairwise_subgraphFamilyEquiv_iff`, `biUnion_edgeSet_subgraphFamilyEquiv` and their coercion lemmas take `f : Iso G H` and state only Mathlib/TauCeti facts, but they sit in `EpsilonEridani.GraphIso`, so `f.restrictIso` does not resolve.",
+   "line": 62
+  },
+  {
+   "evidence": "grep: `namespace EpsilonEridani.GraphIso` appears only in Contract.lean:519, Subgraph.lean:62 and OneParticleIrreducible.lean:168, all added by this PR. The rest of Contract.lean is in root `namespace Graph`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Move them into root `namespace Graph.Iso`, next to TauCeti's `Graph.Iso.connectedComponentEquiv`.",
+   "issue": "`contractIsoVertexEquiv`, `contractIsoEdgeEquiv`, `contractIso`, `contractVertex_eq_contractIsoVertexEquiv_iff`, `contractIso_vertexEquiv`/`_edgeEquiv` and their coercion lemmas have the same problem: they sit in `EpsilonEridani.GraphIso`, so `f.contractIso` does not resolve.",
+   "line": 519
+  },
+  {
+   "evidence": "Contract.lean:90-108 diff: `end Graph` / `namespace EpsilonEridani.Graph` / \u2026 / `namespace Graph`. Neither name exists upstream (grep `edgeSet_contract` over ./upstream: no hits).",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Put them in root `namespace Graph` right after `edgeSet_contract`, and drop the extra namespace split.",
+   "issue": "`mem_edgeSet_of_mem_edgeSet_contract` and `notMem_of_mem_edgeSet_contract` are generic facts about `Graph.contract` but sit in `EpsilonEridani.Graph`. To fit them in, the file closes and reopens `namespace Graph` (l.90-108).",
+   "line": 92
+  },
+  {
+   "evidence": "OneParticleIrreducible.lean:168 `namespace EpsilonEridani.GraphIso`. TauCeti Connectivity/Isomorphism.lean declares `isEdgeConnected_iff (f : Iso G H)` in `Graph.Iso`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/OneParticleIrreducible.lean",
+   "fix": "Declare it as `Graph.Iso.isOneParticleIrreducible_iff` (the file already uses root `namespace Graph`, l.31) and use `(f.subgraphIso S).isOneParticleIrreducible_iff` in RenormalizationPart.lean.",
+   "issue": "`isOneParticleIrreducible_iff (f : G.Iso H)` is the 1PI counterpart of TauCeti's `Graph.Iso.isEdgeConnected_iff`, but it sits in `EpsilonEridani.GraphIso`, so `f.isOneParticleIrreducible_iff` does not resolve.",
+   "line": 168
+  }
+ ],
+ "head_sha": "c889176b07110e9006e6265bebd9b0f5d2cfb94b",
+ "merge_base_sha": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 575,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "bfb78537e1c78821249c7fb456730be03c3f8533bc8e0f685b36608a8669d491",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 6,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T223305Z-575-api-design-babeb7",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T22:33:05Z",
+ "submitted_by": "wdconinc",
+ "summary": "The transport API itself is complete: forward and inverse coercion simp lemmas, `(rfl)` projections and hidden bodies. But the generic `Graph.Iso` transports and contraction edge-set lemmas are exported under project-only namespaces (`EpsilonEridani.GraphIso`, `EpsilonEridani.Graph`) instead of root `Graph.Iso`/`Graph`, which the repo's own dot-notation lint names as the fix, so `f.`-dot notation fails and the material is not PhyslibAlpha-eligible.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/AGENTS.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lint-dot-notation.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/AGENTS.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lean_source.py",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lean_source.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 8,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e92a9e5b61fd8ae1846b26094d011c81211ade91954adcb6e4fc0aa7736b24b6",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 58164,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 58164,
+  "cache_read_input_tokens": 330211,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 512,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 512,
+    "cache_read_input_tokens": 60962,
+    "input_tokens": 2,
+    "output_tokens": 2474,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4234,
+  "output_tokens_details": {
+   "thinking_tokens": 1051
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
