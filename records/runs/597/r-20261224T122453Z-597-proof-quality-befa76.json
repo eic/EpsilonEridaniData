@@ -1,0 +1,177 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6274806,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 63.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 54548,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 54548,
+    "cache_read_input_tokens": 232943,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3087,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3087,
+      "cache_read_input_tokens": 54771,
+      "input_tokens": 2,
+      "output_tokens": 2433,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7223,
+    "output_tokens_details": {
+     "thinking_tokens": 3968
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a70f53130a568e350e05202a5ba3c7b5929d0e40",
+ "cost_usd": 0.627481,
+ "dedupe_key": "eic/EpsilonEridani|597|1c552002dc1fd8038a7a3022435c66d8890ba51b|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "145614b5792ccb7f3811839657165c423330656f04413bf602e5d18380394169",
+ "diff_sha256": "145614b5792ccb7f3811839657165c423330656f04413bf602e5d18380394169",
+ "duration_s": 63.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "LeadingOrder.lean:358 `integral_pqq_regular_mul_pow (n : \u2115)` exists only at natural index; LeadingOrder.lean:382/406 `moment_pgq`/`moment_pqg` already hold their real-index regular integrals there.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/AnomalousDimension.lean",
+   "fix": "Add `integral_pqq_regular_mul_rpow` (or a real-index `moment_pqq`) to `LeadingOrder.lean` next to `integral_pqq_regular_mul_pow`, in the style of `moment_pgq`/`moment_pqg`, and use it here.",
+   "issue": "The real-index regular-part integral of `P_qq` (`\u222b\u2080\u00b9 r z z^(N-1) = -C_F/N - C_F/(N+1)`) is proved as a local `hint` in `gammaQQ_ofReal_eq_moment`. It is a reusable fact: the real-index form of `integral_pqq_regular_mul_pow`, and what the follow-up Mellin work needs.",
+   "line": 171
+  },
+  {
+   "evidence": "LeadingOrder.lean:387-392 (`moment_pgq` hint) matches the new hint's congr/filter_upwards/`rpow_add_one` steps.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/AnomalousDimension.lean",
+   "fix": "Move it to `LeadingOrder.lean` as `integral_pgg_regular_mul_rpow` next to `integral_pgg_regular_mul_pow`. Factor the shared `1/z`-singular rewrite into one helper reused by `moment_pgq` and the `P_gg` integral.",
+   "issue": "`gammaGG_ofReal_eq_moment` likewise inlines the `P_gg` regular-part integral at real `N > 1`. Its `integral_congr_ae` + `filter_upwards [ae_ne volume 0]` + `rw [show N - 1 = N - 2 + 1 by ring, Real.rpow_add_one hz]; field_simp; ring` block copies `moment_pgq` line for line.",
+   "line": 216
+  },
+  {
+   "evidence": "Mathlib/Analysis/SpecialFunctions/Pow/Complex.lean:137 `theorem cpow_two (x : \u2102) : x ^ (2 : \u2102) = x ^ (2 : \u2115)`.",
+   "file": "EpsilonEridani/Mathematics/HarmonicSum/Continuation.lean",
+   "fix": "Replace the `show (2:\u2102) = ((2:\u2115):\u2102)` + `cpow_natCast` pair with Mathlib's `cpow_two`, and let `simp`/`field_simp` do the `cpow_neg`/`neg_add` normalisation. Leave one explicit `rw` for `inv_cpow` with its `arg` side goal.",
+   "issue": "`cpow_neg_two_smul_one_sub_inv_cpow_div` is a 12-step `rw` chain (`inv_cpow`, `arg_ofReal_of_nonneg`, `neg_add`, `cpow_add`, `cpow_neg` \u00d72, `cpow_neg_one`, two `show \u2026 by norm_num` rewrites, `cpow_natCast`, `smul_eq_mul`). It breaks on any rename, and `show (2 : \u2102) = ((2 : \u2115) : \u2102)` rewrites every literal `2` in the goal.",
+   "line": 340
+  },
+  {
+   "evidence": "Diff lines `rw [\u2190 ofReal_one, \u2190 ofReal_add, ofReal_ne_zero]` / `rw [\u2190 ofReal_ofNat, \u2190 ofReal_add, ofReal_ne_zero]` / `rw [sub_ne_zero, Ne, \u2190 ofReal_one, ofReal_inj]`.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/AnomalousDimension.lean",
+   "fix": "Use `by norm_cast; linarith` (or `exact_mod_cast (by linarith : N + 1 \u2260 0)`) at each site, as `LeadingOrder.lean` does for the real versions with `intro h; linarith`.",
+   "issue": "The same side goal `(N : \u2102) + k \u2260 0` is proved by the hand-rolled chain `rw [\u2190 ofReal_one/ofReal_ofNat, \u2190 ofReal_add/ofReal_sub, ofReal_ne_zero]; linarith`. This happens five times: h1 in `gammaQQ_ofReal_eq_moment`, h1/h2/h3 in `gammaGG_ofReal_eq_moment`, and `ht1` in `cpow_neg_two_smul_one_sub_inv_cpow_div` (Continuation.lean).",
+   "line": 180
+  }
+ ],
+ "head_sha": "1c552002dc1fd8038a7a3022435c66d8890ba51b",
+ "merge_base_sha": "3dcd83fdca24c9637b54c677d7f364980bc590dc",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 597,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "d1c4505801a5f4fce409a689af46b22196ac9a2c85aac112b5291cd373bb6577",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T122453Z-597-proof-quality-befa76",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T12:24:53Z",
+ "submitted_by": "wdconinc",
+ "summary": "The new real-index anomalous-dimension proofs bury the regular-part integrals in local `have`s instead of named lemmas next to their natural-index versions, and copy the `moment_pgq` proof steps. The Gauss-integral helper and the cast-nonvanishing side goals use long, brittle named-lemma rewrite chains.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Pow",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Pow",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "f95f8a11250f43119154d22544c4eb0eefa1227026b502141069cdef44664945",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 54548,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 54548,
+  "cache_read_input_tokens": 232943,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3087,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3087,
+    "cache_read_input_tokens": 54771,
+    "input_tokens": 2,
+    "output_tokens": 2433,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7223,
+  "output_tokens_details": {
+   "thinking_tokens": 3968
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
