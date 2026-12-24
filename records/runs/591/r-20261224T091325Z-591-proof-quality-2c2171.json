@@ -1,0 +1,145 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.38163400000000003,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 34.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 36838,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 36838,
+    "cache_read_input_tokens": 22170,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 4,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 21288,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 21288,
+      "cache_read_input_tokens": 18860,
+      "input_tokens": 2,
+      "output_tokens": 2742,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4124,
+    "output_tokens_details": {
+     "thinking_tokens": 1928
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "731bb29107edfc9aecf772e901cbe81f325b5f3c",
+ "cost_usd": 0.381634,
+ "dedupe_key": "eic/EpsilonEridani|591|56d7a3745303a69d64ebd13a87dd56a99a3e160a|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "fda39d344fa490b35d72599dcf2fd0337dfde5aeb4a2eca3ea457eb994b14a53",
+ "diff_sha256": "fda39d344fa490b35d72599dcf2fd0337dfde5aeb4a2eca3ea457eb994b14a53",
+ "duration_s": 34.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Collinear.lean:59 `def orderConvolution \u2026 := \u2211 kl \u2208 antidiagonal n, \u2026`; :64 `theorem orderConvolution_def \u2026 := (rfl)`; :76/82/90/97/104/112/121 all use `orderConvolution_def`; :132-134 `:= Finset.sum_congr rfl fun _ hkl => \u2026` with no unfolding.",
+   "file": "EpsilonEridani/QFT/Factorization/Theorems/Framework/Collinear.lean",
+   "fix": "Write it as `by rw [orderConvolution_def, orderConvolution_def]; exact Finset.sum_congr rfl fun _ hkl => \u2026`, or use `simp only [orderConvolution_def]` before the `sum_congr`.",
+   "issue": "`orderConvolution_congr_of_eqOn` is a term-mode `Finset.sum_congr` applied straight to `orderConvolution C f n x Q`, so it depends on the plain `def` unfolding to its Cauchy sum. The file provides `orderConvolution_def` for that, and every other lemma here, including the new `orderConvolution_eq_sum_add_sum_range`, goes through it.",
+   "line": 132
+  },
+  {
+   "evidence": "`rw [leadingOrderInjective_deltaAtOne_iff, Matrix.mulVec_injective_iff_isUnit, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, Matrix.det_fin_two_of, sub_ne_zero, sq, sq]` is the entire proof.",
+   "file": "EpsilonEridani/QFT/Factorization/Theorems/Framework/DensityUniqueness.lean",
+   "fix": "Keep the structural rewrites (`leadingOrderInjective_deltaAtOne_iff, Matrix.mulVec_injective_iff_isUnit, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero`), then close the arithmetic with `simp [Matrix.det_fin_two_of, sub_eq_zero, sq]` or `grind`.",
+   "issue": "`leadingOrderInjective_deltaAtOne_isospin_iff` is a chain of eight named rewrites (`\u2026, isUnit_iff_ne_zero, Matrix.det_fin_two_of, sub_ne_zero, sq, sq`). It closes only because `rw` finishes with `rfl` on `p * p \u2260 q * q \u2194 p * p \u2260 q * q`, so an upstream rename or normal-form change breaks it.",
+   "line": 0
+  },
+  {
+   "evidence": "Both proofs contain `intro h u u' huu'; funext i; refine h (fun \u2026 => u i) (fun \u2026 => u' i) \u2026 (right_mem_Ioc.mpr zero_lt_one); rw [\u2026 hx.2, \u2026 hx.2]; exact congrFun huu' a`.",
+   "file": "EpsilonEridani/QFT/Factorization/Theorems/Framework/DensityUniqueness.lean",
+   "fix": "From the hypothesis, derive `LeadingOrderInjective fun a i => deltaAtOne (w a i)` by instantiating at order 0 with `orderConvolution_zero_order`, then conclude with `(leadingOrderInjective_deltaAtOne_iff w).mp`. Both directions then go through the same lemma.",
+   "issue": "The forward direction of `forall_orderConvolution_eq_imp_eqOn_iff_injective` repeats the forward direction of `leadingOrderInjective_deltaAtOne_iff`: `funext i; refine h (constant densities) \u2026 (right_mem_Ioc.mpr zero_lt_one)`, a rewrite to the Born sum, then `exact congrFun huu' a`.",
+   "line": 0
+  }
+ ],
+ "head_sha": "56d7a3745303a69d64ebd13a87dd56a99a3e160a",
+ "merge_base_sha": "0a597777bc51de8f83379e7cdeaaa82328d73c32",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 591,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "759ca2050e91f94f8ea2d0667106da503428ac04343e00044d074537eaea625b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T091325Z-591-proof-quality-2c2171",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T09:13:25Z",
+ "submitted_by": "wdconinc",
+ "summary": "`orderConvolution_congr_of_eqOn` relies on `orderConvolution` unfolding definitionally instead of using `orderConvolution_def`. The isospin lemma's eight-step rewrite chain is brittle, and the Born necessity proof repeats an argument that `leadingOrderInjective_deltaAtOne_iff` already makes.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework/Collinear.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 1,
+  "trace_truncated": false
+ },
+ "transcript_blob": "6b20a6974a16974b22014634c1eb5320ed4fb80c73f980181ff8efbb914ca7c3",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 36838,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 36838,
+  "cache_read_input_tokens": 22170,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 4,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 21288,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 21288,
+    "cache_read_input_tokens": 18860,
+    "input_tokens": 2,
+    "output_tokens": 2742,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4124,
+  "output_tokens_details": {
+   "thinking_tokens": 1928
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
