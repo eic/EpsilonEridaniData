@@ -1,0 +1,167 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5706441999999999,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 67.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 49718,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 49718,
+    "cache_read_input_tokens": 129641,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3508,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3508,
+      "cache_read_input_tokens": 49520,
+      "input_tokens": 2,
+      "output_tokens": 2593,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7347,
+    "output_tokens_details": {
+     "thinking_tokens": 4005
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "cost_usd": 0.570644,
+ "dedupe_key": "eic/EpsilonEridani|575|73fa6b34135179f4999b55a87da38ba6864aae29|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|4",
+ "diff_blob": "d739a7a7fdc4e500a79f08e0cec8478d333f4d1d66a3a20338fec809d6b8622e",
+ "diff_sha256": "d739a7a7fdc4e500a79f08e0cec8478d333f4d1d66a3a20338fec809d6b8622e",
+ "duration_s": 67.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib/Logic/Equiv/Basic.lean:344-347 `@[simps!] def subtypeSubtypeEquivSubtype \u2026 := (subtypeSubtypeEquivSubtypeInter p _).trans <| subtypeEquivRight \u2026`; :266 `@[simps apply] def subtypeEquiv`; :286 `@[simp] theorem subtypeEquiv_symm`. Contract.lean:570 and :578 are `(rfl)`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Prove both with `simp [contractEdgeEquiv]`, using Mathlib's `subtypeSubtypeEquivSubtype` simps lemmas, `Equiv.subtypeEquiv_apply` and `Equiv.subtypeEquiv_symm`.",
+   "issue": "`coe_contractEdgeEquiv_apply` and `coe_iso_contractEdgeEquiv_symm_apply` (line 578) are proved by bare `(rfl)`, which unfolds Mathlib's construction of `Equiv.subtypeSubtypeEquivSubtype` (a `trans` of `subtypeSubtypeEquivSubtypeInter` and `subtypeEquivRight`) and `Equiv.subtypeEquiv`. This is the same defect fixed in `coe_subgraphFamilyMemberEquiv_apply`.",
+   "line": 570
+  },
+  {
+   "evidence": "Isomorphism.lean:68-80 defines `disjointPartsEquiv` as `(subtypeSubtypeEquivSubtype \u2026).symm.trans ((f.subgraphFamilyEquiv.subtypeEquiv \u2026).trans (subtypeSubtypeEquivSubtype \u2026))`; lines 84-88 close the lemma by term.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Isomorphism.lean",
+   "fix": "Prove it with `simp [disjointPartsEquiv, Iso.coe_subgraphFamilyEquiv_apply]`, or with an explicit `rw` through the simps lemmas, instead of relying on defeq.",
+   "issue": "`coe_disjointPartsEquiv_apply` is the bare term `f.coe_subgraphFamilyEquiv_apply \u27e8\u2026\u27e9`. It type-checks only because `(disjointPartsEquiv f h\u03c9 M).val` unfolds definitionally, through the same Mathlib wrapper internals, to `(f.subgraphFamilyEquiv \u27e8M.val, _\u27e9).val`.",
+   "line": 84
+  },
+  {
+   "evidence": "Isomorphism.lean:92-96 `def disjointPartsMemberEquiv \u2026 : M.val \u2243 (disjointPartsEquiv f h\u03c9 M).val := f.subgraphFamilyMemberEquiv \u27e8M.val, \u2026\u27e9`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Isomorphism.lean",
+   "fix": "Compose with an explicit cast, e.g. `.trans (Equiv.subtypeEquivRight \u2026)`, using the membership equality from `coe_disjointPartsEquiv_apply` and `Iso.coe_subgraphFamilyEquiv_apply`, so the def's type does not depend on Mathlib's internal construction.",
+   "issue": "`disjointPartsMemberEquiv` is declared with type `M.val \u2243 (disjointPartsEquiv f h\u03c9 M).val`, but its body `f.subgraphFamilyMemberEquiv \u27e8M.val, _\u27e9` has target `(f.subgraphFamilyEquiv \u27e8M.val,_\u27e9).val`. The def only elaborates through the same undocumented unfolding of Mathlib's subtype equivalences.",
+   "line": 92
+  },
+  {
+   "evidence": "Contract.lean:588-589.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Use `by have h := e.property; rw [edgeSet_contract] at h; exact h.2`, or add a comment explaining why the `show` is needed.",
+   "issue": "In `contractIso.map_isLink_iff`, `(show (e : \u03b2) \u2208 E(G) \\ F from edgeSet_contract G F \u25b8 e.property).2` uses an uncommented `show` to give `\u25b8` its type.",
+   "line": 588
+  }
+ ],
+ "head_sha": "73fa6b34135179f4999b55a87da38ba6864aae29",
+ "merge_base_sha": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 575,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "dd6a9a74c21c4cd91f43f604c110a5fd42675ae562533904758b71e0badba08c",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 4,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T082105Z-575-proof-quality-55e2c1",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T08:21:05Z",
+ "submitted_by": "wdconinc",
+ "summary": "Both prior findings are fixed (the `change` in `coe_contractVertexEquiv_symm_apply` is gone, and `coe_subgraphFamilyMemberEquiv_apply` now uses `simp`). The same undocumented defeq pattern through Mathlib's `Equiv.subtypeSubtypeEquivSubtype`/`Equiv.subtypeEquiv` internals remains in two `(rfl)` lemmas in Contract.lean, and in `coe_disjointPartsEquiv_apply` and the type of `disjointPartsMemberEquiv` in Isomorphism.lean.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Logic/Equiv",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Isomorphism.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Logic/Equiv/Set.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "78902412dcd7904a2025083858a10188be6962a02af46ff01f51b5cfc8ed5abe",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 49718,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 49718,
+  "cache_read_input_tokens": 129641,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3508,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3508,
+    "cache_read_input_tokens": 49520,
+    "input_tokens": 2,
+    "output_tokens": 2593,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7347,
+  "output_tokens_details": {
+   "thinking_tokens": 4005
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

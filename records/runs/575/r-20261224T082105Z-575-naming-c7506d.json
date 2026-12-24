@@ -1,0 +1,172 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6267678,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 42.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 62317,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 62317,
+    "cache_read_input_tokens": 163299,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3888,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3888,
+      "cache_read_input_tokens": 61739,
+      "input_tokens": 2,
+      "output_tokens": 2514,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4777,
+    "output_tokens_details": {
+     "thinking_tokens": 1675
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "cost_usd": 0.626768,
+ "dedupe_key": "eic/EpsilonEridani|575|73fa6b34135179f4999b55a87da38ba6864aae29|naming|claude-opus-5-5|30e3cfe49d22c07d|production|4",
+ "diff_blob": "d739a7a7fdc4e500a79f08e0cec8478d333f4d1d66a3a20338fec809d6b8622e",
+ "diff_sha256": "d739a7a7fdc4e500a79f08e0cec8478d333f4d1d66a3a20338fec809d6b8622e",
+ "duration_s": 42.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Subgraph.lean:59 `namespace Iso`; :85/:91/:100 `_root_.EpsilonEridani.\u2026(f : Iso G H)`. TauCeti Isomorphism/Basic.lean:45 `structure Iso`. A grep of upstream finds no `subgraphIsoOfEq`. Rubric: a declaration whose first explicit argument has an existing upstream type belongs in that type's namespace.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Remove the `_root_.EpsilonEridani.` prefix so they become `Graph.Iso.subgraphIsoOfEq`, `Graph.Iso.coe_subgraphIsoOfEq_vertexEquiv_apply` and `Graph.Iso.coe_subgraphIsoOfEq_edgeEquiv_apply`.",
+   "issue": "`EpsilonEridani.subgraphIsoOfEq (f : Iso G H)` and its lemmas `coe_subgraphIsoOfEq_vertexEquiv_apply` (:91) and `coe_subgraphIsoOfEq_edgeEquiv_apply` (:100) are `Graph.Iso` constructions inside the PR's own `namespace Iso` block, but filed under `_root_.EpsilonEridani`. As a result `f.subgraphIsoOfEq` does not elaborate, and they are split from their only user, `Graph.Iso.restrictIso` (:108), and from TauCeti's `Graph.Iso.subgraphIso`.",
+   "line": 85
+  },
+  {
+   "evidence": "Contract.lean:502 `namespace Iso`; :548 `theorem _root_.EpsilonEridani.iso_contractVertexEquiv_eq_iff (f : Iso G H)`. All other Iso lemmas in the block (`coe_contractVertexEquiv_apply`, `contractIso_vertexEquiv`) are in `Graph.Iso`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Move it into `Graph.Iso` without the prefix, e.g. `Graph.Iso.contractVertex_eq_coe_contractVertexEquiv_iff`, and call it as `f.\u2026` at the four use sites.",
+   "issue": "`EpsilonEridani.iso_contractVertexEquiv_eq_iff (f : Iso G H)` is about `Graph.Iso.contractVertexEquiv`, but it is split from its sibling `Graph.Iso.coe_contractVertexEquiv_apply`. The `iso_` prefix only stands in for the namespace it was taken out of, and the split forces fully qualified calls at :599, :601, :607 and :608.",
+   "line": 548
+  },
+  {
+   "evidence": "Contract.lean:565 `theorem coe_contractEdgeEquiv_apply (f : Iso G H)` inside `namespace Iso`; :574 `theorem _root_.EpsilonEridani.coe_iso_contractEdgeEquiv_symm_apply (f : Iso G H)`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Rename it to `Graph.Iso.coe_contractEdgeEquiv_symm_apply`, matching the forward lemma.",
+   "issue": "`EpsilonEridani.coe_iso_contractEdgeEquiv_symm_apply` is the inverse of `Graph.Iso.coe_contractEdgeEquiv_apply` (:565), but the pair is split across namespaces, and the name gains an `iso_` that the forward lemma does not have.",
+   "line": 574
+  },
+  {
+   "evidence": "Contract.lean:86 `theorem edgeSet_contract (G : Graph \u03b1 \u03b2) (F : Set \u03b2)` in `namespace Graph`; :91 `theorem _root_.EpsilonEridani.edgeSet_contract_subset`. A grep of upstream finds no `edgeSet_contract_subset`, and every file in Mathematics/Graph uses top-level `namespace Graph`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Rename it to `Graph.edgeSet_contract_subset` by removing the `_root_.EpsilonEridani.` prefix.",
+   "issue": "`EpsilonEridani.edgeSet_contract_subset` (`E(G.contract F) \u2286 E(G)`) sits right after `Graph.edgeSet_contract` but is filed under `_root_.EpsilonEridani`, so it is split from that sibling and from every other `Graph.contract` lemma in the file. The forest module (Isomorphism.lean:145) only reaches it through the opened namespace.",
+   "line": 91
+  }
+ ],
+ "head_sha": "73fa6b34135179f4999b55a87da38ba6864aae29",
+ "merge_base_sha": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 575,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "c58fac20652f7be625b44d8c51890b96e481880c2ded1f6200a7591a168c38a2",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 4,
+ "rubric": "naming",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T082105Z-575-naming-c7506d",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T08:21:05Z",
+ "submitted_by": "wdconinc",
+ "summary": "Six new declarations are filed in `_root_.EpsilonEridani` but are about the upstream `Graph.Iso` type or `Graph.contract`. Their siblings in the same blocks, and the whole `Mathematics/Graph` directory, use `Graph`/`Graph.Iso`, so dot notation breaks and the related lemmas end up in different namespaces.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "1c41ae877f264c12fdaa116a96f7a26d0ffe4c33f8e43c752c3d2723d48d7800",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 62317,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 62317,
+  "cache_read_input_tokens": 163299,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3888,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3888,
+    "cache_read_input_tokens": 61739,
+    "input_tokens": 2,
+    "output_tokens": 2514,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4777,
+  "output_tokens_details": {
+   "thinking_tokens": 1675
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
