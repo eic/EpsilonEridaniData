@@ -1,0 +1,177 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5762848,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 81.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 47451,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 47451,
+    "cache_read_input_tokens": 161044,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1848,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1848,
+      "cache_read_input_tokens": 48913,
+      "input_tokens": 2,
+      "output_tokens": 3341,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 8221,
+    "output_tokens_details": {
+     "thinking_tokens": 5304
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "aacc13fad2cd35b0b20c8849702031b3de9c8b72",
+ "cost_usd": 0.576285,
+ "dedupe_key": "eic/EpsilonEridani|572|e3c81a0e739b729896d5b3458ab0928402f1e594|correctness|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "23d4512ec1a363de435e7bf55fd75d2f7cf5657955c7dedd76d6d1257c4a8974",
+ "diff_sha256": "23d4512ec1a363de435e7bf55fd75d2f7cf5657955c7dedd76d6d1257c4a8974",
+ "duration_s": 81.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Roadmap README.md:359-361 says \"The traceless part and the trace part renormalize separately: the trace does not mix into the traceless part\" as something to prove. Mixing.lean:200-202 defines `mixParts (Ztrace S \u03bc \u03b5) (fun b => tracePart g (T b)) + mixParts (Ztraceless S \u03bc \u03b5) (fun b => tracelessPart g (T b))`; the projection lemmas only use `map_add`, `map_mixParts` and the idempotence of the projections.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/Mixing.lean",
+   "fix": "Option 1: derive the block structure. Start from a general \u211d-linear mixing map on `Fin 2 \u2192 Matrix n n \u211d` (e.g. one commuting with metric-preserving transformations, or a single scalar `mixParts Z` via `map_mixParts`) and prove it decomposes into the two sectors. Option 2: label `renormalizedTensorParts` as an ansatz, remove the item-2 claim and the \"no trace operator feeds into\" docstring wording, and leave item 2 open.",
+   "issue": "`renormalizedTensorParts` hard-codes independent `Ztrace`/`Ztraceless` mixing on `tracePart`/`tracelessPart`. So `tracelessPart_renormalizedTensorParts` (\"no trace operator feeds into this projection\") and `tracePart_renormalizedTensorParts` follow from the construction, not from QCD. The PR description counts this as advancing roadmap item 2, which asks to *prove* that the trace does not mix into the traceless part. The difficulty has been moved into the definition.",
+   "line": 196
+  },
+  {
+   "evidence": "Mixing.lean module doc, paragraph starting \"The trace and traceless projections commute with scalar mixing.\"",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/Mixing.lean",
+   "fix": "Rewrite it: a single scalar `Z` commutes with the projections (via `map_mixParts`), and using separate sector matrices is an extra structural assumption.",
+   "issue": "The module docstring says that because projections commute with scalar mixing, \"one can thus use separate mixing matrices for the two sectors\". That does not follow: commuting with a *single* `Z` gives no justification for two independent matrices.",
+   "line": 19
+  },
+  {
+   "evidence": "MetricTrace.lean:88-89: `tracePart g := ((Fintype.card n : K)\u207b\u00b9 \u2022 \u2026).smulRight g`; `S \u03bc \u03b5` enter `renormalizedTensorParts` only as arguments of `Ztrace`/`Ztraceless`.",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/Mixing.lean",
+   "fix": "Say in the definition docstring that the projections are D = card n dimensional and do not carry the regulator. Alternatively, parametrize the trace normalization by d(\u03b5).",
+   "issue": "The definition claims to be \"the renormalized tensor pair at \u2026 regulator \u03b5\", but `tracePart` normalizes by `Fintype.card n` (an integer dimension), so `\u03b5` only labels the coefficients. In Hatta\u2013Rajan\u2013Tanaka (2018), the cited source, the d = 4\u22122\u03b5 trace (g^\u03bc_\u03bc = d) is where the trace-sector mixing and anomaly come from. This object is a 4-dimensional stand-in, not the dim-reg renormalized tensor.",
+   "line": 196
+  },
+  {
+   "evidence": "Mixing.lean:145-149 hypotheses; README.md:358 says \"proving it here means the sum rule is not an input\".",
+   "file": "EpsilonEridani/QFT/QCD/EnergyMomentumTensor/Mixing.lean",
+   "fix": "State in the docstring that `hnorm` is the charge-level form of the translation Ward identity and that item 1 stays conditional on it until the Ward identity is formalized.",
+   "issue": "In `sum_mixParts_conserved_normalized_iff`, the normalization hypothesis `mixParts Z (P t) 0 + mixParts Z (P t) 1 = P t 0 + P t 1` is the non-renormalization of the total charge, i.e. the item-1 conclusion at the charge level. The theorem is a valid reduction from charges to operators. But the docs say the column sums are 'derived', while the roadmap's non-renormalization statement (README.md:355-358) is still an input here.",
+   "line": 145
+  }
+ ],
+ "head_sha": "e3c81a0e739b729896d5b3458ab0928402f1e594",
+ "merge_base_sha": "aacc13fad2cd35b0b20c8849702031b3de9c8b72",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 572,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "07109e8c407bc57775f2606eb680165bb7eee6e269efdd13d94ce23edee7a256",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "correctness",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T025919Z-572-correctness-cfef97",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T02:59:19Z",
+ "submitted_by": "wdconinc",
+ "summary": "Roadmap \u00a70.5 item 2 (the trace does not mix into the traceless part) is built into the definition of `renormalizedTensorParts`, which uses separate mixing matrices per sector, so the projection lemmas restate the definition instead of proving anything. The item-1 derivation is correct algebra, but its normalization hypothesis is the charge-level non-renormalization itself, and the trace projection is fixed-dimensional, so `\u03b5` is only a label.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/HadronMassAndEnergyMomentumTensor/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/HadronMassAndEnergyMomentumTensor/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/DimensionalRegularization/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/QCD/EnergyMomentumTensor",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "af9f924329500621f85aca593d65f7d780d4faf195ac76ec435580580f8d2a42",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 47451,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 47451,
+  "cache_read_input_tokens": 161044,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1848,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1848,
+    "cache_read_input_tokens": 48913,
+    "input_tokens": 2,
+    "output_tokens": 3341,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 8221,
+  "output_tokens_details": {
+   "thinking_tokens": 5304
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "block"
+}
