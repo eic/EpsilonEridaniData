@@ -1,0 +1,199 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6963930000000002,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 80.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 56356,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 56356,
+    "cache_read_input_tokens": 372505,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 524,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 524,
+      "cache_read_input_tokens": 59142,
+      "input_tokens": 2,
+      "output_tokens": 3061,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 8549,
+    "output_tokens_details": {
+     "thinking_tokens": 4182
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "cost_usd": 0.696393,
+ "dedupe_key": "eic/EpsilonEridani|575|48a40f66da199a45c5bc564489536dcc137c6ccc|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "0d73ef6e81f1e4d7965a0d338a2910bd873305a5511b6f2def9d543ad540ded6",
+ "diff_sha256": "0d73ef6e81f1e4d7965a0d338a2910bd873305a5511b6f2def9d543ad540ded6",
+ "duration_s": 80.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "TauCeti `mapSubgraph_le_mapSubgraph_iff` concludes `S \u2264 T` in `Set.Iic G`, while `nestedOrDisjoint_def` unfolds the RHS on `S.val`/`T.val`. The two sides differ syntactically and are equal only by unfolding the subtype `LE` instance.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Isomorphism.lean",
+   "fix": "Add `Subtype.mk_le_mk` (or `Subtype.coe_le_coe`) to the `simp only` set so the goal closes without the trailing `rfl`.",
+   "issue": "In the nested-or-disjoint branch of `isZimmermannForest_subgraphFamilyEquiv_iff`, `simp only [...]; rfl` closes the goal only because `\u27e8S,_\u27e9 \u2264 \u27e8T,_\u27e9` in `Iic G` is definitionally `S.val \u2264 T.val`. This undocumented defeq crosses the subtype order.",
+   "line": 52
+  },
+  {
+   "evidence": "Mathlib `Order/LatticeIntervals.lean:135` `Set.Iic.disjoint_iff : Disjoint x y \u2194 Disjoint (x:\u03b1) (y:\u03b1)` needs `SemilatticeInf`+`OrderBot`, which `Graph` has (`Graph/Lattice.lean:44`, `Graph/Subgraph.lean:380`). `Order/Hom/Basic.lean:1426` provides `disjoint_map_orderIso_iff`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Prove it like the sibling `mapSubgraph_lt_mapSubgraph_iff`: `simpa only [\u2190 Set.Iic.disjoint_iff, coe_subgraphOrderIso_apply] using f.subgraphOrderIso.disjoint_map_orderIso_iff (a := S) (b := T)`.",
+   "issue": "`mapSubgraph_disjoint_iff` is a seven-lemma `rw` chain (`disjoint_iff` \u00d72, `vertexSet_mapSubgraph` \u00d72, `disjoint_iff_inter_eq_empty` \u00d72, `mapVertexSet_inter`) followed by a manual two-direction argument. It is brittle under upstream renames.",
+   "line": 65
+  },
+  {
+   "evidence": "Diff: `restrictIso.edgeEquiv` and `contractEdgeEquiv` have identical shape. The same triple composition also appears in `subgraphFamilyMemberEquiv` and `disjointPartsEquiv`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Factor one `Iso` helper that restricts `f.edgeEquiv` to corresponding subsets `S \u2286 E(G)`, `S' \u2286 E(H)` with a membership-transport hypothesis, plus a single `coe_` lemma, and define both edge equivalences from it.",
+   "issue": "`contractEdgeEquiv` repeats the edge-equivalence construction of `restrictIso` (`Subgraph.lean`) almost verbatim: `subtypeSubtypeEquivSubtype.symm.trans (f.edgeEquiv.subtypeEquiv (by simp [\u2190 h])).trans subtypeSubtypeEquivSubtype`. Each copy has its own coercion lemma, and only the subset (`E(G)\u2229F` vs `E(G)\\F`) differs.",
+   "line": 540
+  },
+  {
+   "evidence": "Both local `have`s generalise the two `@[simp]` coercion lemmas proved just above over an arbitrary `u : V(G.contract F)`, and each is proved by the same `simpa [v] using congrArg ...` pattern.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "State them as public lemmas next to `coe_contractVertexEquiv_apply`/`_symm_apply` (e.g. `contractVertexEquiv_apply_eq_of_contractVertex_eq` and its symm). Then shorten `map_isLink_iff` to use them.",
+   "issue": "`contractIso.map_isLink_iff` (~35 lines) defines local `preimage_eq` and `image_eq`. These are general characterisations of `contractVertexEquiv` (`v u` is the class of `f z` iff `u` is the class of `z`), buried inside one proof.",
+   "line": 560
+  },
+  {
+   "evidence": "Diff lines: `exact congrArg (fun z : V(G) => H.contractVertex F' (f.vertexEquiv z)) (Subtype.ext rfl)` and `rw [\u2190 hxy, Equiv.symm_apply_apply]\\n  rfl`. `contractVertexOn` is a private def at `Contract.lean:219`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Close the goals with an explicit `vertexSet_restrict`/`simp [contractVertexOn]` step, or add a comment stating the definitional fact relied on.",
+   "issue": "`coe_contractVertexEquiv_apply` ends with `exact congrArg ... (Subtype.ext rfl)`, and `coe_contractVertexEquiv_symm_apply` ends with a bare `rfl`. They rely on `V(G.restrict F)` being definitionally `V(G)` and on unfolding the private `contractVertexOn`, with no comment. `restrictIso.vertexEquiv := f.vertexEquiv` relies on the same defeq.",
+   "line": 519
+  }
+ ],
+ "head_sha": "48a40f66da199a45c5bc564489536dcc137c6ccc",
+ "merge_base_sha": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 575,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "d4981b3e2c143b402940e28f3b89f0f0e525178ad33630c10c67413c3983a63b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261224T035051Z-575-proof-quality-ce62c3",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-24T03:50:51Z",
+ "submitted_by": "wdconinc",
+ "summary": "Proofs elaborate, but several steps rest on undocumented definitional equalities (subtype order, restrict vertex set), one lemma uses a brittle seven-step rewrite chain where a two-lemma order-iso argument exists, and repeated reasoning is left inline instead of being factored into lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Order/NestedOrDisjoint.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Order/LatticeIntervals.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Order/LatticeIntervals.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Order/LatticeIntervals.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "ba7a845c157a80c4111c01dbeea2103124c29c719d2a093b9f2385d10436ab99",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 56356,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 56356,
+  "cache_read_input_tokens": 372505,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 524,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 524,
+    "cache_read_input_tokens": 59142,
+    "input_tokens": 2,
+    "output_tokens": 3061,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 8549,
+  "output_tokens_details": {
+   "thinking_tokens": 4182
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
