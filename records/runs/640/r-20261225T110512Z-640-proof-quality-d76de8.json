@@ -1,0 +1,167 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.410884,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 35.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 39014,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 39014,
+    "cache_read_input_tokens": 105300,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 321,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 321,
+      "cache_read_input_tokens": 42003,
+      "input_tokens": 2,
+      "output_tokens": 1897,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 3884,
+    "output_tokens_details": {
+     "thinking_tokens": 1325
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "e751e6f9f00cb06c82df9fbf032685f3f24082c2",
+ "cost_usd": 0.410884,
+ "dedupe_key": "eic/EpsilonEridani|640|37271d9fef57a63fc02e6678278b43d61afc787e|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "094d91e425b5bbba9e4afd4a0452568afc218cf80ec063e1904097b82101eb41",
+ "diff_sha256": "094d91e425b5bbba9e4afd4a0452568afc218cf80ec063e1904097b82101eb41",
+ "duration_s": 35.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 81 `rw [sub_eq_add_neg, ha, \u2190 electronMethod_Q2 g e.k e.p e.kPrime, hQe]; exact add_pos_of_nonneg_of_pos (by positivity) hQ`. Line 100 `rw [electronMethod_Q2] at hQ; rw [sub_eq_add_neg]; exact add_pos_of_nonneg_of_pos (by positivity) hQ`. Same argument, same closing term.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/TailSupport/ElectronRegion.lean",
+   "fix": "Add one private lemma, e.g. `apply_transfer_sq_div_sub_eq : g p (k-k')^2 / g p p - g (k-k') (k-k') = g p (k-k')^2 / g p p + (electronMethod g k p kPrime).Q2`, and a positivity corollary. Use them in both directions in place of the four `rw` folds.",
+   "issue": "The proof that `0 < a^2/p^2 - (k-k')^2` from `0 < Q2_e` appears twice (`hq` in the forward direction, `hqe` at line 100). Both copies fold and unfold `electronMethod_Q2` with `sub_eq_add_neg` rewrites. The `rw [hdot, ha, sub_eq_add_neg _ (...), \u2190 electronMethod_Q2 ..., hQe] at hangle` step at line 91 and `rw [electronMethod_Q2, \u2190 sub_eq_add_neg] at hangle` at line 104 use the same fold.",
+   "line": 81
+  },
+  {
+   "evidence": "The proof spans lines 62\u2013135. The `heX`/`htransfer`/`hQe` facts about the constructed `e` (lines 107\u2013119) are general facts about this construction, not specific to the electron method.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Kinematics/TailSupport/ElectronRegion.lean",
+   "fix": "Split it into two lemmas: one forward bound lemma, and one that builds a tail event with given photon pairings and states its `pX` pairings and true invariants. The iff then just combines them.",
+   "issue": "`mem_tailSupport_electronMethod_iff` runs about 70 lines. Each direction is a separate result: (\u2192) extracting `u` and the bounds from a tail event, and (\u2190) building a `RadiativeEvent` from a null photon. These steps are inlined, so the event construction (`p + (k - kPrime - photon)`) and its `pX` pairing identities cannot be reused by the mixed, Sigma and double-angle region theorems that the PR description says come next.",
+   "line": 62
+  },
+  {
+   "evidence": "Lines 108\u2013126 (`let W := g.orthogonal (Submodule.span \u211d {p, q})` through `hww`) only use `hg`, `hnd`, `hdim`, `hp`, `hneg`. They don't use `u`, `c`, `D` or `h`.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/HodgeIndexExtensions.lean",
+   "fix": "Factor out a lemma such as `exists_apply_self_neg_of_apply_eq_zero (hg) (hnd) (hdim : 2 < finrank) (hp) (hneg) (p q : V) : \u2203 w, g p w = 0 \u2227 g q w = 0 \u2227 g w w < 0` and call it from the converse.",
+   "issue": "Inside `exists_nullVector_with_pairings_iff`, the existence of a nonzero vector `w` with `g p w = 0`, `g q w = 0` and `g w w < 0` takes about 20 lines (finrank of the span, `ncard`, `finrank_orthogonal`, then `hww` via nondegeneracy). This general fact about dimension greater than 2 is buried in a ~60-line proof.",
+   "line": 108
+  },
+  {
+   "evidence": "`rw [g.orthogonalProjectionCompl_pairing p q photon, g.orthogonalProjectionCompl_pairing p photon photon, hzz, hg.eq q p, hg.eq photon p, hpl, hql, hll] at h` followed by `convert h using 1; ring`.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/HodgeIndexExtensions.lean",
+   "fix": "State the target inequality as a `have`, then close it from `h` with `simp only [orthogonalProjectionCompl_pairing, hg.eq q p, hg.eq photon p, hpl, hql, hll, hzz] at h` plus `linarith`/`nlinarith`, or `linear_combination h`.",
+   "issue": "The forward direction is a single eight-step `rw ... at h` chain followed by `convert h using 1; ring`. If an upstream rename or a change in argument order breaks it, there is no intermediate statement to show which step failed.",
+   "line": 103
+  }
+ ],
+ "head_sha": "37271d9fef57a63fc02e6678278b43d61afc787e",
+ "merge_base_sha": "e751e6f9f00cb06c82df9fbf032685f3f24082c2",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 640,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "535031f227ae33dcf8391e03997365186c38f5ceb8a13066f17fa1e54c20fc49",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T110512Z-640-proof-quality-d76de8",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T11:05:12Z",
+ "submitted_by": "wdconinc",
+ "summary": "Both long proofs hide reusable facts, and one positivity argument is written out twice. The forward directions also depend on long, order-sensitive `rw ... at` chains.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/AccessMethods.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "df4990f5f69849e3bc54c7f5c4760cfa09f0b94784af5aaad112ba3eb8e09cff",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 39014,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 39014,
+  "cache_read_input_tokens": 105300,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 321,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 321,
+    "cache_read_input_tokens": 42003,
+    "input_tokens": 2,
+    "output_tokens": 1897,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 3884,
+  "output_tokens_details": {
+   "thinking_tokens": 1325
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
