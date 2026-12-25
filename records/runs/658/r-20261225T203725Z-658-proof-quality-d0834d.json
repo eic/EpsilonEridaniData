@@ -1,0 +1,180 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5177446,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 44.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 46850,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 46850,
+    "cache_read_input_tokens": 202743,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 199,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 199,
+      "cache_read_input_tokens": 49961,
+      "input_tokens": 2,
+      "output_tokens": 2511,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5117,
+    "output_tokens_details": {
+     "thinking_tokens": 1918
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "1c1c0c71c4cc4c1a4f7513e89026f35c01b03df1",
+ "cost_usd": 0.517745,
+ "dedupe_key": "eic/EpsilonEridani|658|a1f2f5444eae14f3ecfe3f49b8ec7ef26f7836b7|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "933bd6060d838f63d742b3e8bf8570f028a6dd201408567316edf46cf84e0378",
+ "diff_sha256": "933bd6060d838f63d742b3e8bf8570f028a6dd201408567316edf46cf84e0378",
+ "duration_s": 44.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib `GramMatrix.lean:43` `def gram \u2026 := of fun i j \u21a6 \u27eav i, v j\u27eb_\ud835\udd5c`; the `helicityFractionMatrix` def (line 75) has integrand `(K.fraction (r x) : \u2102) ^ 3 * \u27eaA a K 0 x, A b K 0 x\u27eb_\u2102`, while the `M` supplied is a smul of a `gram`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/HelicitySpectrum.lean",
+   "fix": "Add a lemma `helicityFractionMatrix_eq_integral_smul_gram` proved by `ext; simp [helicityFractionMatrix_apply, gram_apply, smul_eq_mul]` and rewrite with it, or use `convert \u2026 using 1; ext; simp [gram_apply]`. Get the integrability by `simpa [gram_apply] using \u2026`.",
+   "issue": "`refine TauCeti.posSemidef_integral (M := fun x => (z:\u2102)^3 \u2022 gram \u2102 fun a => A a K 0 x)` closes the goal, and `(K.integrable_fraction_pow_three_mul_inner \u2026).restrict` passes as the entry integrability, only because Lean unfolds `(c \u2022 gram \u2102 v) a b` (through `Matrix.of`, the entrywise smul and `smul_eq_mul`) to `c * \u27eav a, v b\u27eb`. Nothing documents this reliance.",
+   "line": 118
+  },
+  {
+   "evidence": "`Collinear.lean:170` has only the `Ioc 0 1` version `setIntegral_collinearDensity_smul`. The PR reconstructs the restricted version from it with `setIntegral_indicator`, `integral_indicator` and two `by_cases \u2026 <;> simp`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/HelicitySpectrum.lean",
+   "fix": "Move it to `Particles/Fragmentation/Collinear.lean` as `setIntegral_inter_collinearDensity` (hypotheses `hr hA hac`, measurable `t`), next to `setIntegral_collinearDensity_smul`, and use it here in a single `rw`.",
+   "issue": "The `calc` block proves `\u222b z in t \u2229 Ioc 0 1, collinearDensity \u03bc r A z = \u222b x in fraction\u207b\u00b9' t, \u2016A K 0 x\u2016\u00b2 * fraction\u00b3 \u2202\u03bc` through indicator manipulations inside the proof. This is a reusable set-integral identity for `collinearDensity` and is hidden here.",
+   "line": 172
+  },
+  {
+   "evidence": "`Correlator.lean:178` `theorem measurable_stateWeight \u2026 (hA : Measurable (A K 0))` is the only helper; `AEMeasurable (K.stateWeight A) \u03bc` is a hypothesis at `Correlator.lean:208,219,231,281,385,396,409` and `Collinear.lean:144`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/HelicitySpectrum.lean",
+   "fix": "Add `aemeasurable_stateWeight (hA : AEStronglyMeasurable (A K 0) \u03bc) : AEMeasurable (K.stateWeight A) \u03bc` to `Correlator.lean` next to `measurable_stateWeight`, and use it here.",
+   "issue": "`hw : AEMeasurable (K.stateWeight (A a)) \u03bc` is derived inline from `ha.aestronglyMeasurable.nnNorm\u2026pow_const 2` plus `stateWeight_def`. Every integration lemma in `Correlator.lean` takes this hypothesis, but only a fully measurable version (`measurable_stateWeight`) exists.",
+   "line": 157
+  }
+ ],
+ "head_sha": "a1f2f5444eae14f3ecfe3f49b8ec7ef26f7836b7",
+ "merge_base_sha": "1c1c0c71c4cc4c1a4f7513e89026f35c01b03df1",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 658,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "6e50d545d6de76ac8855327defa13df6d251034603b91aaadae1ddd61554a1b6",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T203725Z-658-proof-quality-d0834d",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T20:37:25Z",
+ "submitted_by": "wdconinc",
+ "summary": "The positivity proof silently treats the integrand of `helicityFractionMatrix` as the same as the entries of `z\u00b3 \u2022 gram`, with no lemma or comment, and the diagonal proof writes out inline a set-integral identity for `collinearDensity` that should be its own lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Collinear.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Collinear.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Integral/PosSemidef.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/InnerProductSpace/GramMatrix.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 8,
+  "trace_truncated": false
+ },
+ "transcript_blob": "dacc2fb39d58982df195a115d9fb6503fa70f71ad74a559cd0a85fccd8d3a7fe",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 46850,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 46850,
+  "cache_read_input_tokens": 202743,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 199,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 199,
+    "cache_read_input_tokens": 49961,
+    "input_tokens": 2,
+    "output_tokens": 2511,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5117,
+  "output_tokens_details": {
+   "thinking_tokens": 1918
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
