@@ -1,0 +1,176 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0166032,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 33.7,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 114121,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 114121,
+    "cache_read_input_tokens": 134956,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 6798,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 6798,
+      "cache_read_input_tokens": 110633,
+      "input_tokens": 2,
+      "output_tokens": 2480,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 3831,
+    "output_tokens_details": {
+     "thinking_tokens": 1530
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a526191cb7c07012a84f6c20390c0ceeaf202118",
+ "cost_usd": 1.016603,
+ "dedupe_key": "eic/EpsilonEridani|643|2ff637b65f73c324e29ab318ab71de870773d940|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|2",
+ "diff_blob": "6d3f46c2002c0d98a8e98a93945b4b2dd80bf12cbf1130fb8f3d6b205049837a",
+ "diff_sha256": "6d3f46c2002c0d98a8e98a93945b4b2dd80bf12cbf1130fb8f3d6b205049837a",
+ "duration_s": 33.7,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Durham.lean:233 `change ClusterHistory _ _ _ (.init s) (F.durhamMergeScales hg hs Q2 hQ2 s) t at h`; :290 `change ClusterHistory _ _ _ (.init s) l t at h`",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Durham.lean",
+   "fix": "Add a lemma `exists_clusterHistory_durhamMergeScales : \u2203 t, ClusterHistory (F.durhamMeasure .. (F.durhamFullCut Q2 s)) (eScheme V) _ (.init s) (F.durhamMergeScales ..) t \u2227 t.IsTerminal`, proved by `choose_spec`. Use it in all five places and delete the two `change ... at h`.",
+   "issue": "No lemma says that `durhamMergeScales` labels a terminal history from `.init s`. Five proofs unpack `(exists_durham_fullHistory ..).choose_spec` by hand instead: lines 151, 163, 174, 232 and 289. Two of them (lines 233 and 290) then need an undocumented `change` to turn `.choose` back into `durhamMergeScales`.",
+   "line": 146
+  },
+  {
+   "evidence": "Durham.lean:167 `rw [ClusterState.init_pseudojets] at hlen`; Clustering.lean:113 `init_pseudojets`",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Durham.lean",
+   "fix": "Replace it with `rw [ClusterState.init_pseudojets] at hcount`, as at line 167.",
+   "issue": "`change (l.takeWhile p).length + t'.jets.card = s.card at hcount` has no comment, and it only rewrites `(ClusterState.init s).pseudojets` to `s` by defeq. Line 167 does the same thing with a rewrite.",
+   "line": 293
+  },
+  {
+   "evidence": "Durham.lean:311",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Durham.lean",
+   "fix": "Add a `durhamY23_def` equation lemma, or use `rw [durhamY23]`/`simp only [durhamY23]` before `cases`.",
+   "issue": "`change ((l.take (s.card - 2)).max?).getD 0 < b \u2194 _` unfolds `durhamY23` through the `let l` by defeq, with no comment explaining why.",
+   "line": 311
+  },
+  {
+   "evidence": "Durham.lean:229-230, 240, 246",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Durham.lean",
+   "fix": "Use `simp only [] at hP` or `rw [ClusterState.mk.injEq]`-style projection lemmas instead of `change`. Comment the `getD_some` reformulation or remove it: state the head fact on `l[0]?` and derive the indexed version from it.",
+   "issue": "In `isLeast_head_durhamMergeScales`, `change a ::\u2098 b ::\u2098 r = s at hP` (line 240) and `change a ::\u2098 r = s at hP` (line 246) reduce structure projections without a comment. The proof also uses an unexplained trick, `rw [\u2190 Option.getD_some .., \u2190 List.getElem?_eq_getElem hi]`, to make `generalize` go through.",
+   "line": 240
+  },
+  {
+   "evidence": "Durham.lean:123-131 vs 207-215",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Durham.lean",
+   "fix": "Factor out one private lemma: a beam step from `a ::\u2098 r` under `durhamFullCut` forces `r = 0` and keeps the energy bound for the empty state, or a single induction principle for full-cut histories that both proofs use.",
+   "issue": "The `beam` case of `durham_fullHistory_spec` (lines 123-131) and of `exists_durham_history_at_cut` (lines 207-215) are written out twice, word for word. Each repeats `eq_zero_of_durham_beam`, `subst r`, the same `simp only [...] at hc \u22a2` and `(abs_nonneg _).trans hc`.",
+   "line": 123
+  },
+  {
+   "evidence": "Durham.lean:266-268",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Durham.lean",
+   "fix": "Use `simp [durhamY23, show s.card - 2 = 0 by omega]`, or `rw [.., List.take_zero, List.max?_nil, Option.getD_none]`.",
+   "issue": "`durhamY23_eq_zero_of_card_lt` ends in a bare `rfl`. It closes `((l.take 0).max?).getD 0 = 0` by unfolding `List.take`/`max?` definitionally, which breaks if core changes those definitions.",
+   "line": 267
+  }
+ ],
+ "head_sha": "2ff637b65f73c324e29ab318ab71de870773d940",
+ "merge_base_sha": "2508ab5b9df5ac2a2e554446402f4c3d207cd8b3",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 643,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "bd42db4705c53e7720235a954738a6ac2e423d3849d2d215d21f1615d967d5ce",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T111917Z-643-proof-quality-7fc4fe",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T11:19:17Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs rely on seven `change` steps with no explanatory comment and on defeq-closed unfoldings. The key specification of `durhamMergeScales`, and the beam-step case of the two history inductions, are each written out by hand more than once instead of being stated as a lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/MergeScale.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/Durham.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 3,
+  "trace_truncated": false
+ },
+ "transcript_blob": "2fb0e73e56365d62a081c889b491e0dc635188c86ab8666de13b2a791ed83cc1",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 114121,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 114121,
+  "cache_read_input_tokens": 134956,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 6798,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 6798,
+    "cache_read_input_tokens": 110633,
+    "input_tokens": 2,
+    "output_tokens": 2480,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 3831,
+  "output_tokens_details": {
+   "thinking_tokens": 1530
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

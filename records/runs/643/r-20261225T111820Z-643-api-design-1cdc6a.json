@@ -1,0 +1,184 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.4324874,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 71.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 145078,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 145078,
+    "cache_read_input_tokens": 677597,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3200,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3200,
+      "cache_read_input_tokens": 145188,
+      "input_tokens": 2,
+      "output_tokens": 1903,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6814,
+    "output_tokens_details": {
+     "thinking_tokens": 3859
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a526191cb7c07012a84f6c20390c0ceeaf202118",
+ "cost_usd": 1.432487,
+ "dedupe_key": "eic/EpsilonEridani|643|2ff637b65f73c324e29ab318ab71de870773d940|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|2",
+ "diff_blob": "6d3f46c2002c0d98a8e98a93945b4b2dd80bf12cbf1130fb8f3d6b205049837a",
+ "diff_sha256": "6d3f46c2002c0d98a8e98a93945b4b2dd80bf12cbf1130fb8f3d6b205049837a",
+ "duration_s": 71.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Sibling definitions export this pattern: `durhamDist_def` (Distance.lean:394) and `jetMultiplicity_def` (Clustering.lean:504), both proved by `(rfl)`. Durham.lean:259, 267 and 272 unfold `durhamY23` directly.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Durham.lean",
+   "fix": "Add `theorem durhamY23_def (s) : F.durhamY23 hg hs Q2 hQ2 s = ((F.durhamMergeScales hg hs Q2 hQ2 s).take (s.card - 2)).max?.getD 0 := (rfl)`.",
+   "issue": "`durhamY23` is a module-hidden `def` with no unfolding lemma. Downstream modules cannot relate it to `durhamMergeScales` (its own proofs use `unfold durhamY23` and `simp [durhamY23, ...]`, which only work inside this file).",
+   "line": 219
+  },
+  {
+   "evidence": "Durham.lean:309-316: `have hmax : F.durhamY23 hg hs Q2 hQ2 s < b \u2194 \u2200 y \u2208 l.take (s.card - 2), y < b` is proved by `change` on the body.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Durham.lean",
+   "fix": "Export it as `durhamY23_lt_iff (hb : 0 < b)`, together with `le_durhamY23_of_mem_take` (every prefix scale is at most `durhamY23`). Have the multiplicity theorem use them.",
+   "issue": "The order characterization of `durhamY23`, `0 < b \u2192 (durhamY23 s < b \u2194 \u2200 y \u2208 (durhamMergeScales s).take (s.card - 2), y < b)`, exists only as the local `hmax` inside `jetMultiplicity_durhamMeasure_le_two_iff`. Users (the cut-dependence theorem, n-jet rates, the \u00a75.5 extraction) would have to re-derive it from the hidden body.",
+   "line": 309
+  },
+  {
+   "evidence": "Frame/Recombination.lean already holds the per-scheme energy API (`energy_pScheme_merge` :114, `energy_e0Scheme_merge` :216). `eScheme_merge` is at Observable/Recombination.lean:338.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Durham.lean",
+   "fix": "Move it, public, to `EpsilonEridani/QFT/Jets/Frame/Recombination.lean` (for example as `Frame.sum_abs_energy_eScheme_merge_cons_le`) and use it from Durham.lean.",
+   "issue": "`private theorem sum_abs_energy_merge_le` states that an `eScheme` merge does not increase `\u03a3 |F.energy|`. It mentions only `Frame.energy` and `eScheme`, and its proof is `abs_add_le`, with nothing specific to Durham. This is general recombination infrastructure hidden as `private`.",
+   "line": 101
+  }
+ ],
+ "head_sha": "2ff637b65f73c324e29ab318ab71de870773d940",
+ "merge_base_sha": "2508ab5b9df5ac2a2e554446402f4c3d207cd8b3",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 643,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "36089e0fb01a857018392dfe361a64222e6e38c0a3642464f7c04b677d87329c",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T111820Z-643-api-design-1cdc6a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T11:18:20Z",
+ "submitted_by": "wdconinc",
+ "summary": "`durhamY23` has a hidden body but no exported `_def` or order characterization, so later code cannot reason about it beyond the given theorems. A general E-scheme energy lemma is also kept `private` instead of exported from its proper home.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/JetsAndEventShapes/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/JetsAndEventShapes/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/MergeScale.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/Distance.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/Distance.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Recombination.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e15c361f46d221e1e5f789fadf58c48e2ea8078406c32e2b77ef8c2a610de59a",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 145078,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 145078,
+  "cache_read_input_tokens": 677597,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3200,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3200,
+    "cache_read_input_tokens": 145188,
+    "input_tokens": 2,
+    "output_tokens": 1903,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6814,
+  "output_tokens_details": {
+   "thinking_tokens": 3859
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
