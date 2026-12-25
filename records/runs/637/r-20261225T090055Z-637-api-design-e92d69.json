@@ -1,0 +1,175 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7138780000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 51.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 69081,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 69081,
+    "cache_read_input_tokens": 239310,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1450,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1450,
+      "cache_read_input_tokens": 70941,
+      "input_tokens": 2,
+      "output_tokens": 2357,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5666,
+    "output_tokens_details": {
+     "thinking_tokens": 2713
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "63462988f54c2a8b34ebcfb3326818338ffa71f5",
+ "cost_usd": 0.713878,
+ "dedupe_key": "eic/EpsilonEridani|637|b9cddff8bf83a29eaa41504ad3ad50018e060cfa|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "474d1f86583b68ee5e47f4ad37a4348a9aefa83e26ac41d331b65dcd1b34c57a",
+ "diff_sha256": "474d1f86583b68ee5e47f4ad37a4348a9aefa83e26ac41d331b65dcd1b34c57a",
+ "duration_s": 51.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The matching definitions have one: `lemma formFactorTensor_apply` (SpinZero.lean:145), `theorem vectorGpdVertex_apply ... := (rfl)` (VectorDecomposition.lean:60); a grep for `formFactorVertex_def|formFactorVertex_apply` finds nothing.",
+   "file": "EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "fix": "Add `theorem formFactorVertex_def (A B C Cbar : \u211d) (v w : Vector 3) : formFactorVertex K A B C Cbar v w = <body> := (rfl)`.",
+   "issue": "`formFactorVertex` is not `@[expose]` and has no `*_def`/`*_apply` lemma, so code in other files cannot unfold it; even this file relies on `simp only [formFactorVertex]`.",
+   "line": 118
+  },
+  {
+   "evidence": "MassShell.lean:238 and :249 hold the two new public traces; both private proofs expand `diracMassShellNumerator_def` with `trace_diracSlash_mul_diracSlash_mul_diracSlash` and nothing specific to their file.",
+   "file": "EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "fix": "Add it publicly to MassShell.lean next to `trace_diracMassShellNumerator_mul_slash_mul_diracMassShellNumerator` (e.g. `trace_slash_mul_diracMassShellNumerator_mul_diracMassShellNumerator`) and use it in both files.",
+   "issue": "`private lemma trace_slash_mul_sandwich_one` is the general trace `tr(/u (/p'+m)(/p+m)) = 4m(p'\u00b7u + p\u00b7u)`, also proved privately as `trace_slash_scalar` (VectorDecomposition.lean:147). The PR moved the two companion traces to MassShell but hid this one.",
+   "line": 232
+  },
+  {
+   "evidence": "`structure ElasticKinematics ... extends Particles.OnShellPair d T.mass` (Kinematics.lean:114); `structure OffForwardKinematics ... extends OnShellPair d M` (GPD/Kinematics/Basic.lean:185); both proofs are `rw [trace_diracMassShellNumerator_mul_diracMassShellNumerator, minkowskiProduct_symm K.pPrime, K.minkowskiProduct_p_pPrime_eq]; push_cast; ring`.",
+   "file": "EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "fix": "State it once as a public lemma on `OnShellPair 3 M` and use it from both files.",
+   "issue": "`private lemma trace_sandwich_one : trace (N' * N) = 8 M\u00b2 - 2 tMom` has the same statement and proof as `private theorem trace_scalar` (VectorDecomposition.lean:128). Both are stated about the on-shell pair under the kinematics.",
+   "line": 219
+  }
+ ],
+ "head_sha": "b9cddff8bf83a29eaa41504ad3ad50018e060cfa",
+ "merge_base_sha": "63462988f54c2a8b34ebcfb3326818338ffa71f5",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 637,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "1a755862400f59667cb2e503b008f380df1389d1f7cafd53ddf58a8d4006e9de",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T090055Z-637-api-design-e92d69",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T09:00:55Z",
+ "submitted_by": "wdconinc",
+ "summary": "The new spin-half vertex `formFactorVertex` has no unfolding lemma, so code in other files cannot work with it. Two trace identities that are general on-shell-pair infrastructure are proved privately here and again in VectorDecomposition, instead of being exported once next to the traces this PR already moved into MassShell.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinZero.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinZero.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/VectorDecomposition.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/MassShell.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "25b12938fde0ac0ca229823826e3fc4f3a6102fdf3846712ac57d15e9f43a910",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 69081,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 69081,
+  "cache_read_input_tokens": 239310,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1450,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1450,
+    "cache_read_input_tokens": 70941,
+    "input_tokens": 2,
+    "output_tokens": 2357,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5666,
+  "output_tokens_details": {
+   "thinking_tokens": 2713
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

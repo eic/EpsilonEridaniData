@@ -1,0 +1,241 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.4536683999999997,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 105.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 127231,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 127231,
+    "cache_read_input_tokens": 1091922,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 24,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 768,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 768,
+      "cache_read_input_tokens": 129773,
+      "input_tokens": 2,
+      "output_tokens": 3382,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 10867,
+    "output_tokens_details": {
+     "thinking_tokens": 5128
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "63462988f54c2a8b34ebcfb3326818338ffa71f5",
+ "cost_usd": 1.453668,
+ "dedupe_key": "eic/EpsilonEridani|637|b9cddff8bf83a29eaa41504ad3ad50018e060cfa|reuse|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "474d1f86583b68ee5e47f4ad37a4348a9aefa83e26ac41d331b65dcd1b34c57a",
+ "diff_sha256": "474d1f86583b68ee5e47f4ad37a4348a9aefa83e26ac41d331b65dcd1b34c57a",
+ "duration_s": 105.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "SpinHalf.lean:237 `private lemma trace_sandwich_one : trace (N' * N) = 8 * (T.mass : \u2102) ^ 2 - 2 * (K.tMom : \u2102)` vs VectorDecomposition.lean:128 `private theorem trace_scalar : trace (S\u2081 * S\u2082) = 8 * (M : \u2102) ^ 2 - 2 * (K.tMom : \u2102)`; both proofs are `rw [trace_diracMassShellNumerator_mul_diracMassShellNumerator, minkowskiProduct_symm K.pPrime, K.minkowskiProduct_p_pPrime_eq]; push_cast; ring`.",
+   "file": "EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "fix": "State one on-shell form in `MassShell.lean`, e.g. `trace_diracMassShellNumerator_mul_diracMassShellNumerator_of_minkowskiProduct_self_eq (hp) (hp') : trace (N' * N) = 8 m\u00b2 - 2 \u27eap' - p, p' - p\u27eb\u2098` (equal to `K.tMom` by `tMom_def`/`delta_def`), and use it in both files, deleting `trace_sandwich_one` and `trace_scalar`.",
+   "issue": "Private `trace_sandwich_one` (`trace (N' * N) = 8 M\u00b2 - 2 t`) has the same statement and proof as private `trace_scalar` in `Particles/Parton/GPD/VectorDecomposition.lean:128`; both are `OnShellPair`-level specialisations of `trace_diracMassShellNumerator_mul_diracMassShellNumerator` plus `minkowskiProduct_p_pPrime_eq`.",
+   "line": 237
+  },
+  {
+   "evidence": "SpinHalf.lean:232 `rw [\u2190 Complex.ofReal_ofNat, \u2190 Complex.ofReal_mul, \u2190 K.minkowskiProduct_p_add_pPrime_eq, map_add, _root_.add_apply]`; OnShellPair.lean:191 `lemma minkowskiProduct_p_add_pPrime_eq (w) : \u27eaK.p + K.pPrime, w\u27eb\u2098 = 2 * \u27eaK.avgMomentum, w\u27eb\u2098`.",
+   "file": "EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "fix": "Delete it; in `trace_sandwich_slash` and `trace_slash_mul_sandwich_one` use `exact_mod_cast` (or `push_cast`) on `K.minkowskiProduct_p_add_pPrime_eq w` after `map_add, _root_.add_apply`.",
+   "issue": "Private `minkowskiProduct_add_eq_two_mul` restates the new public `OnShellPair.minkowskiProduct_p_add_pPrime_eq` (split by `map_add`, cast to \u2102); its proof just rewrites with it.",
+   "line": 230
+  },
+  {
+   "evidence": "MassShell.lean:226 `theorem trace_mul_diracMassShellNumerator_mul_mul_diracMassShellNumerator (p p' m m' A B) : trace (A * (N' * B * N)) = trace (A * slash p' * B * slash p) + m * trace (A * slash p' * B) + m' * trace (A * B * slash p) + m' * m * trace (A * B)`; used at Dirac.lean:95 for the same kind of trace probe.",
+   "file": "EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "fix": "Rewrite with `trace_mul_diracMassShellNumerator_mul_mul_diracMassShellNumerator` (`A := slash u, B := 1` via `mul_one`; `A := slash e, B := slash w`), then close with `trace_diracSlash_mul_diracSlash(_mul_diracSlash(_mul_diracSlash))`, as `GPD/Kinematics/Dirac.lean:95` does.",
+   "issue": "`trace_slash_mul_sandwich_one` (and `trace_slash_mul_sandwich_slash_of_spectator` at line 257) re-expand `trace (A * (N' * B * N))` with a long `simp only [diracMassShellNumerator_def, add_mul, mul_add, ...]`, which is exactly the existing `trace_mul_diracMassShellNumerator_mul_mul_diracMassShellNumerator`.",
+   "line": 249
+  },
+  {
+   "evidence": "GPD/Kinematics/Basic.lean:254 `lemma minkowskiProduct_avgMomentum_normalizedLightConeDirection : \u27eaK.avgMomentum, K.normalizedLightConeDirection\u27eb\u2098 = 1`; OnShellPair.lean:191 `minkowskiProduct_p_add_pPrime_eq`.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/VectorDecomposition.lean",
+   "fix": "`rw [K.minkowskiProduct_p_add_pPrime_eq, K.minkowskiProduct_avgMomentum_normalizedLightConeDirection]; norm_num`.",
+   "issue": "The new `hn : \u27eaK.p + K.pPrime, n\u0302\u27eb\u2098 = 2` is worked out from the separate `p` and `p'` pairings with `n\u0302` and the skewness, although its comment says it follows from `n\u0302 \u00b7 P = 1`; the PR's own `minkowskiProduct_p_add_pPrime_eq` plus the existing `minkowskiProduct_avgMomentum_normalizedLightConeDirection` give it directly.",
+   "line": 107
+  }
+ ],
+ "head_sha": "b9cddff8bf83a29eaa41504ad3ad50018e060cfa",
+ "merge_base_sha": "63462988f54c2a8b34ebcfb3326818338ffa71f5",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 637,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "105625e126e60a913c62e0de816340558448e0044d45e34f2752b6cbeab0a2b2",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T090055Z-637-reuse-27fd96",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T09:00:55Z",
+ "submitted_by": "wdconinc",
+ "summary": "The shared Gordon/\u03c3/trace infrastructure is new and correctly replaces the inline GPD copy, but the PR adds a private trace lemma identical to an existing one, a private restatement of its own new public lemma, trace probes that redo an existing expansion lemma, and a GPD proof that ignores the new pairing lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/MassShell.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/GammaMatricesExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/Slash.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/OnShellPair.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/Kinematics.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinZero.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/Kinematics/Dirac.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 19,
+  "trace_truncated": false
+ },
+ "transcript_blob": "c10f962643a5a87bb62d3962f2aef60b423a04057fccd26ea927822851aee012",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 127231,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 127231,
+  "cache_read_input_tokens": 1091922,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 24,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 768,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 768,
+    "cache_read_input_tokens": 129773,
+    "input_tokens": 2,
+    "output_tokens": 3382,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 10867,
+  "output_tokens_details": {
+   "thinking_tokens": 5128
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
