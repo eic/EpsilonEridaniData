@@ -1,0 +1,180 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.4938592000000002,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 58.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 153830,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 153830,
+    "cache_read_input_tokens": 642256,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2797,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2797,
+      "cache_read_input_tokens": 154343,
+      "input_tokens": 2,
+      "output_tokens": 1987,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6736,
+    "output_tokens_details": {
+     "thinking_tokens": 3444
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "c3a1ba31baec743018ccca19b7a578784f4b8721",
+ "cost_usd": 1.493859,
+ "dedupe_key": "eic/EpsilonEridani|650|4a4c22d23463b335ac7c09053fe3c653c7686474|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "8968101f0910013dad72d55e041b985b03185ce9765159635cb01461028dbb5f",
+ "diff_sha256": "8968101f0910013dad72d55e041b985b03185ce9765159635cb01461028dbb5f",
+ "duration_s": 58.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep: `theorem moment_smul ... (c \u2022 P).moment N = c * P.moment N` (NormalForm.lean:565), `theorem moment_congr_ae` (:263); no `complexMoment_smul` or `complexMoment_congr_ae` anywhere in the repository.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "fix": "Add `@[simp] theorem complexMoment_smul (c : \u211d) (P : KernelForm) (N : \u2102) : (c \u2022 P).complexMoment N = c * P.complexMoment N` and `complexMoment_congr_ae` (from `Convolution.mellinDis_congr_ae`), mirroring the real-moment API.",
+   "issue": "`complexMoment` has no counterparts of `moment_smul` (`@[simp]`, line 565) or `moment_congr_ae` (line 263), although `SMul \u211d KernelForm` and these real-moment lemmas are in the same file. Scaling a kernel or swapping its regular part a.e. means unfolding `complexMoment_def`.",
+   "line": 336
+  },
+  {
+   "evidence": "AnomalousDimension.lean:251-255 proves `gammaQGSinglet_ofReal_eq_moment` via `moment_pqgSinglet c hN`; grep for `gammaQGSinglet_eq_complexMoment` has no hits.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/AnomalousDimension.lean",
+   "fix": "Using `complexMoment_smul`, add `gammaQGSinglet_eq_complexMoment (hN : 0 < N.re) : gammaQGSinglet c N = (pqgSinglet c).complexMoment N` and derive `gammaQGSinglet_ofReal_eq_moment` from it like the other four.",
+   "issue": "The PR adds `gamma{QQ,QG,GQ,GG}_eq_complexMoment` and re-derives their real versions from them. The fifth kernel in the same block, `pqgSinglet`, has no `gammaQGSinglet_eq_complexMoment`, and `gammaQGSinglet_ofReal_eq_moment` is still proved via `moment_pqgSinglet`. Consumers of `gammaS` at complex `N` have no kernel-moment identification for the singlet off-diagonal entry.",
+   "line": 251
+  },
+  {
+   "evidence": "grep `mellinDis_convolve_pairing_ofReal|ofReal_moment_eq_integral_sub_complexHarmonic_add` over `EpsilonEridani/`: hits only at their definitions and in NormalForm.lean docstrings (lines 89, 93, 372, 409, 432); the PR removed their last uses in Generator.lean and AnomalousDimension.lean.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "fix": "Delete both theorems and their module-doc entries (lines 89-90, 93-95, 372). Real-index callers use `mellinDis_convolve_pairing` / `complexMoment_eq_sub_complexHarmonic_add` with `complexMoment_ofReal`, as the PR already does in `Timelike.lean`.",
+   "issue": "After this PR, `mellinDis_convolve_pairing_ofReal` (proof: `rw [mellinDis_convolve_pairing ..., complexMoment_ofReal]`) and `ofReal_moment_eq_integral_sub_complexHarmonic_add` (line 432, which is `complexMoment_ofReal` plus `complexMoment_eq_sub_complexHarmonic_add`) have no users in the repository. They are duplicate real-index forms of the canonical complex API, and the `@[simp]` lemma `complexMoment_ofReal` already makes them follow by `simp`.",
+   "line": 409
+  }
+ ],
+ "head_sha": "4a4c22d23463b335ac7c09053fe3c653c7686474",
+ "merge_base_sha": "c3a1ba31baec743018ccca19b7a578784f4b8721",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 650,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "9d89271025652ed8e0a41dc569c4d8aee8e4c1e9ba073e1e9e26837d1ad3eee9",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T173442Z-650-api-design-480ab0",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T17:34:42Z",
+ "submitted_by": "wdconinc",
+ "summary": "The new `KernelForm.complexMoment` is missing the scaling and a.e.-congruence lemmas that the real `moment` has in the same file, so the singlet `gammaQGSinglet` gets no complex-index identity. Two real-index theorems are now unused in the repository and are one-line restatements of the new complex API.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/AnomalousDimension.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/AnomalousDimension.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 8,
+  "trace_truncated": false
+ },
+ "transcript_blob": "ccbc9809a8ffdd2210eefeb275cdcb5daea7348c57bab16e2fea8cc6179f7bd9",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 153830,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 153830,
+  "cache_read_input_tokens": 642256,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2797,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2797,
+    "cache_read_input_tokens": 154343,
+    "input_tokens": 2,
+    "output_tokens": 1987,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6736,
+  "output_tokens_details": {
+   "thinking_tokens": 3444
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
