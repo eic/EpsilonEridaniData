@@ -1,0 +1,193 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2917127999999998,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 41.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 129220,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 129220,
+    "cache_read_input_tokens": 805344,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 417,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 417,
+      "cache_read_input_tokens": 132113,
+      "input_tokens": 2,
+      "output_tokens": 2451,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4841,
+    "output_tokens_details": {
+     "thinking_tokens": 1365
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "cost_usd": 1.291713,
+ "dedupe_key": "eic/EpsilonEridani|575|1cb643b10e74507e07156d962ee3fae7793cde94|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|3",
+ "diff_blob": "c50d74c41494f3859586f1d07d3ab98be8c4021dd5f40209f8f4f0bc337cdfd6",
+ "diff_sha256": "c50d74c41494f3859586f1d07d3ab98be8c4021dd5f40209f8f4f0bc337cdfd6",
+ "duration_s": 41.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "scripts/lean_source.py:841-843: \"A Mathlib type's namespace is nested inside `namespace EpsilonEridani`, so dot notation on that type does not elaborate. Move the declaration to the type's root namespace.\" .claude/CLAUDE.md:23-35 allows upstream namespaces. Every other file in Mathematics/Graph uses root `namespace Graph` (Bridge, Component, Delete, CycleMatroid, LoopNumber, Union, ...). A grep for restrictIso|contractIso|subgraphIsoOfEq|subgraphFamily|disjoint_mapSubgraph|isOneParticleIrreducible in upstream/TauCeti/TauCeti/Combinatorics/Graph found nothing, so the move causes no clash. On the contested point: the earlier suggestion of `EpsilonEridani.Graph.Iso` is what the lint rejects, and root `Graph.Iso` satisfies both the lint and dot notation, so the two requests don't actually conflict. The 'stay under EpsilonEridani' constraint the author cites appears in no repo policy.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Rename `namespace EpsilonEridani.GraphIso` to root `namespace Graph.Iso` in all three files. Drop the explicit-first-argument workaround and use `f.restrictIso`, `f.contractIso`, `f.subgraphFamilyEquiv` and `f.isOneParticleIrreducible_iff` at call sites.",
+   "issue": "`disjoint_mapSubgraph_iff`, `subgraphIsoOfEq`, `restrictIso`, `subgraphFamilyEquiv`, `subgraphFamilyMemberEquiv`, `pairwise_subgraphFamilyEquiv_iff`, `biUnion_edgeSet_subgraphFamilyEquiv` and their coe lemmas are general `Graph.Iso` facts, but they sit in `EpsilonEridani.GraphIso`, which names no type. As a result `f.restrictIso F h` and `f.subgraphFamilyEquiv` don't resolve. The same problem appears at Contract.lean:515 (`contractIso`, `contractIsoVertexEquiv`, `contractIsoEdgeEquiv` and their lemmas) and OneParticleIrreducible.lean:168 (`isOneParticleIrreducible_iff`).",
+   "line": 62
+  },
+  {
+   "evidence": "`namespace EpsilonEridani.Graph` at Contract.lean:499. The lemmas are proved from `edgeSet_contract` alone. A grep of upstream/mathlib/Mathlib/Combinatorics/Graph finds no existing lemma of either name.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Move both lemmas into the existing root `namespace Graph` block next to `edgeSet_contract` (Contract.lean:86), and delete `namespace EpsilonEridani.Graph`.",
+   "issue": "`mem_edgeSet_of_mem_edgeSet_contract` and `notMem_of_mem_edgeSet_contract` are plain facts about `Graph.contract`, but they sit in a nested `EpsilonEridani.Graph`. That namespace shadows the root `Graph` type inside `namespace EpsilonEridani`, which is why this file needs `open _root_.Graph`.",
+   "line": 499
+  }
+ ],
+ "head_sha": "1cb643b10e74507e07156d962ee3fae7793cde94",
+ "merge_base_sha": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 575,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "849b181bd7f23682da3fdbdd94450bf62ed5ad9938158f2db36305fdb62c9193",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 3,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T001857Z-575-api-design-959514",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T00:18:57Z",
+ "submitted_by": "wdconinc",
+ "summary": "The isomorphism-transport API still lives in the made-up `EpsilonEridani.GraphIso` namespace, and the generic edge-set lemmas live in a nested `EpsilonEridani.Graph`, so dot notation does not work on `f : G.Iso H` and the API sits apart from TauCeti's `f.subgraphIso` and `f.mapSubgraph`. The repo's own lint says to move such declarations to the type's root namespace, which every other file in `Mathematics/Graph` already uses; the rest of the surface, its characteristic lemmas and its annotations are adequate.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/AGENTS.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/AGENTS.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lint-dot-notation.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lean_source.py",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lean_source.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 12,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3621c41f694312f2b5bac36c56c42062e4e6df5b4cb7818a9187d8e96d991945",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 129220,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 129220,
+  "cache_read_input_tokens": 805344,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 417,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 417,
+    "cache_read_input_tokens": 132113,
+    "input_tokens": 2,
+    "output_tokens": 2451,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4841,
+  "output_tokens_details": {
+   "thinking_tokens": 1365
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
