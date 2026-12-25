@@ -1,0 +1,297 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.3524944,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 153.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 188339,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 188339,
+    "cache_read_input_tokens": 2774272,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 42,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3344,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3344,
+      "cache_read_input_tokens": 188305,
+      "input_tokens": 2,
+      "output_tokens": 2678,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 14538,
+    "output_tokens_details": {
+     "thinking_tokens": 7138
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "29741c1fca1474e1ecfbd0cc8513db77bc2a0ca7",
+ "cost_usd": 2.352494,
+ "dedupe_key": "eic/EpsilonEridani|625|4c350bebd8686acb1480864d81ba7ced108185a6|reuse|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "c517520f9683aa77efbf9cc0e7435a1063dc8cffad835c0993416d8bef104a06",
+ "diff_sha256": "c517520f9683aa77efbf9cc0e7435a1063dc8cffad835c0993416d8bef104a06",
+ "duration_s": 153.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "IncidenceMatrix.lean:659 `mem_range_transpose_signedIncMatrix_iff`: necessity via `f := if connectedComponentMk v = C then 1 else 0` and `edgeDifferential_dotProduct_eq_sum`; sufficiency via `obtain \u27e8r, a, ha\u27e9 := exists_component_chains R o` and `\u2211 v, b v \u2022 a v`. Basic.lean:145-187 repeats both steps with M-valued sums.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/Basic.lean",
+   "fix": "In IncidenceMatrix.lean, add an M-valued boundary map `(E(G) \u2192 M) \u2192\u2097[R] (V(G) \u2192 M)` built with `LinearMap.pi`/`proj`, like `loopRouting`. Generalize `mem_range_transpose_signedIncMatrix_iff` to it, keep the scalar case as M = R, and derive `nonempty_momentumRoutings_iff` from the general lemma.",
+   "issue": "`nonempty_momentumRoutings_iff` is the M-valued copy of `mem_range_transpose_signedIncMatrix_iff`: same component-indicator argument for necessity, same `exists_component_chains` construction for sufficiency. The result is two parallel ~45-line proofs.",
+   "line": 142
+  },
+  {
+   "evidence": "IncidenceMatrix.lean:295 `edgeDifferential_dotProduct_eq_sum \u2026 : edgeDifferential tail head f \u2b1d\u1d65 z = \u2211 v \u2208 s, f v * ((signedIncMatrix R tail head)\u1d40 *\u1d65 z) v`. The private `edgeDifferential_dotProduct_eq_zero` at IncidenceMatrix.lean:358 uses the same `s` construction. TauCeti HarmonicCochain.lean:227 has `sum_mul_edgeDivergence_of_forall_mem`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/Basic.lean",
+   "fix": "Generalize `edgeDifferential_dotProduct_eq_sum` to M-valued edge coefficients via the boundary map above, and get this lemma by plugging in membership. The private helper then goes away.",
+   "issue": "`sum_edgeDifferential_smul_add_sum_smul_eq_zero`, with its private helper `sum_smul_sum_fiber` (line 114), re-proves the duality between edge differential and boundary that `edgeDifferential_dotProduct_eq_sum` already states for scalars. It also uses the same `univ.image o.tail \u222a univ.image o.head` covering-set trick.",
+   "line": 127
+  },
+  {
+   "evidence": "IncidenceMatrix.lean:162 `transpose_signedIncMatrix_reverseOn_mulVec_piSignChange : (signedIncMatrix R (o.reverseOn p).tail (o.reverseOn p).head)\u1d40 *\u1d65 TauCeti.piSignChange R p c = (signedIncMatrix R o.tail o.head)\u1d40 *\u1d65 c`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/Basic.lean",
+   "fix": "State the reversal lemma once for the M-valued boundary map and derive both the scalar `@[simp]` lemma and this one from it.",
+   "issue": "`mem_momentumRoutings_reverseOn_iff` re-proves edge by edge (`by_cases hq; split_ifs`) the invariance under reversal that `transpose_signedIncMatrix_reverseOn_mulVec_piSignChange` states for scalars.",
+   "line": 95
+  },
+  {
+   "evidence": "Mathlib AffineSubspace/Basic.lean:752 `mem_comap`, :778 `direction_comap (h : s.comap f \u2260 \u22a5) : (s.comap f).direction = s.direction.comap f.linear`; AffineSubspace/Defs.lean:418 `def mk' (p : P) (direction : Submodule k V)`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/Basic.lean",
+   "fix": "Define it as `(AffineSubspace.mk' (-(fun v => \u2211 l with a l = v, p l)) \u22a5).comap \u2202_M.toAffineMap`, with \u2202_M the M-valued boundary map. Then get the direction from `AffineSubspace.direction_comap` and `direction_mk'`; it comes out as `ker \u2202_M`, which is also the identification the PR description says is still missing.",
+   "issue": "`momentumRoutings` builds the `AffineSubspace` from a raw carrier with a hand-written `smul_vsub_vadd_mem'` proof, and `mem_direction_momentumRoutings_iff` (line 202) re-derives its direction. Both are the fibre of a linear map over a point.",
+   "line": 60
+  },
+  {
+   "evidence": "TauCeti Haar/NormedSpace.lean:987 `ContinuousAffineMap.measurePreserving_iff_abs_det_eq_one (\u03bc) [\u03bc.IsAddHaarMeasure] (T : E \u2192\u1d2c[\u211d] E) : MeasurePreserving T \u03bc \u03bc \u2194 |T.contLinear.det| = 1`; TauCeti Haar/DistribChar/LinearEquiv.lean:88 `measurePreserving_addHaar_of_det_sq_eq_one`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/ChangeOfBasis.lean",
+   "fix": "Use `(ContinuousAffineMap.measurePreserving_iff_abs_det_eq_one _ T).mpr` with T the continuous affine map of `f`, feeding in |det| = 1 from `det_loopMomentumChange_eq_one_or_eq_neg_one`. Alternatively use `LinearEquiv.measurePreserving_addHaar_of_det_sq_eq_one` with `f` as a `LinearEquiv`.",
+   "issue": "The `hf` block re-derives that a linear self-map with |det| = 1 preserves Haar measure, using `map_linearMap_addHaar_eq_smul_addHaar`, `ENNReal.ofReal_one` and `one_smul`. TauCeti already has this lemma.",
+   "line": 169
+  }
+ ],
+ "head_sha": "4c350bebd8686acb1480864d81ba7ced108185a6",
+ "merge_base_sha": "29741c1fca1474e1ecfbd0cc8513db77bc2a0ca7",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 625,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "fea4fa6ac44fe8efa00887059d926b5097e4c7e791e3377cb941213d6513603f",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T043214Z-625-reuse-f31e83",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T04:32:14Z",
+ "submitted_by": "wdconinc",
+ "summary": "The routing and loop-momentum material is new, but the existence criterion, the summed conservation law and the reversal lemma copy existing scalar incidence-matrix lemmas into M-valued form instead of generalizing them. The affine subspace and its direction are built by hand where Mathlib's `AffineSubspace.comap` applies, and the Haar step re-derives a TauCeti lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/LinearAlgebra/Determinant",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/FundamentalCycleMatrix.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/IncidenceMatrix.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/IncidenceMatrix.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/BigOperators",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/AffineSpace",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/AffineSpace",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/FirstSymanzik/Determinant.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/BigOperators",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Measure/Haar/NormedSpace.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Measure/Haar/DistribChar/LinearEquiv.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Measure/Haar/DistribChar/LinearEquiv.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Measure/Haar/NormedSpace.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/IncidenceMatrix.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 29,
+  "trace_truncated": false
+ },
+ "transcript_blob": "4e83adb10d958e0befacb5d55d69ef63fd2484166e1a0dbe162b6dc710f123d8",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 188339,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 188339,
+  "cache_read_input_tokens": 2774272,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 42,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3344,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3344,
+    "cache_read_input_tokens": 188305,
+    "input_tokens": 2,
+    "output_tokens": 2678,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 14538,
+  "output_tokens_details": {
+   "thinking_tokens": 7138
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
