@@ -1,0 +1,167 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2464392000000002,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 54.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 129877,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 129877,
+    "cache_read_input_tokens": 423116,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 950,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 950,
+      "cache_read_input_tokens": 132237,
+      "input_tokens": 2,
+      "output_tokens": 1870,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6138,
+    "output_tokens_details": {
+     "thinking_tokens": 3600
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "114f368e3066733a053a0d84cf3e6e19d6583214",
+ "cost_usd": 1.246439,
+ "dedupe_key": "eic/EpsilonEridani|649|465146c9f3ed9acac46aaeaa61c52ba459a98379|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "09a37e18a3404655add899025ae91b92208ae15e71e218f933f668f55ca271cb",
+ "diff_sha256": "09a37e18a3404655add899025ae91b92208ae15e71e218f933f668f55ca271cb",
+ "duration_s": 54.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 168\u2013169: `field_simp` then `rw [\u2190 Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]`. Lines 326\u2013332: `have h8 \u2026 rw [\u2190 Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]` and later `field_simp`, `rw [h8]`, `ring`.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/Deuteron/OrbitalSpin.lean",
+   "fix": "Add one private lemma, e.g. `ofReal_sqrt_eight_sq : ((\u221a8:\u211d):\u2102)^2 = 8`. Pass it to `field_simp [ofReal_sqrt_eight_sq]` or finish with `linear_combination (\u2026) * ofReal_sqrt_eight_sq`, so nothing rewrites the output of `field_simp`.",
+   "issue": "Two proofs run `rw` on whatever `field_simp` leaves behind. The rewrite only works if `field_simp` outputs the literal `((\u221a8:\u211d):\u2102)^2`, and `field_simp` output has changed between Mathlib versions. The second instance is at line 330 (`field_simp; rw [h8]; ring`). The fact `(\u221a8)^2 = 8` is also proved twice, inline at 169 and as `h8` at 327.",
+   "line": 168
+  },
+  {
+   "evidence": "Lines 283\u2013289, 297\u2013303 and 315\u2013322 each use `rw [triplet\u2026_smul_apply _ _ hr, triplet\u2026_smul_apply _ _ hr, inner_smul_left (E := \u2026), inner_smul_right (E := \u2026), Complex.conj_ofReal, \u2026, mul_assoc]`.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/Deuteron/OrbitalSpin.lean",
+   "fix": "Factor out pointwise lemmas such as `inner_tripletS1Wave_smul_apply_tripletD1Wave_smul_apply` (and the D/D version) and reuse them. Derive `integral_toSphere_inner_tripletD1Wave_tripletS1Wave` from the S/D theorem using conjugate symmetry and `integral_conj`.",
+   "issue": "The pointwise formula for the inner product of two channel waves on the sphere is written out three times, at lines 283, 297 and 315, each with almost the same 5-step `rw` chain. The `\u00b3D\u2081`\u2013`\u00b3S\u2081` orthogonality theorem also repeats the `\u00b3S\u2081`\u2013`\u00b3D\u2081` one instead of being derived from it.",
+   "line": 283
+  },
+  {
+   "evidence": "Lines 376\u2013381 and 396\u2013401 contain four copies of the same `.inner \u2026 .integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)` term.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/Deuteron/OrbitalSpin.lean",
+   "fix": "Add one private lemma, e.g. `integrable_toSphere_inner_of_continuous`, stating that the inner product of two continuous functions on the compact unit sphere is integrable. Use it, or a single integrability lemma per channel pair, in both proofs.",
+   "issue": "The integrability argument `((continuous_\u2026_smul _ _ hr).inner (continuous_\u2026_smul _ _ hr)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)` is pasted four times across the two `integral_add` calls at lines 376 and 396.",
+   "line": 376
+  },
+  {
+   "evidence": "Lines 201\u2013208 and 219\u2013226: identical `hn := DifferentiableAt.norm \u211d (f := id) differentiableAt_id hx` and `hf := Complex.ofRealCLM.differentiableAt.comp x (h\u2026.comp x hn)`.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/Deuteron/OrbitalSpin.lean",
+   "fix": "Add a private lemma: for `x \u2260 0` and `g : \u211d \u2192 \u211d` differentiable at `\u2016x\u2016`, the map `y \u21a6 ((g \u2016y\u2016 : \u211d) : \u2102)` is differentiable at `x`. Call it from both proofs.",
+   "issue": "The two `totalAngularMomentumAlong_triplet*Wave` proofs repeat the same differentiability setup, `hn` and `hf` (the radial factor cast to \u2102, composed with the norm), at lines 201 and 219.",
+   "line": 201
+  }
+ ],
+ "head_sha": "465146c9f3ed9acac46aaeaa61c52ba459a98379",
+ "merge_base_sha": "252f1f23b37e959fc0411c481f23c56ee2ba0c7b",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 649,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "683884a03e1f4c775e56fa9346f553f0fe47373b60c4cd7946ba6fcec11f6928",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T115142Z-649-proof-quality-b36213",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T11:51:42Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs work, but two of them rewrite after `field_simp` and depend on the exact form of its output, and the pointwise inner-product, integrability and differentiability steps are copied across several theorems instead of being factored into lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/Deuteron/OrbitalSpin.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "2f89ce603790b6547c80143ba25c5e66731a0e2e78f224a3e8436b5320cad38e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 129877,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 129877,
+  "cache_read_input_tokens": 423116,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 950,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 950,
+    "cache_read_input_tokens": 132237,
+    "input_tokens": 2,
+    "output_tokens": 1870,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6138,
+  "output_tokens_details": {
+   "thinking_tokens": 3600
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

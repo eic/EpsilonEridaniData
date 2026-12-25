@@ -1,0 +1,185 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.4002700000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 70.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 134295,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 134295,
+    "cache_read_input_tokens": 833730,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 193,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 193,
+      "cache_read_input_tokens": 137412,
+      "input_tokens": 2,
+      "output_tokens": 2361,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7955,
+    "output_tokens_details": {
+     "thinking_tokens": 4118
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "114f368e3066733a053a0d84cf3e6e19d6583214",
+ "cost_usd": 1.40027,
+ "dedupe_key": "eic/EpsilonEridani|649|465146c9f3ed9acac46aaeaa61c52ba459a98379|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "09a37e18a3404655add899025ae91b92208ae15e71e218f933f668f55ca271cb",
+ "diff_sha256": "09a37e18a3404655add899025ae91b92208ae15e71e218f933f668f55ca271cb",
+ "duration_s": 70.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "TensorOperator.lean:616 `private theorem eval_tracelessQuadratic {R : Type*} [CommRing R] (f : \u211d \u2192+* R) (a : Fin 3 \u2192 \u211d) (i j : Fin 3)`; proof is `split_ifs <;> simp [dotProduct, Fin.sum_univ_three, ...]`, with no tensor-operator content.",
+   "file": "EpsilonEridani/QuantumMechanics/SpinHalf/TensorOperator.lean",
+   "fix": "Move it to `Mathematics/RingTheory/MvPolynomial/HarmonicExtensions.lean` as a public `MvPolynomial.eval_card_nsmul_X_mul_X_sub_ite_normSq`, generalised to `[Fintype \u03c3]` (RHS `card \u03c3 * f i * f j - if i = j then \u2211 k, f k ^ 2 else 0`), next to `card_nsmul_X_mul_X_sub_ite_normSq_mem_harmonicSubmodule`.",
+   "issue": "`private theorem eval_tracelessQuadratic` is a statement purely about `MvPolynomial.eval` of `card \u2022 (X i * X j) - ite normSq` and `dotProduct`; it mentions only upstream types and does not depend on the tensor operator. It is general infrastructure hidden as private.",
+   "line": 616
+  },
+  {
+   "evidence": "OrbitalSpin.lean has only `tripletS1Wave_apply`, `tripletD1Wave_apply`, `tripletD1Wave_add` (l.113), `tripletD1Wave_of_mem_antisymmetricTensors`, and the `_smul_apply` sphere values. A grep for `tripletS1Wave_add`, `_add_right`, `_smul_right` or `apply_zero` finds nothing.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/Deuteron/OrbitalSpin.lean",
+   "fix": "Add `tripletS1Wave_add_right`/`tripletS1Wave_smul_right` and the `tripletD1Wave` analogues (or bundle `\u03c7 \u21a6 tripletS1Wave u \u03c7` as a `\u2102`-linear map), plus `tripletS1Wave_add` and `tripletS1Wave_apply_zero`/`tripletD1Wave_apply_zero`.",
+   "issue": "`tripletS1Wave`/`tripletD1Wave` are missing characteristic API. (1) There is no linearity in \u03c7, although the docstrings of `totalAngularMomentumAlong_tripletS1Wave`/`_tripletD1Wave` call `\u03c7 \u21a6 \u03c8(\u03c7)` a `J = 1` multiplet, which presupposes it, and the \u00a71.5 polarisation sums over `orbitalSpinWave` need it. (2) `tripletD1Wave_add` has no `tripletS1Wave_add` counterpart. (3) Both docstrings assert the value `0` at the origin, but no lemma states it.",
+   "line": 92
+  },
+  {
+   "evidence": "l.113 `tripletD1Wave (fun r \u21a6 w r + w' r) \u03c7 = ...`; l.144 `= tripletD1Wave (fun r \u21a6 \u221a8 * u r) \u03c7`; l.250 `tripletD1Wave (fun r \u21a6 \u221a8 * \u03c8.uS r + -2 * \u03c8.uD r) \u03c7`.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/Deuteron/OrbitalSpin.lean",
+   "fix": "State `tripletD1Wave_add` as `tripletD1Wave (w + w') \u03c7 = ...`. Restate `tensorForceOperator_tripletS1Wave` (l.144), `tensorForceOperator_tripletD1Wave` and `DeuteronWave.tensorForceOperator_orbitalSpinWave` (l.250) with `\u221a8 \u2022 u`, `(-2 : \u211d) \u2022 w` and `\u221a8 \u2022 \u03c8.uS + (-2 : \u211d) \u2022 \u03c8.uD`.",
+   "issue": "Amplitude arguments are stated in eta-expanded form (`fun r \u21a6 w r + w' r`, `fun r \u21a6 \u221a8 * u r`, `fun r \u21a6 -2 * w r`, `fun r \u21a6 \u221a8 * \u03c8.uS r + -2 * \u03c8.uD r`) instead of the Pi normal forms `w + w'` and `c \u2022 w`. A consumer holding `tripletD1Wave (w + w')` cannot `rw` with `tripletD1Wave_add`, and the outputs of the `S\u2081\u2082` action lemmas do not compose with Pi-algebra lemmas.",
+   "line": 113
+  }
+ ],
+ "head_sha": "465146c9f3ed9acac46aaeaa61c52ba459a98379",
+ "merge_base_sha": "252f1f23b37e959fc0411c481f23c56ee2ba0c7b",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 649,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "40a5fcf93ee0151605a4063fc3bdf90768a23d60561b68d970d3051e90d339fc",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T115053Z-649-api-design-84136a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T11:50:53Z",
+ "submitted_by": "wdconinc",
+ "summary": "General polynomial infrastructure is hidden as `private` in the tensor-operator file, and the new channel wave functions lack linearity in \u03c7, a `tripletS1Wave_add` counterpart, and origin-value lemmas. Amplitude lemmas use eta-expanded lambdas, so they cannot be rewritten against the `w + w'` form.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/Deuteron/Wave.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/LightNuclei/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/Deuteron/OrbitalSpin.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QuantumMechanics/SpinHalf/TensorOperator.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "1740baaa901855fcbf1b2efea57765e4161c42c91182a5562a87ea9e46c178ca",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 134295,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 134295,
+  "cache_read_input_tokens": 833730,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 193,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 193,
+    "cache_read_input_tokens": 137412,
+    "input_tokens": 2,
+    "output_tokens": 2361,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7955,
+  "output_tokens_details": {
+   "thinking_tokens": 4118
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
