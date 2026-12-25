@@ -1,0 +1,202 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7761180000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 47.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 73238,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 73238,
+    "cache_read_input_tokens": 387510,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 18,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1080,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1080,
+      "cache_read_input_tokens": 75468,
+      "input_tokens": 2,
+      "output_tokens": 2070,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5632,
+    "output_tokens_details": {
+     "thinking_tokens": 2001
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6f1efbb0088f6f7cdc884bb510d34290ab5295e0",
+ "cost_usd": 0.776118,
+ "dedupe_key": "eic/EpsilonEridani|652|850f704e3db767311a891c7355d7c242a5f6595c|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "af1912b50e4215e52f6ca0781f805e927ad8bba32b4ea1a257a5e0f5405e5883",
+ "diff_sha256": "af1912b50e4215e52f6ca0781f805e927ad8bba32b4ea1a257a5e0f5405e5883",
+ "duration_s": 47.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 165-176 contain no Dirac content: they transport `hsq` to `mulVecLin`, then rewrite with `trace_mulVecLin_eq` and `finrank_range_mulVecLin`.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/MassShell.lean",
+   "fix": "Add a general matrix lemma (e.g. `Matrix.trace_eq_mul_rank_of_mul_self_eq_smul`, next to TauCeti's `Matrix.IsIdempotentElem.trace_eq_rank` pattern or in `MatrixExtensions`). Then reduce this theorem to `hsq`, the trace computation and that lemma.",
+   "issue": "`rank_diracMassShellNumerator` proves inline a general fact: a matrix with `S * S = a \u2022 S` and `a \u2260 0` has `a * rank = trace`. It does this by passing through `mulVecLin` and `TauCeti.LinearMap.trace_eq_mul_finrank_range`. Only `hsq` and `htrace` are specific to Dirac matrices.",
+   "line": 153
+  },
+  {
+   "evidence": "grep `mulVecLin_smul` in upstream/mathlib: no match; only `Matrix.mulVecLin_mul` (ToLin.lean:345) exists.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/MassShell.lean",
+   "fix": "Work through `Matrix.toLin'` or `Matrix.toLinAlgEquiv'`, whose `map_mul` and `map_smul` are stated lemmas. Alternatively, prove a `Matrix.mulVecLin_smul` lemma, preferably as part of the general lemma from the previous finding.",
+   "issue": "`exact map_smul (Matrix.mulVecBilin \u2102 \u2102) _ _` closes `((2m) \u2022 S).mulVecLin = (2m) \u2022 S.mulVecLin` only because `mulVecLin` unfolds definitionally to `mulVecBilin`. There is no comment, and Mathlib has no `mulVecLin_smul` lemma that would make this step explicit.",
+   "line": 172
+  },
+  {
+   "evidence": "MatrixExtensions.lean:39 has only the `Module.End` version; Mathlib ToLin.lean:589 `Matrix.toLinAlgEquiv'_apply`.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/MassShell.lean",
+   "fix": "Add `Matrix.finrank_range_mulLeftRight` (with `rank` on both sides) to `Mathematics/LinearAlgebra/FreeModule/Finite/MatrixExtensions.lean`, proving `he` by `ext` with `Matrix.toLinAlgEquiv'_apply`. Then this theorem becomes a one-line `rw`/`simp` using the two numerator ranks.",
+   "issue": "`finrank_range_mulLeftRight_diracMassShellNumerator` hides a general fact: for square matrices P and Q, `finrank (range (mulLeftRight (Q, P))) = P.rank * Q.rank`. It is proved by transporting `LinearMap.finrank_range_mulLeftRight` along `toLinAlgEquiv'`; only the final `simp` with `rank_diracMassShellNumerator` uses Dirac matrices. Line 191 also relies on `have he \u2026 := (rfl)` to unfold `toLinAlgEquiv'`, although Mathlib has `Matrix.toLinAlgEquiv'_apply`.",
+   "line": 182
+  },
+  {
+   "evidence": "upstream/mathlib/Mathlib/LinearAlgebra/Prod.lean:212 `theorem coprod_apply (f : M \u2192\u2097[R] M\u2083) (g : M\u2082 \u2192\u2097[R] M\u2083) (x : M \u00d7 M\u2082)`.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/ChiralEven.lean",
+   "fix": "Use `LinearMap.coprod_apply _ _ _`, or `simp [f]`.",
+   "issue": "`heval` is proved by `(rfl)`, which depends on `LinearMap.coprod` unfolding definitionally, although Mathlib has a lemma for exactly this step.",
+   "line": 135
+  }
+ ],
+ "head_sha": "850f704e3db767311a891c7355d7c242a5f6595c",
+ "merge_base_sha": "6f1efbb0088f6f7cdc884bb510d34290ab5295e0",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 652,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "528b3231ade3faea9dcc96992f2863022b4b53fe5e4469e24fe03afa2c0ea3e5",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T174551Z-652-proof-quality-cfe371",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T17:45:51Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs work, but two general matrix facts (the rank of a matrix whose square is a multiple of itself, and the dimension of the space of matrices Q*A*P) are proved inside Dirac-specific theorems instead of as reusable lemmas. Three steps depend on undocumented definitional unfolding where named lemmas exist or a cleaner route is available.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/Matrix/ToLin.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/FreeModule/Finite/MatrixExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/LinearAlgebra/Trace/Idempotent.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/MassShell.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/ChiralEven.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3f6023d0e9f370bdf69ddc3755fa1510bec0b51cc728e51f8347e77fe9e3cd4e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 73238,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 73238,
+  "cache_read_input_tokens": 387510,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 18,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1080,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1080,
+    "cache_read_input_tokens": 75468,
+    "input_tokens": 2,
+    "output_tokens": 2070,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5632,
+  "output_tokens_details": {
+   "thinking_tokens": 2001
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
