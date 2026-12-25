@@ -1,0 +1,177 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6000212,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 65.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 51797,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 51797,
+    "cache_read_input_tokens": 179586,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2444,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2444,
+      "cache_read_input_tokens": 52663,
+      "input_tokens": 2,
+      "output_tokens": 2580,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7484,
+    "output_tokens_details": {
+     "thinking_tokens": 3995
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "57dcdc80ad89f2b77d605646eefb87030edcb331",
+ "cost_usd": 0.600021,
+ "dedupe_key": "eic/EpsilonEridani|617|ebd8e40cd30e4057680d0e0cec135220cebb242f|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "1e4307c1f79082936e8ad400fe34ae1b546aed4c79f44db3f2abd08ca6de8c79",
+ "diff_sha256": "1e4307c1f79082936e8ad400fe34ae1b546aed4c79f44db3f2abd08ca6de8c79",
+ "duration_s": 65.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep `cons_val_fin_one` hits Polarization.lean:274, :319, :325 with the same lemma list.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Polarization.lean",
+   "fix": "Evaluate the entries of `R\u2080` once (e.g. `have hR\u2080tr : R\u2080.trace = 1` plus the needed entries, each by `simp [hR\u2080, trace_fin_three]; field_simp; ring`) and reuse them in both branches. Get the trace of `A\u1d40 * R\u2080 * A` from `trace_mul_cycle` and `hA`. Use plain `simp` for literal evaluation in `posSemidef_xzBlock`.",
+   "issue": "`exists_posSemidef_of_mem_polarizationRegion` spells out the same long `simp only [hR\u2080, of_apply, cons_val', cons_val_zero, cons_val_one, cons_val_two, head_cons, tail_cons, empty_val', cons_val_fin_one, head_fin_const, \u2026]` list twice (lines 318\u2013319 and 324\u2013325). The same list appears again in `posSemidef_xzBlock` (line 274). These lists break when matrix-literal lemma names or simprocs change upstream. The trace branch also takes a long route via `trace_reInFrame`, `hre` and `Complex.ext` with a separate imaginary-part goal.",
+   "line": 319
+  },
+  {
+   "evidence": "Polarization.lean:255 `\u00b7 simp [\u2190 hD]`. Polarization.lean:419 `by_cases hD : (reInFrame F \u03c1).trace + reInFrame F \u03c1 2 2 = 0`, followed by the same `hR.diag_nonneg (i := 0/1/2)` block.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Polarization.lean",
+   "fix": "Factor a lemma for positive semidefinite `\u03c1`: `0 \u2264 (reInFrame F \u03c1).trace + reInFrame F \u03c1 2 2`, with equality iff the diagonal of `reInFrame F \u03c1` vanishes. Use it in both proofs. In the degenerate case, rewrite the denominator to `0` explicitly (`div_zero`) with a comment that the triple is `(0, 0, 0)`.",
+   "issue": "The degenerate case (`tr \u03c1 + \u03c1_zz = 0` makes all diagonal entries and the trace zero) is derived separately in `lambda_mem_polarizationRegion` (lines 249\u2013255: three `diag_nonneg` calls plus `eq_or_lt`) and in `lambdaTilde_eq_of_posSemidef` (lines 419\u2013428: three `diag_nonneg` calls plus `linarith`). In the first, `simp [\u2190 hD]` closes the case by rewriting with a reversed hypothesis whose left side is the four-term sum `R 0 0 + R 1 1 + R 2 2 + R 2 2`. That only works because the expression matches exactly after `rw [trace_fin_three, hsymm]`, and nothing documents it.",
+   "line": 255
+  },
+  {
+   "evidence": "Polarization.lean:404\u2013410 `have h\u2081 : 1 - (R 1 1 - R 0 0) / (R 0 0 + R 1 1 + R 2 2 + R 2 2) = \u2026`, `have h\u2082 : \u2026 := by field_simp; ring`, then `rw [h\u2081, h\u2082, div_div_div_cancel_right\u2080 h, mul_div_mul_left _ _ two_ne_zero]`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Polarization.lean",
+   "fix": "Case on `\u03c1.trace.re - R 1 1 = 0`: in the zero case both sides are `x / 0`, otherwise `field_simp; ring`. Alternatively, state one lemma `1 - lambdaPhi F \u03c1 = 2 * (tr - \u03c1_yy) / D` and use it, rather than two copied subterms.",
+   "issue": "`lambdaTilde_eq` states `h\u2081` and `h\u2082` by copying the fully unfolded goal subterms word for word (`(R 0 0 + R 1 1 + R 2 2 - 3 * R 2 2) / (R 0 0 + R 1 1 + R 2 2 + R 2 2) + \u2026`). It then closes with `div_div_div_cancel_right\u2080` and `mul_div_mul_left`. Any change to the definitions' normal form breaks these copied subterms, and they hide the one-line reason the result holds: numerator and denominator are both twice the target over the common normaliser.",
+   "line": 404
+  },
+  {
+   "evidence": "grep `have hA :` hits Polarization.lean:147 and :306 with the same term `(mem_orthogonalGroup_iff (Fin 3) \u211d).mp F.property`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Polarization.lean",
+   "fix": "Add one lemma for the frame, e.g. `frame_mul_transpose (F : orthogonalGroup (Fin 3) \u211d) : (F : Matrix _ _ \u211d) * (F : Matrix _ _ \u211d)\u1d40 = 1` and its transposed form, and use it at all three sites.",
+   "issue": "The orthogonality fact `A * A\u1d40 = 1` for the frame is re-derived inline in `decayAngularDistribution_transpose_mulVec` (line 147) and in `exists_posSemidef_of_mem_polarizationRegion` (line 306). `trace_reInFrame` (line 106) uses the primed variant `mem_orthogonalGroup_iff'`.",
+   "line": 306
+  }
+ ],
+ "head_sha": "ebd8e40cd30e4057680d0e0cec135220cebb242f",
+ "merge_base_sha": "fa6c99d508f8bcc32122c6c897e6c1a427b56a51",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 617,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "0b75773ba6554389eba3ce149c7fac816c4521aab36de9b529ca31e45927103a",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T023326Z-617-proof-quality-5d29ba",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T02:33:26Z",
+ "submitted_by": "wdconinc",
+ "summary": "Proofs compile but repeat brittle `simp only` lists that unfold matrix literals, re-derive the degenerate-denominator analysis in two places (one closed by an undocumented `simp [\u2190 hD]` that matches a whole expression), and restate the unfolded goal by hand in `lambdaTilde_eq`. Factoring these into small lemmas would make the file more robust and show why the proofs work.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/DataStructures/Matrix/GaussianKernel.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/Production/Polarization.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "706b1f191d9686324a914b8aa8a9c63ca0b41553b2fd025c87f2b82afae6be51",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 51797,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 51797,
+  "cache_read_input_tokens": 179586,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2444,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2444,
+    "cache_read_input_tokens": 52663,
+    "input_tokens": 2,
+    "output_tokens": 2580,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7484,
+  "output_tokens_details": {
+   "thinking_tokens": 3995
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
