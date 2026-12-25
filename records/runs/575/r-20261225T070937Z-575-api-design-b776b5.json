@@ -1,0 +1,188 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2514036,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 44.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 132386,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 132386,
+    "cache_read_input_tokens": 566598,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1744,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1744,
+      "cache_read_input_tokens": 133952,
+      "input_tokens": 2,
+      "output_tokens": 2245,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 3947,
+    "output_tokens_details": {
+     "thinking_tokens": 1000
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "cost_usd": 1.251404,
+ "dedupe_key": "eic/EpsilonEridani|575|eded5cf24252b16ada3fe5bfc2f85f2bff60a41f|api-design|claude-opus-5-5|30e3cfe49d22c07d|production|8",
+ "diff_blob": "ac43db1f9cf5b6420b0199f422c24ece90b10360271a00a626570730157b5f38",
+ "diff_sha256": "ac43db1f9cf5b6420b0199f422c24ece90b10360271a00a626570730157b5f38",
+ "duration_s": 44.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Upstream `TauCeti/Combinatorics/Graph/Isomorphism/Subgraph.lean:33` opens `namespace Graph.Iso`. `AGENTS.md:23-24` allows upstream namespaces. `scripts/lean_source.py:841-843` says 'Move the declaration to the type's root namespace', and `lean_source.py:8-9` skips explicitly rooted declarations. The 'Everything under namespace EpsilonEridani' rule appears only in the author's replies, not in any repo file.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Use `namespace Graph.Iso` at root (outside `EpsilonEridani`) and update the module docstring line 'These transports are in the `EpsilonEridani.GraphIso` namespace'.",
+   "issue": "These declarations live in `EpsilonEridani.GraphIso`, which names no type, so `f.restrictIso`, `f.subgraphFamilyEquiv` etc. fail to elaborate (the author confirms this with `#check_failure`): `disjoint_mapSubgraph_iff`, `subgraphIsoOfEq` (+4 coe lemmas), `restrictIso` (+4), `subgraphFamilyEquiv` (+apply/symm_apply), `mapSubgraph_mem_subgraphFamilyEquiv_iff`, `subgraphFamilyMemberEquiv` (+apply/symm_apply), `pairwise_subgraphFamilyEquiv_iff`, `biUnion_edgeSet_subgraphFamilyEquiv`. They extend TauCeti's root `Graph.Iso` API.",
+   "line": 62
+  },
+  {
+   "evidence": "grep `^namespace EpsilonEridani\\.GraphIso`: Contract.lean:499, Subgraph.lean:62, OneParticleIrreducible.lean:168. TauCeti extends `Graph.Iso` at root in many files (Connectivity/Bridge/Isomorphism.lean:30, Orientation/Isomorphism.lean:27). The naming approval the author quotes accepts `EpsilonEridani.GraphIso` but does not forbid root `Graph.Iso`, and the `EpsilonEridani.Graph.Iso` suggestion is withdrawn, so the findings no longer conflict.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract.lean",
+   "fix": "Move all of these to root `namespace Graph.Iso` so `f.contractIso F h` and `(f.subgraphIso S).isOneParticleIrreducible_iff` work, and switch the call sites to dot notation.",
+   "issue": "Same problem for `contractIsoVertexEquiv` (+apply/symm_apply), `contractVertex_eq_contractIsoVertexEquiv_iff`, `contractIsoEdgeEquiv` (+apply/symm_apply), `contractIso`, `contractIso_vertexEquiv`, `contractIso_edgeEquiv`. The sibling `Graph.contractContractIso`/`Graph.contractCommIso` in this file are root `Graph`. Also `isOneParticleIrreducible_iff` (OneParticleIrreducible.lean:168), which forces callers to write `GraphIso.isOneParticleIrreducible_iff (f.subgraphIso S)` (RenormalizationPart.lean) and `GraphIso.*` throughout Forests/Isomorphism.lean.",
+   "line": 499
+  }
+ ],
+ "head_sha": "eded5cf24252b16ada3fe5bfc2f85f2bff60a41f",
+ "merge_base_sha": "ada38b2a561bc8311fd791e1d40bade101422c48",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 575,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "d5aea5b26c8b2b15a9f7276269ad7c71c3abda8020267dd0c9a46ef34a360764",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 8,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T070937Z-575-api-design-b776b5",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T07:09:37Z",
+ "submitted_by": "wdconinc",
+ "summary": "The new transport API on TauCeti's `Graph.Iso` sits in the made-up namespace `EpsilonEridani.GraphIso`, so dot notation on `f : G.Iso H` does not reach it, and it is split off from the root `Graph.Iso` API it extends. Moving it to root `Graph.Iso` is allowed by the repo's own `AGENTS.md` and is what its namespace lint recommends; nothing else in this angle needs changes.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/AGENTS.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lint-dot-notation.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/AGENTS.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lean_source.py",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lean_source.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lean_source.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/lean_source.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "4e1c464ecf6f47716ba683029ad8427cd594f160a47d47fbb3cc0179d743a428",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 132386,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 132386,
+  "cache_read_input_tokens": 566598,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1744,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1744,
+    "cache_read_input_tokens": 133952,
+    "input_tokens": 2,
+    "output_tokens": 2245,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 3947,
+  "output_tokens_details": {
+   "thinking_tokens": 1000
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
