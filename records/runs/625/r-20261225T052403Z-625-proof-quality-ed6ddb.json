@@ -1,0 +1,172 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6757186,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 63.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 61153,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 61153,
+    "cache_read_input_tokens": 217773,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4867,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4867,
+      "cache_read_input_tokens": 59596,
+      "input_tokens": 2,
+      "output_tokens": 2485,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7145,
+    "output_tokens_details": {
+     "thinking_tokens": 3893
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "29741c1fca1474e1ecfbd0cc8513db77bc2a0ca7",
+ "cost_usd": 0.675719,
+ "dedupe_key": "eic/EpsilonEridani|625|604382b45f926228b8774dd9127f14d1bd19d21b|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "a9fac5066b580194e7e8c30657c48a63d4cb78afd112f1394dcd391a0939b34c",
+ "diff_sha256": "a9fac5066b580194e7e8c30657c48a63d4cb78afd112f1394dcd391a0939b34c",
+ "duration_s": 63.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep `\u2190 sum_smul, \u2190 sum_smul, \u2190 sub_smul` matches IncidenceMatrix.lean:735 and LoopMomentum.lean:222.",
+   "file": "EpsilonEridani/Mathematics/Graph/IncidenceMatrix.lean",
+   "fix": "Add a lemma such as `boundaryLinear_smul_const : boundaryLinear S tail head (fun e => c e \u2022 x) v = boundaryLinear \u2124 tail head c v \u2022 x` (or with `(signedIncMatrix _)\u1d40 *\u1d65 c`), and use it in both proofs.",
+   "issue": "Two proofs compute by hand that the boundary of `fun e => c e \u2022 x` at a vertex is the scalar boundary of `c` there times `x`, each with `rw [\u2190 sum_smul, \u2190 sum_smul, \u2190 sub_smul, \u2026]`. The copies are here (the `hi` step of `mem_range_boundaryLinear_iff`) and at `LoopMomentum.lean:222` (`loopRouting_mem_momentumRoutings_zero`).",
+   "line": 735
+  },
+  {
+   "evidence": "grep `univ.image o.tail \u222a univ.image o.head \u222a univ.image` matches IncidenceMatrix.lean:720 and Basic.lean:109, each followed by the same two rewrites.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/Basic.lean",
+   "fix": "In IncidenceMatrix.lean, prove once: if `boundaryLinear S tail head c = fun v => \u2211 i with g i = v, x i`, then `\u2211 e, edgeDifferential tail head f e \u2022 c e = \u2211 i, f (g i) \u2022 x i`. Derive both the range criterion and the conservation lemma from it.",
+   "issue": "`sum_edgeDifferential_smul_add_sum_smul_eq_zero` repeats the forward direction of `mem_range_boundaryLinear_iff` (IncidenceMatrix.lean:720\u2013724). Both build `s := univ.image o.tail \u222a univ.image o.head \u222a univ.image _` and rewrite with `sum_edgeDifferential_smul_eq_sum_smul_boundaryLinear` and then `sum_smul_sum_fiberwise_of_maps_to`.",
+   "line": 106
+  },
+  {
+   "evidence": "LoopMomentum.lean:247\u2013250: seven rewrites, then `simp only [Function.comp_apply]; abel`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/LoopMomentum.lean",
+   "fix": "Move `hC` into a private lemma, e.g. `edgeDifferential_tailSide_chord`. Close the goal with `rw [Pi.add_apply, loopRouting_apply, treeRouting_of_mem he]` and then `linear_combination (norm := module) h` (or `rw [\u2190 sub_eq_zero, \u2190 h]; abel`) instead of the chain of sign-shuffling rewrites.",
+   "issue": "The proof ends with `rw [Pi.add_apply, loopRouting_apply, treeRouting_of_mem he, \u2190 sub_eq_add_neg, eq_sub_iff_add_eq, \u2190 sub_eq_zero, \u2190 h]` and then `abel`, a chain of named algebraic rewrites that breaks easily. The inner `hC` (lines 234\u2013246) is a separate fact buried in the proof: on a chord `i`, the cut function's differential is `-fundamentalCycleMatrix o hT i e`.",
+   "line": 247
+  },
+  {
+   "evidence": "grep `Set.inclusion` inside `simp` matches ChangeOfBasis.lean:205 and LoopMomentum.lean:251; `loopRouting_injective` uses `simpa [i.property.2] using congrFun h \u27e8i.val, i.property.1\u27e9`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/ChangeOfBasis.lean",
+   "fix": "State `loopRouting R M o hT \u2113 \u2218 Set.inclusion Set.sdiff_subset = \u2113` (and `treeRouting T o a p \u2218 Set.inclusion Set.sdiff_subset = 0`) as lemmas, proved once from `loopRouting_apply_of_notMem`. Use them in `h\u2113`, the non-forest branch, and `loopRouting_injective` instead of unfolding `Set.inclusion`.",
+   "issue": "The fact that loop momenta read off outside `T` give back `\u2113` is never stated. Three places reach it by unfolding `Set.inclusion` in `simp`: `h\u2113` here, LoopMomentum.lean:251 (`simp [he, Set.inclusion]`) and the `simp only [Set.inclusion, \u2026]` step inside `hC`. `loopRouting_injective` (LoopMomentum.lean:208) re-proves it through `simpa`.",
+   "line": 205
+  }
+ ],
+ "head_sha": "604382b45f926228b8774dd9127f14d1bd19d21b",
+ "merge_base_sha": "29741c1fca1474e1ecfbd0cc8513db77bc2a0ca7",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 625,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "8eacd78c4c4689f24e45a810f790e922cd6a84d231d810eecf004878c3e920e2",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T052403Z-625-proof-quality-ed6ddb",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T05:24:03Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs elaborate, but three steps are repeated inline instead of being lemmas: the boundary of a scalar coefficient times a fixed vector, the forward direction of the range criterion, and loop momenta read back outside the forest. `eq_loopRouting_add_treeRouting` also ends in a brittle chain of algebraic rewrites.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/Module/Equiv",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "79da59a4a1c1c505f8a98e53f66c0871977a5c50438f57b8ebcf39318f97b70b",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 61153,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 61153,
+  "cache_read_input_tokens": 217773,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4867,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4867,
+    "cache_read_input_tokens": 59596,
+    "input_tokens": 2,
+    "output_tokens": 2485,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7145,
+  "output_tokens_details": {
+   "thinking_tokens": 3893
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
