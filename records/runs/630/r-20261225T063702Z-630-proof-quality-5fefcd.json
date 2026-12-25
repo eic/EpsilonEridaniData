@@ -1,0 +1,155 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.47456080000000006,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 51.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 43117,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 43117,
+    "cache_read_input_tokens": 100064,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2582,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2582,
+      "cache_read_input_tokens": 43845,
+      "input_tokens": 2,
+      "output_tokens": 1650,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5479,
+    "output_tokens_details": {
+     "thinking_tokens": 3281
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "8621819f18287140dbbe693b8768478ca8f0fc51",
+ "cost_usd": 0.474561,
+ "dedupe_key": "eic/EpsilonEridani|630|be78dc93d45ab0b3648c5c2ba5093ed36aaa89ed|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "bb9a5c1a24669b39906e5587dd09afc2cf3fb1cb7c78cfdcdd089115f23f5825",
+ "diff_sha256": "bb9a5c1a24669b39906e5587dd09afc2cf3fb1cb7c78cfdcdd089115f23f5825",
+ "duration_s": 51.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 170\u2013174: `simp only [..., neg_div, neg_sq, div_self (two_ne_zero : (2 : \u211d) \u2260 0), one_pow, ..., \u2190 mul_sub, \u2190 mul_add]`. The prefactor `GF ^ 2 / Real.pi * (mW ^ 2 / (mW ^ 2 + K.Q2 g)) ^ 2 * (\u2113.helicityCoupling h / 2) ^ 2` comes from CrossSection/ChargedCurrent.lean:502 and :520.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/PVES/Asymmetry/ChargedCurrent.lean",
+   "fix": "Add a lemma that both `chargedCurrentMinusLO \u2026 leptonChargedCurrentCouplings false` and `chargedCurrentPlusLO \u2026 antileptonChargedCurrentCouplings true` equal `C * (W \u2b1d\u1d65 \u03c1)` with one named `C`, and a lemma that `C \u2260 0`. Then finish the proof with `rw` plus `mul_div_mul_left`, without reversed `simp` lemmas.",
+   "issue": "The proof goes through a 15-lemma `simp only` (Bool cond, coupling values, `neg_sq`, `div_self two_ne_zero`, `\u2190 mul_sub`, `\u2190 mul_add`). It only works if the electron prefactor `(-1/2)^2` and the positron prefactor `(1/2)^2` normalise to the same syntax, so the reversed distributivity can factor them out. The PR's central physics fact, that the left-handed W\u207b and right-handed W\u207a cross sections share a prefactor, is never stated as its own lemma.",
+   "line": 170
+  },
+  {
+   "evidence": "Line 175: `exact mul_div_mul_left _ _ (by positivity)`. No other line uses `hGF`, `hmW` or `hprop`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/PVES/Asymmetry/ChargedCurrent.lean",
+   "fix": "Prove the prefactor \u2260 0 explicitly with `hGF`, `hmW`, `hprop` and `Real.pi_ne_zero` (ideally as the reusable `C \u2260 0` lemma from the previous finding), or at least add a comment naming the side goal.",
+   "issue": "`hGF`, `hmW` and `hprop` appear nowhere in the proof script. They reach the goal only because `positivity` searches the local context while proving the prefactor is nonzero. Nothing in the script shows what the side goal is or why it holds, so the hypotheses look redundant.",
+   "line": 175
+  },
+  {
+   "evidence": "Lines 224\u2013232: `refine Fintype.linearIndependent_iff.mpr \u2026`, then `simpa [B, A, \u2026] using ha`, then three branches each reading `simpa using hcoeff k`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/PVES/Asymmetry/ChargedCurrent.lean",
+   "fix": "Factor out a general lemma: if `v : Fin 4 \u2192 M` is linearly independent, then so is `![v 0, v 1, v 2 - v 3]`. Prove it by composing with an injective linear map, or with `linearIndependent_fin_succ`/`LinearIndependent.map'`. Collapse the branches to `fin_cases i <;> simpa using hcoeff _`.",
+   "issue": "The coefficient transfer turns `\u2211 a i \u2022 B.row i = 0` into the 4-row hypothesis with `simpa [B, A, Fin.sum_univ_three, Fin.sum_univ_four, smul_sub, neg_smul, sub_eq_add_neg, add_assoc]`. This depends on unfolding both `let`s and on how `simp` happens to normalise the sum order and `Matrix.cons` indexing. The three `fin_cases` branches that follow are copies of each other.",
+   "line": 227
+  }
+ ],
+ "head_sha": "be78dc93d45ab0b3648c5c2ba5093ed36aaa89ed",
+ "merge_base_sha": "8621819f18287140dbbe693b8768478ca8f0fc51",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 630,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "1c3c71bbd72ba56805a12564349be063afe33b97b68fba1ee74bd98c779af37b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T063702Z-630-proof-quality-5fefcd",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T06:37:02Z",
+ "submitted_by": "wdconinc",
+ "summary": "`chargedCurrentBeamChargeAsymmetryLO_eq_div_dotProduct` folds the shared-prefactor fact into a long `simp only` that factors with reversed distributivity and closes the side condition with a bare `positivity`. The linear-independence step of `rank_lightFlavorMatrix_neutralCurrent_beamCharge` relies on an unfolding-heavy `simpa`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/PVES/Asymmetry/ChargedCurrent.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 3,
+  "trace_truncated": false
+ },
+ "transcript_blob": "52ea635a3fdc44da807c0bf19988b158701bbad62889bb4666c5826a67e95dfc",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 43117,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 43117,
+  "cache_read_input_tokens": 100064,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2582,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2582,
+    "cache_read_input_tokens": 43845,
+    "input_tokens": 2,
+    "output_tokens": 1650,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5479,
+  "output_tokens_details": {
+   "thinking_tokens": 3281
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
