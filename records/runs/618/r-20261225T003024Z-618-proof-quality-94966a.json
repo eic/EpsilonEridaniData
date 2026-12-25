@@ -1,0 +1,184 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.1481728,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 58.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 117291,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 117291,
+    "cache_read_input_tokens": 386124,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 664,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 664,
+      "cache_read_input_tokens": 119937,
+      "input_tokens": 2,
+      "output_tokens": 2655,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6629,
+    "output_tokens_details": {
+     "thinking_tokens": 3226
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "acc7aae7e79843ee210e8cc6dc20b38edd55de9b",
+ "cost_usd": 1.148173,
+ "dedupe_key": "eic/EpsilonEridani|618|f75ab7c0e665504b8ee8eb71f02cc4e6e414e5a5|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "0900fe03b73de4ce459a2eaf342abb7068b3b72dfcd21e028eafb3bb9209f08d",
+ "diff_sha256": "0900fe03b73de4ce459a2eaf342abb7068b3b72dfcd21e028eafb3bb9209f08d",
+ "duration_s": 58.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 186, 188, 203 and 205 each hold the same rewrite chain, differing only in `max_eq_left` versus `max_eq_right` and in whether `hdiag` and `sub_zero` appear.",
+   "file": "EpsilonEridani/QFT/SmallX/Evolution/DipoleKernel.lean",
+   "fix": "Add helper lemmas for the one-coordinate H\u00f6lder bounds, e.g. `|N a b - N a b'| \u2264 C * \u2016b - b'\u2016 ^ \u03b1` and `|N a b - N a' b| \u2264 C * \u2016a - a'\u2016 ^ \u03b1`, each proved once by `simpa [Prod.dist_eq, dist_eq_norm, Real.dist_eq] using hN.dist_le _ _`. Then both cancellation lemmas reduce to these plus `abs_add_le` and `linarith`.",
+   "issue": "`abs_bfklBracket_le_left` and `abs_bfklBracket_le_right` (lines 186-189 and 203-206) each rewrite `hN.dist_le` through a ten-step `rw` chain (`uncurry_apply_pair`, `Real.dist_eq`, `Prod.dist_eq`, `dist_self`, `max_eq_left/right`, `dist_eq_norm`, `norm_sub_rev`), four copies in total. These break on upstream renames.",
+   "line": 186
+  },
+  {
+   "evidence": "Lines 196-210 mirror lines 179-193 line by line. Mathlib has `HolderWith.comp` (Mathlib/Topology/MetricSpace/Holder.lean:262), but I found no H\u00f6lder or Lipschitz lemma for `Prod.swap`, so this route is unverified.",
+   "file": "EpsilonEridani/QFT/SmallX/Evolution/DipoleKernel.lean",
+   "fix": "Derive `_right` from `_left` applied to `fun a b \u21a6 N b a`, with its H\u00f6lder property obtained from `hN` by composing with `Prod.swap`. If that is awkward, at least share the helper lemmas from the previous finding so the two proofs do not repeat the estimate.",
+   "issue": "`abs_bfklBracket_le_right` copies the proof of `abs_bfklBracket_le_left` with the endpoints swapped instead of deriving it. The identity it needs, `bfklBracket N x y z = bfklBracket (fun a b \u21a6 N b a) y x z`, holds by `ring` with no hypothesis on N.",
+   "line": 196
+  },
+  {
+   "evidence": "Lines 338-374 sit inside one `have hpow`. Line 379 is `simp at this`, applied to the result of `TauCeti.integrableOn_norm_rpow_ball_iff`, which says integrability on the ball holds iff `-(finrank) < s`.",
+   "file": "EpsilonEridani/QFT/SmallX/Evolution/DipoleKernel.lean",
+   "fix": "Factor the near-quark kernel lower bound (the `hzy`/`hzy'`/`div_le_dipoleKernel` part) into a lemma next to `div_le_dipoleKernel`. Then end the proof with an explicit contradiction, e.g. `exact lt_irrefl _ (by simpa using this)`.",
+   "issue": "`not_integrable_dipoleKernel_mul_of_continuousAt` runs about 50 lines (lines 330-379). Its `hpow` block hides a reusable near-quark lower bound: on `ball x (\u2016x - y\u2016 / 2)`, `\u2016x - z\u2016\u207b\u00b2 \u2264 (9 / (2|g x|)) * dipoleKernel x y z * |g z|` once `|g z| \u2265 |g x| / 2`. The proof also ends with a bare `simp at this` that silently turns `-2 < -2` into `False`.",
+   "line": 324
+  },
+  {
+   "evidence": "The four sites are lines 234-237 (`hzy`), 275-279 (`h3`), 360-363 (`hzy`) and 364-366 (`hzy'`).",
+   "file": "EpsilonEridani/QFT/SmallX/Evolution/DipoleKernel.lean",
+   "fix": "Use one local lemma, e.g. `\u2016x - y\u2016 - \u2016x - z\u2016 \u2264 \u2016z - y\u2016`, or Mathlib's `norm_sub_norm_le`/`abs_norm_sub_norm_le`, at all four sites.",
+   "issue": "The same reverse-triangle step (`norm_sub_le_norm_sub_add_norm_sub`, then `rw [norm_sub_rev ...]`, then `linarith`) is rebuilt inline four times.",
+   "line": 234
+  },
+  {
+   "evidence": "Line 309 introduces three anonymous `this` bounds, then line 310 runs `rw [abs_le] at *` before `constructor <;> linarith`.",
+   "file": "EpsilonEridani/QFT/SmallX/Evolution/DipoleKernel.lean",
+   "fix": "Apply the lemma to the three named bounds only, e.g. `have h\u2081 := abs_le.1 (hB x z)` and so on, or use `abs_sub` / `abs_add_three` followed by `linarith`.",
+   "issue": "`rw [abs_le] at *` inside `hbr3` rewrites every hypothesis in context, so the proof depends on what else happens to be there.",
+   "line": 310
+  }
+ ],
+ "head_sha": "f75ab7c0e665504b8ee8eb71f02cc4e6e414e5a5",
+ "merge_base_sha": "57dcdc80ad89f2b77d605646eefb87030edcb331",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 618,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "1121a8f956f82361971aa0dc52601626c17da514459e0df87c301e7b39bd722e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T003024Z-618-proof-quality-94966a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T00:30:24Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are sound, but the two cancellation lemmas share copied ten-step rewrite chains and the non-integrability proof is about 50 lines with a reusable bound buried inside it. The same triangle-inequality step is also repeated four times instead of being factored out.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Evolution/DipoleKernel.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Topology",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Topology/MetricSpace/Holder.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Topology/MetricSpace",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "33b8a3f0e05ab1a7bb411d1eacd3c62b2e3de35e17119f60a6d0d6e53a61260b",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 117291,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 117291,
+  "cache_read_input_tokens": 386124,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 664,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 664,
+    "cache_read_input_tokens": 119937,
+    "input_tokens": 2,
+    "output_tokens": 2655,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6629,
+  "output_tokens_details": {
+   "thinking_tokens": 3226
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
