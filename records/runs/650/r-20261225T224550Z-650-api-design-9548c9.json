@@ -1,0 +1,168 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.6491394000000001,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 45.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 187648,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 187648,
+    "cache_read_input_tokens": 227357,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 15785,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 15785,
+      "cache_read_input_tokens": 175172,
+      "input_tokens": 2,
+      "output_tokens": 1765,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5123,
+    "output_tokens_details": {
+     "thinking_tokens": 2793
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "c3a1ba31baec743018ccca19b7a578784f4b8721",
+ "cost_usd": 1.649139,
+ "dedupe_key": "eic/EpsilonEridani|650|1fa9091bc7b6f27e519facbd679bcda8a1d90d25|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "8e9ee9d2a9a74c76576ab1eff3e2d8fa415e503d178bd40322cf952d227d7f08",
+ "diff_sha256": "8e9ee9d2a9a74c76576ab1eff3e2d8fa415e503d178bd40322cf952d227d7f08",
+ "duration_s": 45.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "AnomalousDimension.lean:196-198 and 215-217 both rewrite with `complexMoment_eq_sub_complexHarmonic_add` for kernels with no plus part, then remove the zero terms with `simp only [ofReal_zero, zero_mul, sub_zero, add_zero]`. A grep for `complexMoment` shows no regular-only lemma.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "fix": "Add `theorem complexMoment_eq_mellinDis_regular {P : KernelForm} (hp : P.plusCoeff = 0) (hd : P.deltaCoeff = 0) (N : \u2102) : P.complexMoment N = Convolution.mellinDis P.regular N`. Derive the real lemma from it via `complexMoment_ofReal`, and use it in `gammaQG_eq_complexMoment` and `gammaGQ_eq_complexMoment`.",
+   "issue": "`mellinDis_regular_eq_moment` is still stated only at real `N`, so there is no lemma identifying `P.complexMoment N` with `mellinDis P.regular N` when the plus and delta coefficients vanish. Consumers with purely regular kernels must unfold `complexMoment_def` or detour through the harmonic-sum formula, which needs an irrelevant `0 < N.re`.",
+   "line": 266
+  },
+  {
+   "evidence": "The only real-restriction lemma is `complexMoment_ofReal (\u03c3 : \u211d)` at NormalForm.lean:345; a grep for `complexMoment` finds no natural-index form. Natural indices are where the sum rules live, and `gammaQQ_natCast_eq_moment` and `gammaGG_natCast_eq_moment` are provided separately for the concrete kernels.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "fix": "Add `@[simp] theorem complexMoment_natCast (P : KernelForm) (n : \u2115) : P.complexMoment n = (P.moment n : \u2102)`, proved from `complexMoment_ofReal` at `(n : \u211d)` with `Complex.ofReal_natCast`.",
+   "issue": "The simp lemma `complexMoment_ofReal` does not cover natural indices. Simp normalizes `((n : \u211d) : \u2102)` to `(n : \u2102)`, after which the `ofReal` pattern no longer matches, so `P.complexMoment n` from the generic theorems `mellinDis_convolve_pairing` and `mellinDis_dglapGenerator_flavorBlindMatrix` has no simp route to `P.moment n`.",
+   "line": 344
+  }
+ ],
+ "head_sha": "1fa9091bc7b6f27e519facbd679bcda8a1d90d25",
+ "merge_base_sha": "c3a1ba31baec743018ccca19b7a578784f4b8721",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 650,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "e6df14ca2fa9e2552df1b348d2b7e7822e0e90b1ef368dae017e7b498c912f6a",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T224550Z-650-api-design-9548c9",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T22:45:50Z",
+ "submitted_by": "wdconinc",
+ "summary": "`KernelForm.complexMoment` replaces the real moment in the convolution API but lacks two characteristic lemmas: the purely regular case at complex index, and a simp form at natural indices. The rest of the surface is clean, with bodies hidden and no obsolete names retained.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Convolution/Strip.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/AnomalousDimension.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/CollinearEvolution/README.md",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "8edc4241a7c56ef0bd2a8d52a99dd64af71e33389dfa56d0776caad513c6a691",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 187648,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 187648,
+  "cache_read_input_tokens": 227357,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 15785,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 15785,
+    "cache_read_input_tokens": 175172,
+    "input_tokens": 2,
+    "output_tokens": 1765,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5123,
+  "output_tokens_details": {
+   "thinking_tokens": 2793
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
