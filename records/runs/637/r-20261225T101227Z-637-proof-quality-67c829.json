@@ -1,0 +1,202 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8189956,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 63.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 71932,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 71932,
+    "cache_read_input_tokens": 459478,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1084,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1084,
+      "cache_read_input_tokens": 74158,
+      "input_tokens": 2,
+      "output_tokens": 2247,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7579,
+    "output_tokens_details": {
+     "thinking_tokens": 3842
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "63462988f54c2a8b34ebcfb3326818338ffa71f5",
+ "cost_usd": 0.818996,
+ "dedupe_key": "eic/EpsilonEridani|637|a10361198e50089586f08ad1d51965a795e0e1f2|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "2715b28efe1a693b264f17578e7c655d0af8b65ed378419733e8deab3ffbae3a",
+ "diff_sha256": "2715b28efe1a693b264f17578e7c655d0af8b65ed378419733e8deab3ffbae3a",
+ "duration_s": 63.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "upstream/Physlib/Physlib/Relativity/Fermions/Dirac/Slash.lean:60-65 `slash_add`/`slash_smul` use `rw [\u2190 slashLinear_apply, map_add, slashLinear_apply, ...]`; the PR's lines 176 and 183 are bare `map_neg`/`map_sub` terms.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/Slash.lean",
+   "fix": "Prove both as upstream does: `by rw [\u2190 slashLinear_apply, map_neg, slashLinear_apply]` (and `map_sub` with two `slashLinear_apply` rewrites for `diracSlash_sub`).",
+   "issue": "`diracSlash_neg` (and `diracSlash_sub` at line 183) is the term `map_neg slashLinear v`, which only typechecks because `slashLinear v` and `slash v` are definitionally equal through the LinearMap coercion; this is undocumented.",
+   "line": 176
+  },
+  {
+   "evidence": "line 242 `simp only [sigmaMatrix_def, map_smul, map_sub, map_mul, Fermion.Dirac.Slash.slash, smul_smul]` followed by line 243 `rw [show I * (I / 2) = ...]`.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/Slash.lean",
+   "fix": "Close the goal with `match_scalars` followed by `simp [I_mul_I]`/`ring`, or with `linear_combination` using `I_mul_I`, rather than rewriting a literal subterm.",
+   "issue": "`rw [show I * (I / 2) = -(2\u207b\u00b9 : \u2102) by ...]` only works if the preceding `simp only [..., smul_smul]` produces exactly the syntactic product `I * (I / 2)`, so the proof breaks if that `simp` normal form changes.",
+   "line": 243
+  },
+  {
+   "evidence": "SpinHalf.lean:285 `have hS (u : Vector 3) : trace (N' * slash u * N) = 8 * (T.mass : \u2102) * \u27eaK.avgMomentum, u\u27eb\u2098`; VectorDecomposition `trace_vector : trace (S\u2081 * N * S\u2082) = 8 * M`, with `n\u0302\u00b7P = 1`.",
+   "file": "EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "fix": "State it once as a named lemma over the on-shell kinematics (e.g. next to `minkowskiProduct_p_add_pPrime_eq`) and use it in both files.",
+   "issue": "The local `hS : trace (N' * slash u * N) = 8 M \u27eaP, u\u27eb\u2098` is a reusable on-shell trace fact hidden in `trace_formFactorSandwich`; `trace_vector` in `VectorDecomposition.lean` re-derives its `u = n\u0302` special case.",
+   "line": 285
+  },
+  {
+   "evidence": "A grep for `diracBilinear_(sum|finset)` finds no matches; `diracBilinear_add` is at `CliffordAlgebraExtensions.lean:936`.",
+   "file": "EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "fix": "Add `diracBilinear_sum` next to `diracBilinear_add` in `CliffordAlgebraExtensions.lean` and rewrite with it here.",
+   "issue": "`sum_eq` builds `AddMonoidHom.mk' (diracBilinear \u03c8' \u00b7 \u03c8) (diracBilinear_add \u03c8' \u03c8)` inline to push `diracBilinear` through a finite sum, hiding a reusable `diracBilinear_sum` fact that does not exist in the repo.",
+   "line": 542
+  }
+ ],
+ "head_sha": "a10361198e50089586f08ad1d51965a795e0e1f2",
+ "merge_base_sha": "63462988f54c2a8b34ebcfb3326818338ffa71f5",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 637,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "e59b176faf426e9dba0ce8d69ba93d035ccdae9fe56f0efa88f977845b6ba723",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T101227Z-637-proof-quality-67c829",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T10:12:27Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two new Slash lemmas rely on undocumented definitional equality through the `slashLinear` coercion, and one proof depends on the exact shape `simp` leaves behind. Two reusable facts (a numerator-slash-numerator trace in terms of `P`, and `diracBilinear` of a finite sum) are buried inline.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinZero.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/Slash.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "30a5032d6a92f9f5488f1cbc5bc5ab1930e72043e28660983f518827bcc46d92",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 71932,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 71932,
+  "cache_read_input_tokens": 459478,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1084,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1084,
+    "cache_read_input_tokens": 74158,
+    "input_tokens": 2,
+    "output_tokens": 2247,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7579,
+  "output_tokens_details": {
+   "thinking_tokens": 3842
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
