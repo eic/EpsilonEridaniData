@@ -1,0 +1,143 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.1201352,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 44.7,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 125400,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 125400,
+    "cache_read_input_tokens": 163356,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1705,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1705,
+      "cache_read_input_tokens": 127005,
+      "input_tokens": 2,
+      "output_tokens": 1541,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4212,
+    "output_tokens_details": {
+     "thinking_tokens": 2652
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "29741c1fca1474e1ecfbd0cc8513db77bc2a0ca7",
+ "cost_usd": 1.120135,
+ "dedupe_key": "eic/EpsilonEridani|623|dd1451e68dc055614fb6960caca4f6f003e6fbae|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "af8d6c296a99a28be2b2cfa9ba6e33064b797df28ac92a3132c22692630207c6",
+ "diff_sha256": "af8d6c296a99a28be2b2cfa9ba6e33064b797df28ac92a3132c22692630207c6",
+ "duration_s": 44.7,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "grep `_not_left|_not_right` finds only their declarations at lines 120\u2013161 and no uses; lines 262\u2013299 all re-unfold `*_def`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/PVES/Asymmetry/DoubleSpin.lean",
+   "fix": "Add generic `polarizationSum_not_not`, `beamOddTargetEven_not_not`, etc., for `fun h hN => \u03c3 (!h) (!hN)`, proved by chaining `_not_left` and `_not_right`. Then prove each neutral-current parity theorem as `rw [doublePolarizedNeutralCurrent_parityConj_eq, X_not_not]`.",
+   "issue": "`beamOddTargetEven_\u2026_parityConj` (262), `beamEvenTargetOdd_\u2026_parityConj` (272), `beamOddTargetOdd_\u2026_parityConj` (282) and `polarizationSum_\u2026_parityConj` (292) each repeat `simp only [*_def, Bool.not_true, Bool.not_false]; ring`. The generic `_not_left`/`_not_right` lemmas (lines 120\u2013164) are never used, so the general fact (sign under joint reversal = product of the two signs) stays hidden and the same unfolding is repeated four times.",
+   "line": 262
+  },
+  {
+   "evidence": "Compare `NeutralCurrentStructureFunctions.parityConj_eq_self_iff` (NeutralCurrent.lean:205) and `PolarizedNeutralCurrentStructureFunctions.parityConj_eq_self_iff` (CrossSection/DoubleSpin.lean:134), which both use `ext_iff` + `simp only [parityConj_*]` + `grind`. `parityConj_parityConj` at line 242 uses `ext`, so the ext lemma exists.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/PVES/Electroweak/Parameters.lean",
+   "fix": "Mirror the siblings: `rw [VectorAxialCouplings.ext_iff, parityConj_gV, parityConj_gA]; grind` (or `constructor <;> intro h <;> linarith [h.2]`). This avoids unfolding the definition and the destructuring.",
+   "issue": "`VectorAxialCouplings.parityConj_eq_self_iff` destructs `c`, rewrites with the `@[no_expose]` definition body (`rw [parityConj, mk.injEq]`) and uses a type ascription `rintro (h : cA = 0)`. The sibling iff lemmas in the same PR go through the API instead (`ext_iff` + field simp lemmas + `grind`), so this proof breaks if `parityConj`'s representation changes.",
+   "line": 246
+  }
+ ],
+ "head_sha": "dd1451e68dc055614fb6960caca4f6f003e6fbae",
+ "merge_base_sha": "29741c1fca1474e1ecfbd0cc8513db77bc2a0ca7",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 623,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "0564edfa2711e7e164214d6b0a4da5ae95b7563e0edf1913096d1cd62b562e67",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T043326Z-623-proof-quality-46da47",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T04:33:26Z",
+ "submitted_by": "wdconinc",
+ "summary": "The four parity theorems for the double-polarised cross section each unfold the combination definitions again and finish with `ring`, instead of using the generic `_not_left`/`_not_right` reversal lemmas proved in the same file; one `parityConj_eq_self_iff` proof unfolds the definition body instead of using its field lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/PVES",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/PVES",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 2,
+  "trace_truncated": false
+ },
+ "transcript_blob": "5616a0a6bee0cbaca89ddd8f3d6da8c73ac8c58f2e8125cf6e0a6fd7750377ba",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 125400,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 125400,
+  "cache_read_input_tokens": 163356,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1705,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1705,
+    "cache_read_input_tokens": 127005,
+    "input_tokens": 2,
+    "output_tokens": 1541,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4212,
+  "output_tokens_details": {
+   "thinking_tokens": 2652
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
