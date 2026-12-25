@@ -1,0 +1,163 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5168498,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 55.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 45054,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 45054,
+    "cache_read_input_tokens": 207749,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 277,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 277,
+      "cache_read_input_tokens": 48087,
+      "input_tokens": 2,
+      "output_tokens": 3242,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5741,
+    "output_tokens_details": {
+     "thinking_tokens": 2945
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6f1efbb0088f6f7cdc884bb510d34290ab5295e0",
+ "cost_usd": 0.51685,
+ "dedupe_key": "eic/EpsilonEridani|652|850f704e3db767311a891c7355d7c242a5f6595c|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "af1912b50e4215e52f6ca0781f805e927ad8bba32b4ea1a257a5e0f5405e5883",
+ "diff_sha256": "af1912b50e4215e52f6ca0781f805e927ad8bba32b4ea1a257a5e0f5405e5883",
+ "duration_s": 55.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib/LinearAlgebra/Prod.lean:212 `theorem coprod_apply ... coprod f g x = f x.1 + g x.2`; Mathlib/LinearAlgebra/Matrix/ToLin.lean:589 `Matrix.toLinAlgEquiv'_apply`; grep finds no `mulVecLin_smul` in Mathlib, so the step at line 172 works only through the bilinear wrapper.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/ChiralEven.lean",
+   "fix": "Prove `heval` with `LinearMap.coprod_apply _ _ _`. Get `he` from `LinearMap.ext fun v => Matrix.toLinAlgEquiv'_apply A v`. Replace the `map_smul` trick with an explicit `ext`/`simp [Matrix.mulVecLin_apply, Matrix.smul_mulVec]` step, or add a `mulVecLin_smul` lemma.",
+   "issue": "`heval ... := (rfl)` depends on how `LinearMap.coprod` unfolds by definition, even though a named lemma exists. Same problem at MassShell.lean:191 (`he A : e A = A.mulVecLin := (rfl)`, unfolding the `toLinAlgEquiv'` AlgEquiv wrapper) and MassShell.lean:172 (`exact map_smul (Matrix.mulVecBilin \u2102 \u2102) _ _`, which treats `mulVecBilin \u2102 \u2102 S` as `S.mulVecLin`).",
+   "line": 154
+  },
+  {
+   "evidence": "Lines 202\u2013207: `simp only [mul_add, add_mul, (commute_vectorGpdSandwich ...).eq, reflection_mul_axialBasisSandwich ..., neg_add] at h` followed by `exact add_right_cancel h`; compare lines 181\u2013185, which use `eq_sub_of_add_eq' hcd` and `h.sub_right`.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/ChiralEven.lean",
+   "fix": "Use the vector direction's approach: rewrite with `eq_sub_of_add_eq hcd` (the vector part equals `S\u2081*A*S\u2082` minus the axial part), show that difference is odd from `h` and `reflection_mul_axialBasisSandwich`, then apply `eq_zero_of_reflection_commute_of_anticommute`. Optionally add a small private lemma that oddness is preserved under subtraction.",
+   "issue": "The axial reverse direction runs `simp only [mul_add, add_mul, \u2026, neg_add] at h` and then `add_right_cancel h`. This only works if `simp` produces the summands in one exact order, so it is fragile. The vector direction (lines 181\u2013185) handles the same step with `eq_sub_of_add_eq'`.",
+   "line": 202
+  }
+ ],
+ "head_sha": "850f704e3db767311a891c7355d7c242a5f6595c",
+ "merge_base_sha": "6f1efbb0088f6f7cdc884bb510d34290ab5295e0",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 652,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "3d7240f0edd36c7f381070062572d1efd32e08e0f1ca8718a986a7e260f2e9a7",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T173045Z-652-proof-quality-39ae5b",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T17:30:45Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are well organized, but three steps depend on unexplained definitional unfolding through wrappers, and the axial existence direction depends on the exact form `simp` leaves an equation in before cancelling.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d751e69fbbf8199d9fb5aeeed74b9495454a243e87c3b806e7adb53a7d0fd294",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 45054,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 45054,
+  "cache_read_input_tokens": 207749,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 277,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 277,
+    "cache_read_input_tokens": 48087,
+    "input_tokens": 2,
+    "output_tokens": 3242,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5741,
+  "output_tokens_details": {
+   "thinking_tokens": 2945
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
