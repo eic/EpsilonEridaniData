@@ -1,0 +1,188 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.4263016,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 116.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 135858,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 135858,
+    "cache_read_input_tokens": 516968,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2594,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2594,
+      "cache_read_input_tokens": 136574,
+      "input_tokens": 2,
+      "output_tokens": 2536,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 11799,
+    "output_tokens_details": {
+     "thinking_tokens": 8306
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "183b7f1ded2c40f87f290370fbc2ed228b1936ee",
+ "cost_usd": 1.426302,
+ "dedupe_key": "eic/EpsilonEridani|626|5ae4656d02ca6f0a3f2c6a93999384a29b6e240d|correctness|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "d0b56918365672724fdbc3ba079cd86449086b900bd1f66374eea849c99413f0",
+ "diff_sha256": "d0b56918365672724fdbc3ba079cd86449086b900bd1f66374eea849c99413f0",
+ "duration_s": 116.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "With \u03be = s n and P_h\u00b7n = 1: k\u207b\u03be\u207a = s/z, d\u03be\u207a = ds/P_h\u207b, \u03b3\u207b = P_h\u207b \u03b3\u00b7n, so D(z) = (z/4)\u222bds/2\u03c0 e^{is/z}\u27e8\u2026\u27e9 = c\u00b7z\u00b7g(1/z). `fractionMeasure_eq_withDensity` gives d(fractionMeasure)/dz = g(1/z)/z\u00b2, so the correct prefactor is z\u00b3, not z.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Collinear.lean",
+   "fix": "Define the density as `y ^ 3 * (rnDeriv \u2026).toReal` on Ioc 0 1 (equivalently z\u00b7g(1/z)), and update the docstring.",
+   "issue": "`collinearDensity` is `z \u00b7 d(fractionMeasure)/dz` = g(1/z)/z. The collinear FF at zero transverse separation is (z/4)\u222bd\u03be\u207a/2\u03c0 e^{ik\u207b\u03be\u207a}Tr[\u03b3\u207b\u2026] = c\u00b7z\u00b7g(1/z) (Metz\u2013Vossen eq. (8) prefactor 1/(4z) times the z\u00b2 of eq. (11); Collins z^{d-3}). The definition is off by a factor z\u00b2.",
+   "line": 82
+  },
+  {
+   "evidence": "Same derivation as above. The 1/z is the TMD prefactor of Metz\u2013Vossen eq. (8), before the z\u00b2\u222bd\u00b2k_T of eq. (11).",
+   "file": "EpsilonEridani/Particles/Fragmentation/Collinear.lean",
+   "fix": "Restate as `=\u1d50 \u2026 fun z => z * ((spectralMeasure).rnDeriv volume z\u207b\u00b9).toReal` after fixing the definition, and fix the docstring.",
+   "issue": "`collinearDensity_ae_eq_inv_mul` is advertised as the 'quark prefactor 1/z' applied to g(1/z). The physical collinear prefactor is z, so the statement certifies the wrong normalization.",
+   "line": 121
+  },
+  {
+   "evidence": "\u222b f(z)\u00b7z\u00b7g(1/z) dz with \u03c9 = 1/z, dz = d\u03c9/\u03c9\u00b2 gives \u222b \u03c9\u207b\u00b3 f(\u03c9\u207b\u00b9) d\u03bd(\u03c9) = \u222b |A|\u00b2 z_X\u00b3 f(z_X) d\u03bc.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Collinear.lean",
+   "fix": "Change the right-hand side to `\u222b x, \u2016A K 0 x\u2016 ^ 2 * (K.fraction (r x) ^ 3 * f (K.fraction (r x))) \u2202\u03bc` with the corrected density, and fix the docstring.",
+   "issue": "`integral_mul_collinearDensity` gives the final-state weight z_X\u00b7f(z_X) ('one factor of the observed fraction'). For the correctly normalized FF it is z_X\u00b3\u00b7f(z_X). Taking f(z)=z for `zMoment D 1`, as the PR plans for \u00a70.3, would put a z\u00b2 error into the momentum sum rule.",
+   "line": 183
+  },
+  {
+   "evidence": "Same change of variables as for `integral_mul_collinearDensity`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Collinear.lean",
+   "fix": "Update to the z_X\u00b3 weight together with the definition.",
+   "issue": "`integrableOn_mul_collinearDensity_iff` has the same wrong weight, z_X\u00b7f(z_X) instead of z_X\u00b3\u00b7f(z_X).",
+   "line": 168
+  },
+  {
+   "evidence": "Metz\u2013Vossen eq. (11): D\u2081(z) = z\u00b2\u222bd\u00b2k_T D\u2081(z, z\u00b2k_T\u00b2). Collins, Foundations (12.40): factor z^{d-3}.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Collinear.lean",
+   "fix": "Correct the prefactor to z (z^{d-3} in d dimensions) and say where the z\u00b2 Jacobian of eq. (11) enters.",
+   "issue": "The module docstring says the quark projection has prefactor 1/z after transverse integration. This is the TMD prefactor; the transverse integration of Metz\u2013Vossen eq. (11) multiplies it by z\u00b2, giving z.",
+   "line": 18
+  }
+ ],
+ "head_sha": "5ae4656d02ca6f0a3f2c6a93999384a29b6e240d",
+ "merge_base_sha": "183b7f1ded2c40f87f290370fbc2ed228b1936ee",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 626,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "3491843197cb5bef5d217dc79a3ab0f030d267ec2f34a27b85b78aa0b93f6429",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "correctness",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T043052Z-626-correctness-6deebd",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T04:30:52Z",
+ "submitted_by": "wdconinc",
+ "summary": "`collinearDensity` is normalized as g(1/z)/z, but the collinear quark fragmentation function of the cited Metz\u2013Vossen eqs. (8),(11) (Collins (12.40), z^{d-3}) is z\u00b7g(1/z): the z\u00b2 Jacobian of the transverse-momentum integration was dropped and the TMD 1/z prefactor kept. The definition, the frequency-space theorem and both test-function theorems therefore describe a density off by z\u00b2, which would corrupt the \u00a70.3 `zMoment D 1` evaluation the PR is built for.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Hadronization/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Hadronization/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Hadronization/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "bbf605f7dc8edc625021133c9f93c5c7d05632016f7e1a59fa1ed1dcf833b03b",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 135858,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 135858,
+  "cache_read_input_tokens": 516968,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2594,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2594,
+    "cache_read_input_tokens": 136574,
+    "input_tokens": 2,
+    "output_tokens": 2536,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 11799,
+  "output_tokens_details": {
+   "thinking_tokens": 8306
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "block"
+}
