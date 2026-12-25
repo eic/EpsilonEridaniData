@@ -1,0 +1,177 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.4969789999999998,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 76.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 154056,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 154056,
+    "cache_read_input_tokens": 514115,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4135,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4135,
+      "cache_read_input_tokens": 153231,
+      "input_tokens": 2,
+      "output_tokens": 2515,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 8083,
+    "output_tokens_details": {
+     "thinking_tokens": 4831
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "63462988f54c2a8b34ebcfb3326818338ffa71f5",
+ "cost_usd": 1.496979,
+ "dedupe_key": "eic/EpsilonEridani|637|a4a033dde8ac7235655af274f804a37f70ccf798|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "9283a2322e6c0657ffc83a1f178a0d11f8d314d1bca17fd60f9165faf90d0d7e",
+ "diff_sha256": "9283a2322e6c0657ffc83a1f178a0d11f8d314d1bca17fd60f9165faf90d0d7e",
+ "duration_s": 76.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "SpinZero.lean:194 `forall_formFactorTensor_apply_delta_left_eq_zero_iff (hK : K.p \u2260 K.pPrime) (A C Cbar : \u211d) : (\u2200 w, formFactorTensor K A C Cbar K.delta w = 0) \u2194 Cbar = 0`. SpinHalf.lean:350 and :437 both prove `8 * M ^ 2 - 2 * t \u2260 0` with `nlinarith [sq_pos_of_ne_zero \u2026]`.",
+   "file": "EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "fix": "Take the trace with `trace_formFactorSandwich`, then apply `SpinZero.forall_formFactorTensor_apply_delta_left_eq_zero_iff` and cancel the nonzero factor. Factor `8 * T.mass ^ 2 - 2 * K.tMom \u2260 0` (or `> 0`) into one shared `ElasticKinematics` lemma and use it at both sites.",
+   "issue": "`forall_diracBilinear_formFactorVertex_delta_left_eq_zero_iff` recomputes `tr(M Cbar t N'N)` by hand: 7 rewrites at `h1`, then `exact_mod_cast` and `nlinarith`. The file already proves `trace_formFactorSandwich`, which reduces the sandwich to `SpinZero.formFactorTensor`. The bound `8M\u00b2 \u2212 2t \u2260 0` is also proved twice, here (line 350) and in `coeff_eq_zero_of_projections` (line 437).",
+   "line": 328
+  },
+  {
+   "evidence": "Lines 747\u2013751 restate lines 741\u2013745 word for word with `K` fixed. Line 766: `refine forall_congr' fun v => forall_congr' fun w => forall_congr' fun \u03c8' => forall_congr' fun \u03c8 => forall_congr' fun h\u03c8' => forall_congr' fun h\u03c8 => ?_`.",
+   "file": "EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "fix": "Lift `key` into its own lemma about one forward transition `K` (statement at `K` \u2194 `\u03a3 A_a(0) = 1 \u2227 \u03a3 Cbar_a(0) = 0`). The main theorem then becomes the existence argument through `Q2_surjective`. Replace the `forall_congr'` tower with `simp only [hF.sum_eq \u2026]` or `forall\u2086_congr`.",
+   "issue": "In `forall_sum_apply_eq_of_p_eq_pPrime_iff`, the inline `have key` repeats the theorem's entire binder-heavy statement for a fixed `K`. It then closes the goal with a 6-deep `forall_congr'` chain (line 766). The proof runs about 45 lines, and it hides a reusable fact: the forward sum rule at a single transition.",
+   "line": 747
+  },
+  {
+   "evidence": "Lines 186\u2013188 instantiate `add_comm` and `mul_comm \u27eaK.delta, v\u27eb\u2098` on specific subterms of the unfolded vertex.",
+   "file": "EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "fix": "Use `rw [formFactorVertex_apply, formFactorVertex_apply, minkowskiProduct_symm v w]` followed by `module` (or `abel`/`ring_nf`). The neighbouring `_add`/`_sub` lemmas are already proved this way.",
+   "issue": "`formFactorVertex_comm` closes with `simp only` given `add_comm ((\u27eaK.avgMomentum, v\u27eb\u2098 : \u2102) \u2022 slash w)` and `add_comm (\u2026 \u2022 (I \u2022 endEquivMatrix (sigmaMatrix w K.delta)))` instantiated on spelled-out terms. Any change to how `formFactorVertex_apply` is written will break it.",
+   "line": 184
+  },
+  {
+   "evidence": "MassShell.lean:321\u2013324 `rw [trace_mul_diracMassShellNumerator_mul_mul_diracMassShellNumerator, trace_diracSlash_mul_diracSlash_mul_diracSlash_mul_diracSlash, trace_diracSlash_mul_diracSlash_mul_diracSlash, trace_diracSlash_mul_diracSlash_mul_diracSlash, trace_diracSlash_mul_diracSlash]`. AxialDecomposition.lean: `rw [\u2190 one_mul (axialGpdSandwich K c * \u03b35), trace_mul_axialGpdSandwich_mul_gamma5_eq, one_mul, one_mul, mul_one, \u2026]`.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/MassShell.lean",
+   "fix": "Replace each chain with a single `simp only [...]` over the same lemma set. That covers all occurrences regardless of order or count.",
+   "issue": "Several new proofs are long `rw` chains whose steps depend on rewrite order. `trace_diracSlash_mul_diracMassShellNumerator_mul_diracSlash_mul_diracMassShellNumerator` uses 5 named rewrites, with `trace_diracSlash_mul_diracSlash_mul_diracSlash` rewritten twice to hit two occurrences in turn. The same pattern appears in SpinHalf.lean (`rw \u2026 at h1`, 7 steps, around line 342) and in AxialDecomposition.lean (`trace_axialGpdSandwich_mul_gamma5`, around line 118). In the Axial case, `one_mul, one_mul, mul_one` each strip one specific occurrence.",
+   "line": 316
+  }
+ ],
+ "head_sha": "a4a033dde8ac7235655af274f804a37f70ccf798",
+ "merge_base_sha": "63462988f54c2a8b34ebcfb3326818338ffa71f5",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 637,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "14076ccd497c556bf531743216359857a5711c29610fc52bded97b5c05fd35af",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T111256Z-637-proof-quality-fb480c",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T11:12:56Z",
+ "submitted_by": "wdconinc",
+ "summary": "The conservation proof recomputes a trace that `trace_formFactorSandwich` and the spin-zero conservation lemma already give, and the bound `8M\u00b2 \u2212 2t \u2260 0` is proved twice. The momentum sum rule proof restates its whole statement inside a `have`, and several proofs depend on the exact written form of terms or on rewrite order.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinZero.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinZero.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/SpinHalf.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/MassShell.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "b8c1e9ee872f209faf15f8ff2f477caaec52991605bb1b82308598f0ad955634",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 154056,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 154056,
+  "cache_read_input_tokens": 514115,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4135,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4135,
+    "cache_read_input_tokens": 153231,
+    "input_tokens": 2,
+    "output_tokens": 2515,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 8083,
+  "output_tokens_details": {
+   "thinking_tokens": 4831
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
