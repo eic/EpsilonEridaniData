@@ -1,0 +1,158 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.4907266,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 48.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 44725,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 44725,
+    "cache_read_input_tokens": 105033,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4624,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4624,
+      "cache_read_input_tokens": 43411,
+      "input_tokens": 4,
+      "output_tokens": 1880,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5594,
+    "output_tokens_details": {
+     "thinking_tokens": 3271
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "d441f185988dd7ee0890622c3fb3dabeab6775c0",
+ "cost_usd": 0.490727,
+ "dedupe_key": "eic/EpsilonEridani|641|9747281d55657c4023d2d8a19b456e3943048783|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "987e9a19560fe7d85a4a3eb2a7103661d87f0e492e0b3b69f81502b0837d2615",
+ "diff_sha256": "987e9a19560fe7d85a4a3eb2a7103661d87f0e492e0b3b69f81502b0837d2615",
+ "duration_s": 48.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Assignment.lean:177-181. The statement mentions no graph data, only `S`, `k`, `\u03c3`, `Q`, the same setting as `HasScaling.inf'_erase_le_of_eventually_sum_eq_zero` in Scaling.lean.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Assignment.lean",
+   "fix": "Factor it out as `HasScaling.nonempty_erase_of_eventually_sum_eq_zero (hi : HasScaling L (\u03c3 i) Q (k i)) (hiS : i \u2208 S) (hsum : (fun lam => \u2211 j \u2208 S, k j lam) =\u1da0[\ud835\udcdd[>] 0] 0) (hQ : Q \u2260 0) : (S.erase i).Nonempty` in `Regions/Scaling.lean`, next to `inf'_erase_le_of_eventually_sum_eq_zero`. Prove it by `by_contra` + `simp_all [Finset.erase_eq_empty_iff]` + `not_eventuallyEq_zero`, and call it here.",
+   "issue": "The `hne` block proves a general fact about finite sums inline: if `i \u2208 S`, `k i` has an exact scaling, `Q \u2260 0` and `\u2211 j \u2208 S, k j` eventually vanishes, then `(S.erase i).Nonempty`. It does so through the brittle chain `rw [Finset.not_nonempty_iff_eq_empty, Finset.erase_eq_empty_iff, or_iff_right (Finset.ne_empty_of_mem hi)] at h` followed by `simpa [h]`.",
+   "line": 177
+  },
+  {
+   "evidence": "upstream/mathlib/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean:325 `theorem prod_filter_of_ne ... (hp : \u2200 x \u2208 s, f x \u2260 1 \u2192 p x) : \u220f x \u2208 s with p x, f x = \u220f x \u2208 s, f x`, whose additive form is `sum_filter_of_ne`. Its own proof is the same `prod_subset (filter_subset _ _)` argument written out at Assignment.lean:149-152.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Assignment.lean",
+   "fix": "Replace `heq` with `rw [vertexLines, Finset.sum_filter_of_ne fun i _ h => by contrapose! h; simp [h]]` (or the equivalent one-line `Finset.sum_filter_of_ne` application) before `Fintype.sum_sum_type`.",
+   "issue": "`heq` re-derives by hand, with `Finset.sum_subset (filter_subset _ _)`, the fact that dropping zero-coefficient terms from a filtered sum leaves it unchanged. Mathlib already provides this as `Finset.sum_filter_of_ne`.",
+   "line": 147
+  }
+ ],
+ "head_sha": "9747281d55657c4023d2d8a19b456e3943048783",
+ "merge_base_sha": "e751e6f9f00cb06c82df9fbf032685f3f24082c2",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 641,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "5dea1bca84972ed64a183a56bb2f72c502a194df481acdb733411c64a5a8a0bf",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T103359Z-641-proof-quality-bffa13",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T10:33:59Z",
+ "submitted_by": "wdconinc",
+ "summary": "The main admissibility proof hides a reusable lemma (a lone line with exact scaling cannot eventually sum to zero) behind a named-lemma rewrite chain. A helper proof also re-derives Mathlib's `Finset.sum_filter_of_ne` by hand.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Scaling.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/BigOperators",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Infrared",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Infrared/Regions/Assignment.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "ec49661605e1b8a57c105f211b28ca80b680095271d8cf6e1a5f801ebc83a065",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 44725,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 44725,
+  "cache_read_input_tokens": 105033,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4624,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4624,
+    "cache_read_input_tokens": 43411,
+    "input_tokens": 4,
+    "output_tokens": 1880,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5594,
+  "output_tokens_details": {
+   "thinking_tokens": 3271
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
