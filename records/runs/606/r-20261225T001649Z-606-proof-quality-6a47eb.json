@@ -1,0 +1,167 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.1136662,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 48.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 120025,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 120025,
+    "cache_read_input_tokens": 277571,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 700,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 700,
+      "cache_read_input_tokens": 122635,
+      "input_tokens": 2,
+      "output_tokens": 1952,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4896,
+    "output_tokens_details": {
+     "thinking_tokens": 2357
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "016f7cf82026571eea9d117153558501a1019ce7",
+ "cost_usd": 1.113666,
+ "dedupe_key": "eic/EpsilonEridani|606|ddecfdbb128c56415fb299735b9a477130a8d29c|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "b674ee0e22a04c41ae8f56f69d20630bd73acdc30b7bb03b92df0884df049751",
+ "diff_sha256": "b674ee0e22a04c41ae8f56f69d20630bd73acdc30b7bb03b92df0884df049751",
+ "duration_s": 48.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 58 of the diff; the bindings `let a := p.timeComponent`, `let z := p.spatialPart`, `let r := \u2016z\u2016` are defined just above it.",
+   "file": "EpsilonEridani/Relativity/Tensors/RealTensor/Vector/AngularAverage.lean",
+   "fix": "Use `set ... with hr` (or plain `have` equations) and rewrite with them, or add a comment explaining why the goal has to be restated.",
+   "issue": "`change (2 * r)\u207b\u00b9 * (\u222b s in (-r)..r, ((a - s) ^ 2)\u207b\u00b9) = (a ^ 2 - r ^ 2)\u207b\u00b9` has no comment and works only because the local `let`s `a`, `z`, `r` unfold by definition.",
+   "line": 58
+  },
+  {
+   "evidence": "grep finds `spatialPart_neg, norm_neg, timeComponent_neg` at MinkowskiProductExtensions.lean:403, TimeLikeExtensions.lean:55 and :78, and `rcases le_or_gt 0 p.timeComponent` at MinkowskiProductExtensions.lean:398 and AngularAverage.lean:71.",
+   "file": "EpsilonEridani/Relativity/Tensors/RealTensor/Vector/MinkowskiProductExtensions.lean",
+   "fix": "Move `norm_spatialPart_neg_lt_timeComponent` into MinkowskiProductExtensions or BasicExtensions, and add one helper that reduces a statement about a timelike vector in either cone to the future cone by negation. Use it at all three sites.",
+   "issue": "`minkowskiProduct_ofTimeAndSpatial_one_ne_zero` proves `hp' : \u2016(-p).spatialPart\u2016 < (-p).timeComponent` inline with `simpa only [spatialPart_neg, norm_neg, timeComponent_neg]`. That is the body of `norm_spatialPart_neg_lt_timeComponent` (TimeLikeExtensions.lean:53), which this file cannot reach because TimeLikeExtensions imports it. The same case split `rcases le_or_gt 0 p.timeComponent` plus negation also appears at AngularAverage.lean:71 and in `norm_spatialPart_lineMap_lt_abs_timeComponent` (TimeLikeExtensions.lean:68\u201379).",
+   "line": 402
+  },
+  {
+   "evidence": "NullCoefficient.lean:105 `private theorem minkowskiProducts_pos_of_future {p q : Lorentz.Vector 3}`; its proof uses only `minkowskiProduct_self_pos_iff`, `timeLike_iff_norm_sq_pos` and `minkowskiProduct_pos_iff_of_timeLike`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/NullCoefficient.lean",
+   "fix": "Make it public, give it a general `d`, and move it to `EpsilonEridani/Relativity/Causality/TimeLikeExtensions.lean` next to `norm_spatialPart_lineMap_lt_abs_timeComponent`.",
+   "issue": "`minkowskiProducts_pos_of_future` is a general Minkowski fact (two future-timelike vectors have positive squares and positive mutual product) but is `private` inside a QFT file. It is the counterpart of `norm_spatialPart_lineMap_lt_abs_timeComponent`, which unpacks the same three hypotheses in TimeLikeExtensions.",
+   "line": 105
+  },
+  {
+   "evidence": "Both proofs contain `have hend : ... := by ring` followed by `Real.integral_one_div_add_sq ... (by rwa [hend])`, at lines 37\u201338 and 56\u201360.",
+   "file": "EpsilonEridani/Mathematics/Analysis/SpecialFunctions/Integrals/Reciprocal.lean",
+   "fix": "Derive `integral_inv_sq_lineMap` from `integral_inv_sq_sub`, or derive both from one shared affine-substitution lemma, keeping a single call to `Real.integral_one_div_add_sq`.",
+   "issue": "`integral_inv_sq_lineMap` redoes the substitution from `integral_inv_sq_sub`: both rescale or shift a variable into `Real.integral_one_div_add_sq` and rewrite with a local `hend`, so the same calculation exists twice.",
+   "line": 48
+  }
+ ],
+ "head_sha": "ddecfdbb128c56415fb299735b9a477130a8d29c",
+ "merge_base_sha": "016f7cf82026571eea9d117153558501a1019ce7",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 606,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "ce6e629c1b4ebeac08e620c504e7d9d21602746e128022f6432c13659d521b19",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T001649Z-606-proof-quality-6a47eb",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T00:16:49Z",
+ "submitted_by": "wdconinc",
+ "summary": "An undocumented `change` relies on `let` unfolding, and the negation step between the two time cones is written out by hand in several files instead of reusing one shared lemma. A general fact about future-timelike pairs is also private inside a QFT file, and the two reciprocal-integral lemmas repeat the same change of variables.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "54ced7f747571f82cc6cacdf2ac43d3ac83dc1abdc0c665fd752bd0ccd3d62f7",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 120025,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 120025,
+  "cache_read_input_tokens": 277571,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 700,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 700,
+    "cache_read_input_tokens": 122635,
+    "input_tokens": 2,
+    "output_tokens": 1952,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4896,
+  "output_tokens_details": {
+   "thinking_tokens": 2357
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
