@@ -1,0 +1,162 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.1064284,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 37.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 123626,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 123626,
+    "cache_read_input_tokens": 164682,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 877,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 877,
+      "cache_read_input_tokens": 126059,
+      "input_tokens": 2,
+      "output_tokens": 1715,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4223,
+    "output_tokens_details": {
+     "thinking_tokens": 2105
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "fca5c77e7173c49358d7db8255d7fea6c5fccd22",
+ "cost_usd": 1.106428,
+ "dedupe_key": "eic/EpsilonEridani|631|c6402986f8a74d8410518d8d3eea95427ece14fd|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "d3c0db0255bc35a8f54d06ecaf112d32595648e409a32b1a41ebe41eb63d0d93",
+ "diff_sha256": "d3c0db0255bc35a8f54d06ecaf112d32595648e409a32b1a41ebe41eb63d0d93",
+ "duration_s": 37.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "MassWidth.lean:561-590: the two bodies differ only in `33`/`70` and `mass`/`width`. Each contains `simp only [Option.some.injEq] at *` followed by `subst_vars` and `rfl`.",
+   "file": "EpsilonEridani/Particles/PDG/MassWidth.lean",
+   "fix": "Add `parseQuantity_eq_some_none_of_forall (h : \u2200 c \u2208 l, c = ' ') : parseQuantity l = some none`. Add an inversion lemma `parseLine_eq_some_iff` (or `eq_of_parseLine`) giving `parseQuantity ((l.drop 33).take 36) = some r.mass` and `\u2026 = some r.width`. Derive both theorems from them in two lines each.",
+   "issue": "`mass_eq_none_of_parseLine` and `width_eq_none_of_parseLine` (l.577) have identical 15-line bodies. Each rebuilds the same 'blank 36 columns \u21d2 parseQuantity = some none' argument from three `mem_of_mem_take`/`mem_of_mem_drop` lambdas, then inverts `parseLine` with `split_ifs at h; split at h; simp only \u2026 at *; subst_vars; rfl`. That ending is fragile and hides the reusable fact.",
+   "line": 561
+  },
+  {
+   "evidence": "grep `Decimal.ext (by dsimp only; omega) rfl` matches Field.lean:335, Field.lean:342 and MassWidth.lean:325 (`parseBlankOr_parseError_rightpad`).",
+   "file": "EpsilonEridani/Particles/PDG/Field.lean",
+   "fix": "State it once in Field.lean, e.g. `Decimal.mk_natAbs_of_nonneg`, with a companion for negative mantissas (`\u27e8-(natAbs), e\u27e9 = d` when `mantissa < 0`). Use it at all three sites.",
+   "issue": "The fact `0 \u2264 d.mantissa \u2192 (\u27e8d.mantissa.natAbs, d.exponent\u27e9 : Decimal) = d` is proved inline three times as `Decimal.ext (by dsimp only; omega) rfl`. One occurrence is an awkward `exact congrArg _ (congrArg some (Decimal.ext \u2026))`.",
+   "line": 335
+  },
+  {
+   "evidence": "Both proofs finish `rw [parseIds, \u2026, ih \u2026]` and then `rfl`. The remaining goal is the `Option.bind`/`map`/`toList` term above.",
+   "file": "EpsilonEridani/Particles/PDG/MassWidth.lean",
+   "fix": "Close both with `simp` (or `simp [Option.toList]`) instead of `rfl`. If you keep `rfl`, add a comment saying which unfolding it relies on.",
+   "issue": "`parseIds_flatten_append_replicate` and `parseIds_replicate` (just above it) end with a bare `rfl` after a `rw` chain. Both rely on unstated definitional unfolding of `Option.bind`, `Option.map` and `Option.toList (some z) ++ zs = z :: zs`.",
+   "line": 414
+  },
+  {
+   "evidence": "MassWidth.lean:181-201: lines 181-186 mirror 187-192, and lines 193-195 match 196-198 character for character.",
+   "file": "EpsilonEridani/Particles/PDG/MassWidth.lean",
+   "fix": "Merge the duplicated branches with `<;>`, or state the replicate step once as a helper in terms of the sign character. `parseWholeCharge_replicate` already takes the sign as a parameter.",
+   "issue": "In `parseCharge_chargeChars` the `+` and `-` whole-charge branches are near-copies, each with its own `obtain \u2026 Nat.exists_eq_succ_of_ne_zero`, `rw` and `omega`. The two fractional branches are exact copies.",
+   "line": 176
+  }
+ ],
+ "head_sha": "c6402986f8a74d8410518d8d3eea95427ece14fd",
+ "merge_base_sha": "fca5c77e7173c49358d7db8255d7fea6c5fccd22",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 631,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "06c73ef6e28225750c94c445efc893759146a266aafdff75ba9472c44712ae5f",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "57549dd692e28051ce08f07b733ad65d158b77e3",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261225T070059Z-631-proof-quality-772807",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-25T07:00:59Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs build but repeat reasoning instead of factoring it: the two blank-field theorems are copied in full, the sign-recovery fact for decimals is re-proved three times, and two parseIds proofs end on an unexplained `rfl`. Each fix is a small lemma or a switch to `simp`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Catalogue/Decimal.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/PDG",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/PDG",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 3,
+  "trace_truncated": false
+ },
+ "transcript_blob": "92012914e5955723f8a27f9b83407c796996a8502f85d62c88809dbf3a6c793e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 123626,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 123626,
+  "cache_read_input_tokens": 164682,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 877,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 877,
+    "cache_read_input_tokens": 126059,
+    "input_tokens": 2,
+    "output_tokens": 1715,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4223,
+  "output_tokens_details": {
+   "thinking_tokens": 2105
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
