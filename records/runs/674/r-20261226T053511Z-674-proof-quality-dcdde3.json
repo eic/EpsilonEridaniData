@@ -1,0 +1,195 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.5782057999999999,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 46.7,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 174041,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 174041,
+    "cache_read_input_tokens": 336889,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 13264,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 13264,
+      "cache_read_input_tokens": 164086,
+      "input_tokens": 2,
+      "output_tokens": 2025,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5923,
+    "output_tokens_details": {
+     "thinking_tokens": 2104
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "574e5bece28c501d9c9137c03b895b7a329d2ccf",
+ "cost_usd": 1.578206,
+ "dedupe_key": "eic/EpsilonEridani|674|e45869f6e850cc82d04559999a241b6fa7c1b76b|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "844a81be285aa1d1b2cf63b01bc9710cc561e159fd4d645fa5d93c05f3a3ef39",
+ "diff_sha256": "844a81be285aa1d1b2cf63b01bc9710cc561e159fd4d645fa5d93c05f3a3ef39",
+ "duration_s": 46.7,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 277-283 define `S` and `hS` for arbitrary `g : \u211d \u2192 \u211d`, and lines 245-256 are stated for arbitrary `f : \u211d \u2192 \u211d`. The docstring of `IsDGLAPGeneratorLogScaleEquation.sub` says a set `S` for the leading-order kernels is given by `loKernelMatrix_apply_sub`, but no public lemma shows that the test functions of a density lie in it.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Nuclear/Evolution.lean",
+   "fix": "Make `intervalIntegrable_mellinTestFunction_div` public beside the convolution or kernel lemmas. Add a leading-order corollary of `IsDGLAPGeneratorLogScaleEquation.sub` in `Evolution/Generator.lean` whose only analytic hypotheses are the two plus-integrand convergences. The nuclear proof then only has to transport the free-nucleon solution and its convergence hypothesis through the rescaling.",
+   "issue": "The proof of `isDGLAPGeneratorLogScaleEquation_loKernelMatrix_perNucleus_sub_ofFreeNucleon` hides a target-independent fact: for the leading-order kernels, convergence of the plus integrals alone makes the difference of two solutions a solution. The set `S`, the membership step `hS` and the private lemma `intervalIntegrable_mellinTestFunction_div` (line 245) mention no nucleus, so any other user of `IsDGLAPGeneratorLogScaleEquation.sub` with `loKernelMatrix` must redo them.",
+   "line": 277
+  },
+  {
+   "evidence": "Line 408 passes bare `h0`, whereas lines 407-409 use `simpa only [..., ofFreeNucleon_perNucleon]` for `hN` and `hNi`. `ofFreeNucleon_perNucleon` is the `@[simp]` lemma declared in this file for exactly this step.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Nuclear/Evolution.lean",
+   "fix": "Rewrite `h0` and the conclusion with the existing simp lemma as well, e.g. `by simpa only [ofFreeNucleon_perNucleon] using h0` for the argument and an outer `simpa only [ofFreeNucleon_perNucleon] using ...` for the result.",
+   "issue": "`perNucleon_ae_eq_freeNucleon_of_isMomentSolution` passes `h0`, stated for `fN`, where `(ofFreeNucleon Nucleus.proton fN hfN).perNucleon` is expected. It also returns a conclusion about that wrapper as one about `fN`. Both steps work only by silently unfolding `ofFreeNucleon`, while the neighbouring arguments `hN` and `hNi` are rewritten explicitly.",
+   "line": 406
+  },
+  {
+   "evidence": "`Kernel/LeadingOrder.lean` has `intervalIntegrable_pqq_regular_mul` (236), `intervalIntegrable_pgq_regular_mul` (242), `intervalIntegrable_pqgSinglet_regular_mul` (250) and `intervalIntegrable_pgg_regular_mul` (258), but no `pqg` version. The same `.continuousOn_mul (continuous_pqg_regular c).continuousOn` step is already inlined in `DIS/NLO.lean` at lines 66-67, 83 and 137.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Generator.lean",
+   "fix": "Add `intervalIntegrable_pqg_regular_mul` (hypothesis `IntervalIntegrable \u03c6 volume 0 1`) next to its siblings in `Kernel/LeadingOrder.lean`. Use it here with `h\u03c6.of_div_id` and `h\u03c8.of_div_id`, and drop `hpqg`.",
+   "issue": "Integrability of the regular part of `P_qg` against an integrable function is proved as a local `have hpqg` inside `loKernelMatrix_apply_sub`. The other three channels in the same proof use named lemmas.",
+   "line": 271
+  }
+ ],
+ "head_sha": "e45869f6e850cc82d04559999a241b6fa7c1b76b",
+ "merge_base_sha": "574e5bece28c501d9c9137c03b895b7a329d2ccf",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 674,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "410e17ea36c6ed2eec9e087d2e38a9ff24c13532d6392821c7df29e08202aec9",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261226T053511Z-674-proof-quality-dcdde3",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-26T05:35:11Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two reusable, target-independent facts are buried inside the nuclear leading-order proof and a local `have`. One corollary relies on undocumented unfolding of `ofFreeNucleon`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Nuclear",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Distribution",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/LeadingOrder.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Nuclear/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/Deriv",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Generator.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Nuclear/Evolution.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "7313ce756008bcb9f84e1814de0f95c5d7bd6631d4c061cb0a5a7ede89ea02f7",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 174041,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 174041,
+  "cache_read_input_tokens": 336889,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13264,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 13264,
+    "cache_read_input_tokens": 164086,
+    "input_tokens": 2,
+    "output_tokens": 2025,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5923,
+  "output_tokens_details": {
+   "thinking_tokens": 2104
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
