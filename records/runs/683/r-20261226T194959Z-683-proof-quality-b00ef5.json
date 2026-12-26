@@ -1,0 +1,175 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0574046000000001,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 43.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 114249,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 114249,
+    "cache_read_input_tokens": 173143,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 15426,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 15426,
+      "cache_read_input_tokens": 102132,
+      "input_tokens": 2,
+      "output_tokens": 2739,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5438,
+    "output_tokens_details": {
+     "thinking_tokens": 2675
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "954b3f08dba1ed163f1e2aea749cc99b8f64cbd5",
+ "cost_usd": 1.057405,
+ "dedupe_key": "eic/EpsilonEridani|683|d6b00c767aa8d8c9f8b745ae734a526889e9c5b4|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "bf59cfa90b52b60b2876f87743f14f86ad6893922f213258cdffd40fcb6ab31f",
+ "diff_sha256": "bf59cfa90b52b60b2876f87743f14f86ad6893922f213258cdffd40fcb6ab31f",
+ "duration_s": 43.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The goal is `ContinuousOn (fun s => sudakov K s T) (Set.uIcc t T)` and the term never mentions `sudakov`. The replaced proof of `continuousOn_sudakov` had an explicit `unfold sudakov` before the same `.neg.rexp` step, and `hasDerivAt_sudakov` in this file still does.",
+   "file": "EpsilonEridani/QFT/Shower/Sudakov.lean",
+   "fix": "Make the unfolding explicit: `by unfold sudakov; exact (...).neg.rexp`, or `simp only [sudakov]` first.",
+   "issue": "`continuousOn_uIcc_sudakov` is a bare term ending in `.neg.rexp`, whose type is about `Real.exp (-\u222b ...)`, not `sudakov`. It typechecks only by undocumented defeq unfolding of `sudakov`.",
+   "line": 227
+  },
+  {
+   "evidence": "Scale.lean:221-223 contains no `sudakov` rewrite, while `integral_mul_sudakov` in the same file (line 204) does it explicitly with `simp only [sudakov]`.",
+   "file": "EpsilonEridani/QFT/Shower/Emission/Scale.lean",
+   "fix": "Use a tactic proof that introduces the variables, runs `simp only [sudakov]`, then applies `Real.exp_le_exp.2 (neg_le_neg ...)`.",
+   "issue": "`monotoneOn_sudakov_Iic` has the same problem: `Real.exp_le_exp.2 (neg_le_neg ...)` is given directly for `sudakov K s T \u2264 sudakov K s' T`, so the elaborator must unfold `sudakov` (and the beta-redexes of `MonotoneOn`) from another file.",
+   "line": 222
+  },
+  {
+   "evidence": "`(measurable_lastOccurrenceTime T).comp h.measurable` appears at Process.lean:209, 233 and 259, each under the same `have hm` statement.",
+   "file": "EpsilonEridani/QFT/Shower/Emission/Process.lean",
+   "fix": "Add `IsPoissonRandomMeasure.measurable_lastOccurrenceTime (h : IsPoissonRandomMeasure P N \u039b) (T : \u211d) : Measurable fun \u03c9 => (N \u03c9).lastOccurrenceTime T` to `Poisson/LastOccurrenceTime.lean`, and use it at all three sites.",
+   "issue": "The fact `Measurable fun \u03c9 => (N \u03c9).lastOccurrenceTime T` is re-proved verbatim as a local `hm` in three theorems: `comap_map_lastOccurrenceTime`, `measure_lastOccurrenceTime_eq_bot` and `hasLaw_toReal_lastOccurrenceTime`. It holds for any Poisson random measure on the line and is hidden inline.",
+   "line": 208
+  }
+ ],
+ "head_sha": "d6b00c767aa8d8c9f8b745ae734a526889e9c5b4",
+ "merge_base_sha": "954b3f08dba1ed163f1e2aea749cc99b8f64cbd5",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 683,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "4ca76f8f5179580c32f79958c423cebd7b8a96efc52b2a51e37f94c7f7eb1e4b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261226T194959Z-683-proof-quality-b00ef5",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-26T19:49:59Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two new or rewritten proofs close goals about `sudakov` only by silently unfolding its definition, and the measurability of the first emission is proved verbatim three times instead of being a lemma. The other proofs are short and robust.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Shower/Sudakov.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Shower",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Shower/Emission/Scale.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "17de7fd949209e8593c0033d14548598f37ad348e61b52a235f9a4a258da7bd9",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 114249,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 114249,
+  "cache_read_input_tokens": 173143,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 15426,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 15426,
+    "cache_read_input_tokens": 102132,
+    "input_tokens": 2,
+    "output_tokens": 2739,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5438,
+  "output_tokens_details": {
+   "thinking_tokens": 2675
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
