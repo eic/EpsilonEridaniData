@@ -1,0 +1,214 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8139370000000001,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 48.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 82690,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 82690,
+    "cache_read_input_tokens": 182485,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3595,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3595,
+      "cache_read_input_tokens": 82404,
+      "input_tokens": 2,
+      "output_tokens": 1974,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5794,
+    "output_tokens_details": {
+     "thinking_tokens": 1960
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "574e5bece28c501d9c9137c03b895b7a329d2ccf",
+ "cost_usd": 0.813937,
+ "dedupe_key": "eic/EpsilonEridani|667|b27d5cef9406a64c0c979c06154d29d07329c4e6|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "cbf5c59967d1d8c49f25ff7c97b03d791d157f254edbd14daf6497fd8cfcebac",
+ "diff_sha256": "cbf5c59967d1d8c49f25ff7c97b03d791d157f254edbd14daf6497fd8cfcebac",
+ "duration_s": 48.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Grep for `weightedPhotonFlux_(add|mono|sum|smul|congr|const)` in `code/EpsilonEridani` has no hits; only `_def`, `_one`, `_blackDiskSurvival`, `_nonneg`, `_le_photonFlux` and `_sub_photonFlux` exist. Roadmap 7.2 item 1 needs class-tagged fluxes (survival factor times class weight) to sum to the survival-weighted flux of 1.3, which is additivity in `P`.",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/UltraPeripheral.lean",
+   "fix": "Add `weightedPhotonFlux_add` (or a `Finset.sum` version) under `IntegrableOn` hypotheses on the integrands, and `weightedPhotonFlux_mono` for `P \u2264 Q`. Derive `weightedPhotonFlux_le_photonFlux` from the latter.",
+   "issue": "`weightedPhotonFlux` has no additivity or general monotonicity in the weight `P`. A consumer with two weights must unfold to the set integral.",
+   "line": 78
+  },
+  {
+   "evidence": "Grep for `ultraPeripheralCrossSection_(nonneg|one|mono|le)` has no hits. The flux counterparts are at lines 107, 130 and 136, and `integrable_weightedPhotonFlux_mul` (line 328) already supplies the integrability the comparison needs.",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/UltraPeripheral.lean",
+   "fix": "Add `ultraPeripheralCrossSection_one` (equals `equivalentPhotonCrossSection \u03b1 bMin \u03c3T \u03bc`), `ultraPeripheralCrossSection_nonneg` for nonnegative `P` and `\u03c3T`, and `ultraPeripheralCrossSection_le_equivalentPhotonCrossSection` for `0 \u2264 P \u2264 1`.",
+   "issue": "`ultraPeripheralCrossSection` has only `_def`, the black-disk identity and the error bound. The basic facts proved for the flux are not lifted to it: unit weight, nonnegativity, and the bound by the equivalent-photon cross section.",
+   "line": 282
+  },
+  {
+   "evidence": "Its proof uses only `survivalFactor_pos` and `survivalFactor_le_one`. The public `integrableOn_photonFluxImpact_norm_mul` takes a bound `\u2200\u1d50 b, |P b| \u2264 C`, which this lemma discharges for the survival factor (used at lines 246 and 269).",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/UltraPeripheral.lean",
+   "fix": "Move it to `Survival.lean` next to `survivalFactor_le_one` and make it public.",
+   "issue": "`abs_survivalFactor_le_one` is a basic property of `survivalFactor` with no dependence on the flux or cross section, but it is `private` here. Every later integrability argument with the survival factor as a bounded weight must reprove it.",
+   "line": 213
+  },
+  {
+   "evidence": "`Flux/ImpactParameter.lean:265` states `integrableOn_photonFluxImpact_norm` for `b : EuclideanSpace \u211d (Fin 2)`. The private `Space 2` form is used throughout this file (lines 103, 143, 165, 181, 203, 247).",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/UltraPeripheral.lean",
+   "fix": "Make it public, preferably beside `integrableOn_photonFluxImpact_norm` in `Flux/ImpactParameter.lean`.",
+   "issue": "`integrableOn_photonFluxImpact_norm_space`, integrability of the flux over `Space 2`, is `private`. The public version is stated only on `EuclideanSpace \u211d (Fin 2)`, while the overlap, survival factor and weighted flux all live on `Space 2`.",
+   "line": 91
+  },
+  {
+   "evidence": "The statement mentions only `Space 2`, `\u211d`, norms and set integrals, and the proof is `setIntegral_sdiff` plus `ring`. `HaarToSphereExtensions.lean` already hosts the `{x | R < \u2016x\u2016}` integral lemmas (lines 93 and 103).",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/UltraPeripheral.lean",
+   "fix": "State the splitting lemma publicly for a general normed space and measure in `HaarToSphereExtensions.lean`, or drop it and use Mathlib's `setIntegral_sdiff` at the two call sites. Inline `measurableSet_lt_norm` as `measurableSet_lt measurable_const measurable_norm`.",
+   "issue": "`setIntegral_lt_norm_eq_add` splits an integral over `{bMin < \u2016b\u2016}` at radius `R` for any integrable `f`. It is general measure theory with no photoproduction content, yet it is `private` here and specialised to `Space 2`. Its helper `measurableSet_lt_norm` (line 88) has the same problem.",
+   "line": 147
+  }
+ ],
+ "head_sha": "b27d5cef9406a64c0c979c06154d29d07329c4e6",
+ "merge_base_sha": "574e5bece28c501d9c9137c03b895b7a329d2ccf",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 667,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "8120c0976aba7403fa4b21fd5fb43932ce633040dad45e5f2f356718bb7c05e1",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261226T011356Z-667-api-design-71e2af",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-26T01:13:56Z",
+ "submitted_by": "wdconinc",
+ "summary": "`weightedPhotonFlux` and `ultraPeripheralCrossSection` take an arbitrary weight but have no lemmas relating different weights, and the cross section has no unit-weight, sign or comparison lemma. Several reusable results are `private` in `UltraPeripheral.lean` instead of public in their canonical home.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Photoproduction/Survival.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Photoproduction/Flux/ImpactParameter.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/MeasureTheory/Constructions/HaarToSphereExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Photoproduction/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Photoproduction/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Photoproduction/Survival.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory/Integral/Bochner/Set.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Photoproduction/UltraPeripheral.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 12,
+  "trace_truncated": false
+ },
+ "transcript_blob": "6611473fe8a98a0a7a2a3ec675725a4c5815976694cdcdd1d715b389df76764f",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 82690,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 82690,
+  "cache_read_input_tokens": 182485,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3595,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3595,
+    "cache_read_input_tokens": 82404,
+    "input_tokens": 2,
+    "output_tokens": 1974,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5794,
+  "output_tokens_details": {
+   "thinking_tokens": 1960
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
