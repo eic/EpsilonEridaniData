@@ -1,0 +1,236 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.9359294,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 46.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 95155,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 95155,
+    "cache_read_input_tokens": 274847,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4883,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4883,
+      "cache_read_input_tokens": 93581,
+      "input_tokens": 2,
+      "output_tokens": 2262,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5984,
+    "output_tokens_details": {
+     "thinking_tokens": 1445
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "23d0364a9e41324c3380207174c35b537d4f0e40",
+ "cost_usd": 0.935929,
+ "dedupe_key": "eic/EpsilonEridani|689|421a952bef70bcdf883122a8d8aec0a8a9d6b8e0|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "282574abe3a639f313c3a5f6ec045b551efa94c8dd40f20a00f577364582b9f1",
+ "diff_sha256": "282574abe3a639f313c3a5f6ec045b551efa94c8dd40f20a00f577364582b9f1",
+ "duration_s": 46.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Grep for `continuousOn|ContinuousOn` in Analyticity.lean finds no such lemma. Roadmap \u00a74.3 needs a principal-value integral of `Im A`, which requires this regularity.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Complex/UpperHalfPlane/BoundaryValue.lean",
+   "fix": "Make these three public. Add the corollary `IsCutPlaneContinuation.continuousOn : ContinuousOn A (Ioi sR)` in Analyticity.lean.",
+   "issue": "`continuousOn_boundaryValue` (boundary values attained on `[a, b]` are continuous there) is a standalone general result but is `private`. Consumers of `IsCutPlaneContinuation` therefore cannot obtain continuity, or interval integrability, of the amplitude on the cut. The same applies to `continuousOn_extendFrom_upperHalfPlaneSet` (line 69) and `mem_closure_upperHalfPlaneSet` (line 57), whose statements mention only Mathlib notions.",
+   "line": 227
+  },
+  {
+   "evidence": "Mathlib/Topology/ExtendFrom.lean:56: `theorem extendFrom_extends [T2Space Y] (hf : ContinuousOn f A) : \u2200 x \u2208 A, extendFrom A f x = f x`.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Complex/UpperHalfPlane/BoundaryValue.lean",
+   "fix": "Delete it and use `extendFrom_extends hF z hz` at the call sites.",
+   "issue": "The private `extendFrom_eq_self` restates Mathlib's `extendFrom_extends` for the set `upperHalfPlaneSet`.",
+   "line": 63
+  },
+  {
+   "evidence": "Both statements use only `cpow`, `exp` and `\ud835\udcdd[upperHalfPlaneSet]`. Roadmap \u00a74.4 builds the Regge signature factor from exactly this phase and would have to reprove it.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Analyticity.lean",
+   "fix": "Move both to the general `Mathematics/Analysis/Complex/UpperHalfPlane` area as public lemmas, with names that distinguish the across-the-cut phase from the continuous case. Import them here.",
+   "issue": "`tendsto_sub_cpow` (the limit of `(c - z)^\u03b1` from the upper half-plane, with phase `e^{-i\u03c0\u03b1}`) and `tendsto_sub_cpow_of_ne_or_re_pos` (line 439) are pure complex analysis, with no amplitude or cut-plane notion in their statements. They are hidden as `private` in a QFT file.",
+   "line": 412
+  },
+  {
+   "evidence": "The only lemmas in the namespace are `symm`, `add`, `sub` and `forall_eq_mul_iff`. Scaling by a residue or summing two Regge poles (\u00a74.4 and the Layer 4 Examples) currently requires unfolding through `isCrossingRelated_iff`.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Analyticity.lean",
+   "fix": "Rename the signature lemmas, e.g. `add_crossed` and `sub_crossed`. Add the genuine `IsCrossingRelated.add`, `.sub` and `.const_smul` for pairs `(F, Fbar)` and `(G, Gbar)`.",
+   "issue": "`IsCrossingRelated` has no linearity API. `IsCrossingRelated.add` and `.sub` take the closure-lemma names but state something else: the signature of `F \u00b1 Fbar` from a single hypothesis. By contrast, `IsCutPlaneContinuation.add` in the same file is the usual closure lemma for two hypotheses.",
+   "line": 265
+  },
+  {
+   "evidence": "The only results about `IsFixedTAnalytic` are `_iff`, `eqOn_upperHalfPlaneSet`, `tendsto_crossed` and the threshold example. The \u00a74.4 Regge form is a `t`-dependent residue times the power, so it needs scaling by `\u03b2 t`.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Analyticity.lean",
+   "fix": "Add `IsFixedTAnalytic.add`, `.sub` and a scaling lemma by a `t`-dependent factor `\u03b2 : \u211d \u2192 \u2102`. Add `IsCutPlaneContinuation.sub`.",
+   "issue": "`IsFixedTAnalytic`, the named hypothesis that later theorems take as an argument, has no closure lemmas. `IsCutPlaneContinuation` has `add` and `const_smul` but no `sub`, although the negative-signature amplitude `F - Fbar` is introduced in this file.",
+   "line": 351
+  },
+  {
+   "evidence": "The `hbox` proof uses only `upperBoxIntegral_def`, `mul_div_assoc`, `integral_const_mul` and `ring`, and nothing in it is specific to `I`.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Complex/UpperHalfPlane/BoundaryValue.lean",
+   "fix": "Extract a public `upperBoxIntegral_const_mul (c : \u2102) : upperBoxIntegral (fun z \u21a6 c * F z) a b h w = c * upperBoxIntegral F a b h w`, and use it in `eq_integral_re_div_sub_of_tendsto`.",
+   "issue": "The public definition `upperBoxIntegral` has only its `_def` lemma. Its compatibility with scalar multiplication is proved inline as `hbox` (line 278), for the constant `I` only, and is not available to consumers.",
+   "line": 118
+  }
+ ],
+ "head_sha": "421a952bef70bcdf883122a8d8aec0a8a9d6b8e0",
+ "merge_base_sha": "5bbea5655c9dee29f13da304946a7bf1b07e1ec7",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 689,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "b21e3c22783c82880f39d951bc56e4fdbce21e946dfb03d287f6fe3ad5b0cb53",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261226T193210Z-689-api-design-87d2de",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-26T19:32:10Z",
+ "submitted_by": "wdconinc",
+ "summary": "General boundary-value and `cpow` limit lemmas are hidden as `private` although later Layer 4 stages need them. The new predicates and `upperBoxIntegral` also lack the linearity API that the module's 'linear in the amplitude' claim and the Regge residue form require.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Diffraction/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/SpecialFunctions/Pow",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/Complex/UpperHalfPlane/BoundaryValue.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Analyticity.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Topology/ExtendFrom.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 15,
+  "trace_truncated": false
+ },
+ "transcript_blob": "7baca6d195a3a988e71afb54a2a06dc27fa78a1598b95f883015f3de051bea0e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 95155,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 95155,
+  "cache_read_input_tokens": 274847,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4883,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4883,
+    "cache_read_input_tokens": 93581,
+    "input_tokens": 2,
+    "output_tokens": 2262,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5984,
+  "output_tokens_details": {
+   "thinking_tokens": 1445
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
