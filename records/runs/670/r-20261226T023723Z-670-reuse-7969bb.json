@@ -1,0 +1,301 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.9352622000000004,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 82.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 308689,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 308689,
+    "cache_read_input_tokens": 1296091,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 18,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4750,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4750,
+      "cache_read_input_tokens": 307248,
+      "input_tokens": 2,
+      "output_tokens": 2323,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 10323,
+    "output_tokens_details": {
+     "thinking_tokens": 3661
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "574e5bece28c501d9c9137c03b895b7a329d2ccf",
+ "cost_usd": 2.935262,
+ "dedupe_key": "eic/EpsilonEridani|670|b186c11e57857ea1b0ade5520b2b2b9c655b13f7|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "b92300e1a925fcbb5c54b6ee6a7a57049a10dc43151e222a427f48ac08a5ced0",
+ "diff_sha256": "b92300e1a925fcbb5c54b6ee6a7a57049a10dc43151e222a427f48ac08a5ced0",
+ "duration_s": 82.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Tensors/Basic.lean:595-599 (`stabilizer_fixes_pTransverse`) and Completeness.lean:479 both unfold the projection and simp with `map_sub, map_smul, hf.fixes_left, hf.fixes_right`. Orthogonal/Spanning.lean:206 and :212 already state the analogous general lemmas `pairDualLeft_map` and `pairDualRight_map`; Projection.lean has no such lemma.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/HadronicTensor/Basic.lean",
+   "fix": "Add one public lemma to `Mathematics/LinearAlgebra/BilinearForm/Orthogonal/Projection.lean`: for `hf : g.IsOrthogonal f`, `f (g.orthogonalProjectionCompl u v) = g.orthogonalProjectionCompl (f u) (f v)`. Delete the private lemma, and derive the uses in Basic.lean, `fix_z` and `stabilizer_fixes_pTransverse` by rewriting with it and `hf.fixes_left`/`hf.fixes_right`.",
+   "issue": "The private `orthogonalProjectionCompl_map` is a general fact about `g.orthogonalProjectionCompl`, but it is stated only for `IsKinematicStabilizer` and `K.q`. The same computation is therefore repeated for `K.p` in `adaptedFrame` (`fix_z`, Completeness.lean:479), and it already exists as `stabilizer_fixes_pTransverse`.",
+   "line": 208
+  },
+  {
+   "evidence": "TauCeti/LinearAlgebra/BilinearForm/SelfAdjoint.lean:70 and :78 state both lemmas, and the file is publicly imported by the already imported TracelessSelfAdjoint.lean. That file proves `isSelfAdjoint_decompositionSum` (lines 163-168) this way for the same kind of sum.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/HadronicTensor/Completeness.lean",
+   "fix": "Assemble it from `F.symm.isSelfAdjoint_smulRight_add_smulRight a b` for the `a, b` term, and `LinearMap.isAdjointPair_id` with `F.symm.isAdjointPair_smulRight K.p K.p` for the trace term, using `IsAdjointPair.smul` and `IsAdjointPair.sub`.",
+   "issue": "The self-adjointness part of `tracelessProduct_mem` is proved by expanding components, although `tracelessProduct` is a linear combination of endomorphisms that TauCeti already proves self-adjoint.",
+   "line": 202
+  },
+  {
+   "evidence": "Spectators.lean:108-121 proves `g (u - u') (u - u') = 2 * g u u` via `Bilin.apply_sub_self`, shows it is non-zero, and applies `reflection_sub_apply_left` and `reflection_sub_apply_right`. Completeness.lean:292-302 performs the same steps with `e\u2081`, `e\u2082`.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/HadronicTensor/Completeness.lean",
+   "fix": "Extract a lemma in `Tensors/Spectators.lean` giving, for orthogonal `u`, `u'` of equal non-zero norm that are orthogonal to `p` and `q`, that `g.reflection (u - u')` is a stabilizer with `u \u21a6 u'` and `u' \u21a6 u`. Use it in both `exists_quarter_turn` and `exists_swap`, and import `Tensors.Spectators` directly if needed.",
+   "issue": "`exists_swap` repeats the first half of the existing `Tensors.Hadronic.exists_quarter_turn`: for orthogonal `u`, `u'` of equal norm, `u - u'` is non-null and the reflection in it is a kinematic stabilizer exchanging them. It also re-derives the norm of the difference instead of using `Bilin.apply_sub_self`.",
+   "line": 290
+  }
+ ],
+ "head_sha": "b186c11e57857ea1b0ade5520b2b2b9c655b13f7",
+ "merge_base_sha": "574e5bece28c501d9c9137c03b895b7a329d2ccf",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 670,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "09bcd16df10f51ebef561336a6801234f91dd90f2dd0e02c389a2d35979b7c70",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261226T023723Z-670-reuse-7969bb",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-26T02:37:23Z",
+ "submitted_by": "wdconinc",
+ "summary": "The tensor structures, the b\u2081\u2013b\u2084 parametrization and the completeness theorem are new, with no existing counterpart found in EpsilonEridani, Mathlib, Physlib or TauCeti. Three supporting proofs re-derive facts that existing lemmas or one shared lemma should supply.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Spectators.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/Reflection.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/Orthogonal/Spanning.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/SpinDensityMatrix.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/Orthogonal/Projection.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/LinearAlgebra/BilinearForm/TracelessSelfAdjoint.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/LinearAlgebra/BilinearForm/SelfAdjoint.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/SesquilinearForm/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Polarized/Tensor/Uniqueness.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Polarized/PhotonAbsorption.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/TraceExtensions.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/HadronicTensor/Completeness.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Kinematics/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/HadronicTensor",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 33,
+  "trace_truncated": false
+ },
+ "transcript_blob": "05409a8362952ab439abbdc44bf954e9960a32e0d915216d71a444e1791eee27",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 308689,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 308689,
+  "cache_read_input_tokens": 1296091,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 18,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4750,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4750,
+    "cache_read_input_tokens": 307248,
+    "input_tokens": 2,
+    "output_tokens": 2323,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 10323,
+  "output_tokens_details": {
+   "thinking_tokens": 3661
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

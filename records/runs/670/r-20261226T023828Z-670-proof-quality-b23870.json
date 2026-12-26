@@ -1,0 +1,211 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.7148100000000002,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 52.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 188737,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 188737,
+    "cache_read_input_tokens": 389170,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 7668,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 7668,
+      "cache_read_input_tokens": 184378,
+      "input_tokens": 2,
+      "output_tokens": 2385,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6352,
+    "output_tokens_details": {
+     "thinking_tokens": 2326
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "574e5bece28c501d9c9137c03b895b7a329d2ccf",
+ "cost_usd": 1.71481,
+ "dedupe_key": "eic/EpsilonEridani|670|b186c11e57857ea1b0ade5520b2b2b9c655b13f7|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "b92300e1a925fcbb5c54b6ee6a7a57049a10dc43151e222a427f48ac08a5ced0",
+ "diff_sha256": "b92300e1a925fcbb5c54b6ee6a7a57049a10dc43151e222a427f48ac08a5ced0",
+ "duration_s": 52.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The proof body spans lines 560-622. The extension via `\u03c0` is self-contained, and `hS`, `hT`, `hU` (589-591) are pure coefficient algebra independent of `\u03a6`.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/HadronicTensor/Completeness.lean",
+   "fix": "Extract a lemma giving the `exists_components` conclusion directly for `\u03a6 \u2208 tensorPolarizedFamilies g K` (lines 563-572). Extract a second lemma that any `cR cS cT cU` are the `r, s, t, u` coefficients of some `b\u2081 \u2026 b\u2084`. The main proof then only solves for the coefficients and compares components.",
+   "issue": "`exists_eq_fromB1B2B3B4` has a proof of about 63 lines that mixes three separable steps: extending `\u03a6` to `End \u211d V` and extracting `\u03b1 \u03b2 \u03b3 \u03b4`, inverting the change of coefficients, and comparing six components.",
+   "line": 557
+  },
+  {
+   "evidence": "The proof body spans lines 629-686. `hqz` (637-639) and `hqq` (640-641) use only symmetry and the projection. The change of coefficients is worked out by hand here and again at lines 581-591.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/HadronicTensor/Completeness.lean",
+   "fix": "Move `g (P v) v = g (P v) (P v)` for `P = g.orthogonalProjectionCompl u` and symmetric `g` to `Orthogonal/Projection.lean`. Factor the coefficient recovery (lines 683-686) into a small lemma stating that the `r, s, t, u` coefficients determine `b\u2081 \u2026 b\u2084`, paired with the inverse map needed in `exists_eq_fromB1B2B3B4`.",
+   "issue": "`eq_of_fromB1B2B3B4_eq` has a proof of about 58 lines that inlines general projection identities (`hqz`, `hqq`) and the linear recovery of `b\u2082, b\u2083, b\u2084` from the `s, t, u` coefficients.",
+   "line": 625
+  },
+  {
+   "evidence": "The `have hP` blocks at 511-512 and 526-527 are identical. `pTransverse_def` rewrites `pTransverse` to `g.orthogonalProjectionCompl K.q K.p`, so the first follows from the existing simp lemma `orthogonalProjectionCompl_orthogonalProjectionCompl`, without needing `hQ2`.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/HadronicTensor/Completeness.lean",
+   "fix": "State both once as named lemmas: the first beside `pTransverse_def` in `DIS/Tensors/Basic.lean`, the second for symmetric `g`. Use them at all four sites.",
+   "issue": "`g.orthogonalProjectionCompl K.q (pTransverse g K) = pTransverse g K` is proved inline twice (lines 511 and 526). The companion fact that the projection fixes any `e` with `g K.q e = 0` is also proved inline twice (Basic.lean:319 and Completeness.lean:528).",
+   "line": 511
+  },
+  {
+   "evidence": "Spectators.lean:282 has only the `SpectatorPair` version. Its `equalizeNorms_e\u2081` and `equalizeNorms_e\u2082` are simp lemmas, so `simpa` rewrites the statement into square-root form instead of applying it directly.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/HadronicTensor/Completeness.lean",
+   "fix": "Add `SpectatorPlane.equalizeNorms_self_eq` in `DIS/Tensors/Spectators.lean`, proved by rewriting with `equalizeNorms_toSpectatorPair`, and use its `.symm` at both sites.",
+   "issue": "The equal-norm fact for `SpectatorPlane.equalizeNorms` is rebuilt twice (lines 703 and 715) by `by simpa using (hP.toSpectatorPair.equalizeNorms_self_eq hsign).symm`. This closes only because simp unfolds the rescaled `\u221a(\u2026) \u2022 e\u2082` on both sides, so it depends on the simp set.",
+   "line": 703
+  },
+  {
+   "evidence": "The same file rewrites with `LinearMap.domRestrict_apply` explicitly at lines 594-617, so the unfolding at 567 and 635 is neither needed nor commented.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/HadronicTensor/Completeness.lean",
+   "fix": "Go through the named lemmas: rewrite with `LinearMap.comp_apply` and the applied form of `h\u03c0` in `h\u03c0'`, and use `by simpa only [LinearMap.domRestrict_apply] using \u2026` in `hq`.",
+   "issue": "Terms are closed by undocumented definitional unfolding across wrappers. `h\u03c0'` unfolds `(\u03a6 \u2218\u2097 \u03c0) A`, `\u03c0 \u2218\u2097 subtype` and `id` through `congrArg \u03a6 (LinearMap.congr_fun \u2026)`. `hq` (line 635) unfolds `LinearMap.domRestrict` through `congr_fun\u2082 (congr_fun h \u27e8_, _\u27e9)`.",
+   "line": 567
+  },
+  {
+   "evidence": "`mem_tensorPolarizedFamilies_iff` is stated just above at line 195 but is used only in Completeness.lean (560, 583). All four proofs begin `refine \u27e8fun f hf A A' h v w => ?_, fun A v => ?_, \u2026\u27e9`.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/HadronicTensor/Basic.lean",
+   "fix": "Start each with `refine mem_tensorPolarizedFamilies_iff.mpr \u27e8\u2026\u27e9`.",
+   "issue": "The four membership theorems for `r`, `s`, `t`, `u` (lines 230, 242, 254, 267) prove `\u2026 \u2208 tensorPolarizedFamilies g K` with a bare anonymous constructor, which unfolds the submodule carrier definitionally although a membership lemma exists.",
+   "line": 230
+  }
+ ],
+ "head_sha": "b186c11e57857ea1b0ade5520b2b2b9c655b13f7",
+ "merge_base_sha": "574e5bece28c501d9c9137c03b895b7a329d2ccf",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 670,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "47b09ea31e376b93e7254923f412948833045376b92acb5d589df804232743fb",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261226T023828Z-670-proof-quality-b23870",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-26T02:38:28Z",
+ "submitted_by": "wdconinc",
+ "summary": "The two core private proofs in Completeness.lean run past 50 lines with separable steps inline, and several projection and spectator facts are proved repeatedly instead of being lemmas. A few steps also rely on undocumented definitional unfolding where an explicit lemma exists.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/Orthogonal/Projection.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Spectators.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/HadronicTensor/Completeness.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/HadronicTensor",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 10,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d51aaefeb7801fb347a5d3f6ed9e5f43f41a5e9c821ed94805c088d34e157a06",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 188737,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 188737,
+  "cache_read_input_tokens": 389170,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7668,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 7668,
+    "cache_read_input_tokens": 184378,
+    "input_tokens": 2,
+    "output_tokens": 2385,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6352,
+  "output_tokens_details": {
+   "thinking_tokens": 2326
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
