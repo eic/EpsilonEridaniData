@@ -1,0 +1,251 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.5989504,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 61.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 170846,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 170846,
+    "cache_read_input_tokens": 397332,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 8344,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 8344,
+      "cache_read_input_tokens": 165811,
+      "input_tokens": 2,
+      "output_tokens": 2933,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7633,
+    "output_tokens_details": {
+     "thinking_tokens": 1540
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "10f2d1cab9fc65f61f538644b17524c5b7b19a57",
+ "cost_usd": 1.59895,
+ "dedupe_key": "eic/EpsilonEridani|652|48cf30b910fbd87e7ae661aa330ec1ecca5ac1a7|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|4",
+ "diff_blob": "7599a72fb01b5c6df0acee6051c4e525691f76e340243773e86f64a946b7f2b9",
+ "diff_sha256": "7599a72fb01b5c6df0acee6051c4e525691f76e340243773e86f64a946b7f2b9",
+ "duration_s": 61.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "DiscreteSymmetry.lean:108 `theorem isUnit_diracReflection {e : Vector 3} (he : \u27eae, e\u27eb\u2098 \u2260 0) : IsUnit (diracReflection e)`; DiscreteSymmetry.lean:70 `diracReflection_apply : diracReflection e = slash e * \u03b35`.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/Slash.lean",
+   "fix": "Delete it and use `isUnit_diracReflection he`. Its only consumer, `eq_zero_and_eq_zero_of_reflection_parity`, should be stated for `diracReflection e` and moved to `DiscreteSymmetry.lean`, since `Slash.lean` is upstream of that file.",
+   "issue": "`isUnit_diracSlash_mul_gamma5` duplicates the existing `isUnit_diracReflection`: same hypothesis `\u27eae, e\u27eb\u2098 \u2260 0`, same matrix `slash e * \u03b35`.",
+   "line": 227
+  },
+  {
+   "evidence": "DiscreteSymmetry.lean:139 `theorem commute_diracMassShellNumerator_diracReflection {e p : Vector 3} (hep : \u27eae, p\u27eb\u2098 = 0) (m : \u211d) : Commute (diracMassShellNumerator p m) (diracReflection e)`.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/MassShell.lean",
+   "fix": "Delete it. In ChiralEven.lean (lines 56, 57, 70, 71) use `(commute_diracMassShellNumerator_diracReflection hp M).symm`, and the same with `hp'`.",
+   "issue": "`commute_diracSlash_mul_gamma5_diracMassShellNumerator` is the existing `commute_diracMassShellNumerator_diracReflection` with the two sides of `Commute` swapped.",
+   "line": 264
+  },
+  {
+   "evidence": "Reflection.lean:104 `commute_reflectionSpin_gammaMatrix`; DiscreteSymmetry.lean:141-143 `have h : Commute (slash p) (diracReflection e) := by ... exact (commute_reflectionSpin_gammaMatrix hep).symm.map endEquivMatrix`.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/Slash.lean",
+   "fix": "Remove it from `Slash.lean`. Extract the existing inline step in `DiscreteSymmetry.lean` as a lemma `Commute (diracReflection e) (slash v)`, proved by `(commute_reflectionSpin_gammaMatrix h).map endEquivMatrix` after unfolding, and use it both there and in `ChiralEven.lean`.",
+   "issue": "`commute_diracSlash_mul_gamma5_diracSlash` re-proves the matrix image of `commute_reflectionSpin_gammaMatrix`, a step already carried out inline inside `commute_diracMassShellNumerator_diracReflection`.",
+   "line": 249
+  },
+  {
+   "evidence": "DiscreteSymmetry.lean:64 `def diracReflection : Vector 3 \u2192\u2097[\u211d] Matrix (Fin 4) (Fin 4) \u2102`; DiscreteSymmetry.lean:82 `diracReflection_mul_\u03b35 : diracReflection e * \u03b35 = -(\u03b35 * diracReflection e)`. It is already used in GravitationalFormFactors/Spin/Half/Covariance.lean and Existence.lean, and DiscreteSymmetry.lean imports only Dirac-level modules, so there is no import cycle.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/ChiralEven.lean",
+   "fix": "Import `EpsilonEridani.Relativity.Fermions.Dirac.DiscreteSymmetry`, drop the notation, and state all the theorems with `diracReflection e`: `commute_\u2026_vectorGpdSandwich`, the two axial anticommutation lemmas, and the three `mem_range_\u2026_iff_\u2026` criteria. Replace the proof of `hg` with `diracReflection_mul_\u03b35 e` (rewritten with `neg_mul`).",
+   "issue": "The local notation `R[e] := slash e * \u03b35` stands in for the existing definition `diracReflection e`, so every public parity theorem in the file is stated in a parallel form that does not match the `diracReflection` API used for the gravitational form factors. The `have hg` at lines 67-69 also re-proves `diracReflection_mul_\u03b35`.",
+   "line": 42
+  },
+  {
+   "evidence": "Relativity/Causality/TimeLikeExtensions.lean:132 `exists_minkowskiProduct_self_eq_neg_one_forall_minkowskiProduct_eq_zero`; identical use at GPD/TensorDecomposition.lean:118-120 with `![n\u0302, K.pPrime]`. Grep finds no other use of `exists_reflection_normal`.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Kinematics/Basic.lean",
+   "fix": "Delete `exists_reflection_normal`. In `exists_vectorGpdSandwich_add_unscaledAxialGpdSandwich_eq`, obtain `e` from `exists_minkowskiProduct_self_eq_neg_one_forall_minkowskiProduct_eq_zero (by decide) (by rw [K.minkowskiProduct_p_self]; positivity) ![K.normalizedLightConeDirection, K.pPrime]`, swapping arguments with `minkowskiProduct_symm`. This also makes the `hs` step at line 91 immediate from `\u27eae, e\u27eb\u2098 = -1`.",
+   "issue": "`exists_reflection_normal` has one consumer (ChiralEven.lean:90), which assumes `M \u2260 0`. There the existing unit-normal lemma already gives a stronger result, including `\u27eae, e\u27eb\u2098 = -1`, and `TensorDecomposition.lean` already uses it for the same three vectors.",
+   "line": 245
+  },
+  {
+   "evidence": "MassShell.lean:353 `@[simp] theorem trace_diracMassShellNumerator (p : Vector 3) (m : \u211d) : trace (diracMassShellNumerator p m) = 4 * (m : \u2102)`.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/MassShell.lean",
+   "fix": "Move `rank_diracMassShellNumerator` and `finrank_range_mulLeftRight_diracMassShellNumerator` below `trace_diracMassShellNumerator`, then prove `htrace` by `rw [trace_diracMassShellNumerator]; ring`.",
+   "issue": "The `have htrace` in `rank_diracMassShellNumerator` recomputes the numerator trace by unfolding the definition, although the same file already has it as a simp lemma.",
+   "line": 282
+  }
+ ],
+ "head_sha": "48cf30b910fbd87e7ae661aa330ec1ecca5ac1a7",
+ "merge_base_sha": "10f2d1cab9fc65f61f538644b17524c5b7b19a57",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 652,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "9a860f8c0d21bcbca07b1584f3693d1005589ac7eefb4b132a78c78733df1a9d",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 4,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261226T190910Z-652-reuse-abc504",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-26T19:09:10Z",
+ "submitted_by": "wdconinc",
+ "summary": "The PR rebuilds the spin-reflection API that already exists as `diracReflection` in `EpsilonEridani/Relativity/Fermions/Dirac/DiscreteSymmetry.lean`; two new public lemmas are directly replaced by existing ones, and the rest of the parity development bypasses the canonical definition. The existence of the reflection normal and the numerator trace are also re-derived from located lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/Reflection.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/DiscreteSymmetry.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/Spin/Half/Existence.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/Slash.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/MassShell.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Causality/TimeLikeExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/LinearAlgebra/Trace/Idempotent.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/TensorDecomposition.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 18,
+  "trace_truncated": false
+ },
+ "transcript_blob": "74c4309d833904979bbcfaccf21fa33e10ea3c46ce8ea17a5e36b9aab88194e7",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 170846,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 170846,
+  "cache_read_input_tokens": 397332,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8344,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 8344,
+    "cache_read_input_tokens": 165811,
+    "input_tokens": 2,
+    "output_tokens": 2933,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7633,
+  "output_tokens_details": {
+   "thinking_tokens": 1540
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "block"
+}
