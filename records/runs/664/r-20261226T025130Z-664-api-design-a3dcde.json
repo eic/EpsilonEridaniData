@@ -1,0 +1,216 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.4852413999999998,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 55.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 161239,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 161239,
+    "cache_read_input_tokens": 290047,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 23283,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 23283,
+      "cache_read_input_tokens": 141265,
+      "input_tokens": 2,
+      "output_tokens": 2297,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6864,
+    "output_tokens_details": {
+     "thinking_tokens": 2990
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "574e5bece28c501d9c9137c03b895b7a329d2ccf",
+ "cost_usd": 1.485241,
+ "dedupe_key": "eic/EpsilonEridani|664|25ec66e5d5c10196ab02b7187d6e1398c35d8935|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "d5cc587f3e98d994c2a9e3c350a4d12daa49493121c6128ad1b3931bb49b9c03",
+ "diff_sha256": "d5cc587f3e98d994c2a9e3c350a4d12daa49493121c6128ad1b3931bb49b9c03",
+ "duration_s": 55.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Grepping `golecBiernatWusthoffProfile` shows only `_def`, `_apply_zero`, `_zero`, `_nonneg`, `_pos` and `differentiable_`. The amplitude has `@[simp] one_sub_golecBiernatWusthoff` (line 326), and its `le_one` proof (lines 357-358) still rewrites to the raw exponential.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/Amplitude.lean",
+   "fix": "Add `golecBiernatWusthoffProfile_le_one (Qs) {s} (hs : 0 \u2264 s)` (or without `hs`, since it holds for all `s`) and `@[simp] one_sub_golecBiernatWusthoffProfile : 1 - golecBiernatWusthoffProfile Qs s = Real.exp (-(Qs ^ 2 / 4 * s))`. Then use them in `isAdmissible_golecBiernatWusthoff` and `one_sub_golecBiernatWusthoff`.",
+   "issue": "`golecBiernatWusthoffProfile` has the lower bound (`_nonneg`, `_pos`) but neither the upper half of the unitarity bound nor the S-matrix restatement. A profile-level consumer must unfold to the exponential to get `N \u2264 1`.",
+   "line": 290
+  },
+  {
+   "evidence": "MellinTransform.lean lines 175-176 and 211-212 compose this lemma by hand to get continuity and differentiability of the cast profile. The repo already tags such lemmas, e.g. `contDiffAt_bfklChi` in Evolution/CharacteristicFunction.lean:113.",
+   "file": "EpsilonEridani/QFT/SmallX/Dipole/Amplitude.lean",
+   "fix": "Tag it `@[fun_prop]`, and add a `@[fun_prop]` `continuous_golecBiernatWusthoffProfile`.",
+   "issue": "`differentiable_golecBiernatWusthoffProfile` is the regularity lemma for a definition with an unexposed body, but it is not tagged `@[fun_prop]`. Downstream `fun_prop` calls cannot see through the profile.",
+   "line": 302
+  },
+  {
+   "evidence": "Mathlib carries both `@[simp] integral_zero` (`\u222b _, 0`) and `@[simp] integral_zero'` (`integral \u03bc (0 : \u03b1 \u2192 G)`) for this reason (Bochner/Basic.lean:220-227). `N \u2261 0` is a named roadmap example in Layer 2.",
+   "file": "EpsilonEridani/QFT/SmallX/Evolution/MellinTransform.lean",
+   "fix": "Provide the pointwise simp forms `bfklMellin (fun _ \u21a6 0) \u03b3 = 0` and `bfklMellin (fun t \u21a6 -f t) \u03b3 = -bfklMellin f \u03b3`, keeping the Pi forms only as primed companions if they are needed.",
+   "issue": "The `@[simp]` lemmas `bfklMellin_zero` (line 74) and `bfklMellin_neg` (line 78) are stated only for the Pi forms `0` and `-f`. Every profile in this file is a lambda `fun t \u21a6 \u2026`, as are `bfklMellin_add` and `bfklMellin_const_mul`. At `Qs = 0`, simp reduces the GBW coefficient to `bfklMellin (fun _ \u21a6 0) \u03b3`, which does not syntactically match `bfklMellin_zero`.",
+   "line": 74
+  },
+  {
+   "evidence": "Grepping `truncatedBfklMellinInv` finds only the definition, `_def` and the three `tendsto_` theorems. Mathlib's `hasMellin_sub` is at MellinTransform.lean:170. The PR description says the next step applies this inverse to evolved spectral data.",
+   "file": "EpsilonEridani/QFT/SmallX/Evolution/MellinTransform.lean",
+   "fix": "Add `truncatedBfklMellinInv_const_mul`, `truncatedBfklMellinInv_add` (with interval-integrability hypotheses on the two integrands) and a zero lemma. Also add `bfklMellin_sub` from `hasMellin_sub`.",
+   "issue": "`truncatedBfklMellinInv` has only its `_def` lemma and no interaction with addition or scalars, while the analysis side has linearity lemmas. `bfklMellin` itself has add, neg and const_mul but no subtraction lemma. Consumers must unfold the contour integral for any algebra on spectral data.",
+   "line": 88
+  }
+ ],
+ "head_sha": "25ec66e5d5c10196ab02b7187d6e1398c35d8935",
+ "merge_base_sha": "574e5bece28c501d9c9137c03b895b7a329d2ccf",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 664,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "5ba7cba04d928a3201a068d6e52132609771ca0b945268b60ab76bac870866be",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261226T025130Z-664-api-design-a3dcde",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-26T02:51:30Z",
+ "submitted_by": "wdconinc",
+ "summary": "Bodies are hidden and the definitions have unfolding lemmas, but the characteristic API of the new profile, transform and truncated inverse is incomplete. Some automation annotations are missing or stated in a form that does not match how the file writes its profiles.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/SmallXAndSaturation/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/MellinTransform.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/MellinTransform",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Evolution/CharacteristicFunction.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/SmallXAndSaturation/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Convolution/Mellin.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Dipole/Amplitude.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/MellinTransform/Dini.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 14,
+  "trace_truncated": false
+ },
+ "transcript_blob": "1a4ebf4a00c6c0aaef1fe8b298f6f5e4c565ad95125c3cb472af44cf52f78a18",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 161239,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 161239,
+  "cache_read_input_tokens": 290047,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 23283,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 23283,
+    "cache_read_input_tokens": 141265,
+    "input_tokens": 2,
+    "output_tokens": 2297,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6864,
+  "output_tokens_details": {
+   "thinking_tokens": 2990
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
