@@ -1,0 +1,239 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.388654,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 58.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 146867,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 146867,
+    "cache_read_input_tokens": 321890,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 12954,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 12954,
+      "cache_read_input_tokens": 137222,
+      "input_tokens": 2,
+      "output_tokens": 2022,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7465,
+    "output_tokens_details": {
+     "thinking_tokens": 3100
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "7fde3c805ef2edccbcfe068ffb167fc1bd6edb05",
+ "cost_usd": 1.388654,
+ "dedupe_key": "eic/EpsilonEridani|698|1b7ce63823988464a7358a20b144651fd7e011eb|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "2b8183c29cb2b01e673caba53803f0aadd4e4689d5a6bad92f49ceb924c464f2",
+ "diff_sha256": "2b8183c29cb2b01e673caba53803f0aadd4e4689d5a6bad92f49ceb924c464f2",
+ "duration_s": 58.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Line 122 is `@[expose] public section`; the file already uses `@[no_expose]` at line 797 for `transverseIsometryMatrix`. The only uses outside this file, in `SpectatorModel.lean`, go through `minusForm_apply` and `transverseForm_apply`.",
+   "file": "EpsilonEridani/Relativity/Tensors/RealTensor/Vector/LightFront.lean",
+   "fix": "Mark both definitions `@[no_expose]`; the `(rfl)` apply lemmas in the same module already characterize them.",
+   "issue": "`minusForm` (line 538) and `transverseForm` (line 545) sit in an `@[expose] public section`, so their composite `LinearMap.fst \u2218\u2097 snd \u2218\u2097 lightFrontEquiv` bodies become public although no consumer needs to unfold them.",
+   "line": 538
+  },
+  {
+   "evidence": "Grep for `plusForm` in `EpsilonEridani` has no hits, while `plusComponent_{add,smul,zero,neg,sub,ofLightFront}` each have a `minusComponent` twin in this file.",
+   "file": "EpsilonEridani/Relativity/Tensors/RealTensor/Vector/LightFront.lean",
+   "fix": "Add `plusForm : Module.Dual \u211d (Lorentz.Vector 3)` with `@[simp] plusForm_apply : plusForm p = plusComponent p`, next to `minusForm`.",
+   "issue": "The minus and transverse components get linear forms but the plus component does not, although this file develops `plusComponent` and `minusComponent` in parallel. A user of `GaugeLink.ofSeparable` with a plus-direction profile has no matching form.",
+   "line": 538
+  },
+  {
+   "evidence": "`GTMD/Correlator/Basic.lean:318` already exposes the sibling instance `(volume : Measure (\u211d \u00d7 Transverse)).IsNegInvariant` publicly, because the general instance is not found automatically for this product.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Correlator/SpectatorModel.lean",
+   "fix": "Move it, public and named (e.g. `instIsAddHaarMeasureVolumeProdTransverse`), to `GTMD/Correlator/Basic.lean` beside `instIsNegInvariantVolumeProdTransverse`, and delete the private copy.",
+   "issue": "The `IsAddHaarMeasure` instance for `volume` on `\u211d \u00d7 Transverse` is `private` in a model file. It mentions only upstream types and is general light-front infrastructure, so other modules integrating over null-plane separations must redeclare it.",
+   "line": 149
+  },
+  {
+   "evidence": "The only public lemmas about `translate` itself are `coeFn_translate` and `translate_packet`; its body is unexposed. `translate_packet` rewrites `translate c (packet a e)` to the simpler `packet (a + c) e` and cannot loop.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Correlator/SpectatorModel.lean",
+   "fix": "Add `@[simp] translate_zero : translate 0 f = f` and `translate_translate : translate c (translate c' f) = translate (c' + c) f`, and tag `translate_packet` `@[simp]`.",
+   "issue": "`translate` is the public translation action on `SpectatorSpace`, but its defining group laws are missing, so a consumer must return to a.e. representatives to compose translations. Its normal-form lemma `translate_packet` is also not `@[simp]`.",
+   "line": 212
+  },
+  {
+   "evidence": "Grep for `toMatrix_gammaMatrix_ofLightFront` finds the `_zero` name only in this docstring line; the declaration is at line 1129 with parameters `(a b : \u211d) (t : EuclideanSpace \u211d (Fin 2))`.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/LightConeProjectors.lean",
+   "fix": "Change the entry to `Fermion.Dirac.toMatrix_gammaMatrix_ofLightFront`: the chiral matrix of `\u03b3 \u00b7 z` in terms of the light-front components of `z`.",
+   "issue": "The \"Main statements\" list advertises `Fermion.Dirac.toMatrix_gammaMatrix_ofLightFront_zero`, for `z\u207a = 0`. No such declaration exists; the theorem added is `toMatrix_gammaMatrix_ofLightFront`, for arbitrary `z\u207a = a`.",
+   "line": 61
+  }
+ ],
+ "head_sha": "1b7ce63823988464a7358a20b144651fd7e011eb",
+ "merge_base_sha": "7fde3c805ef2edccbcfe068ffb167fc1bd6edb05",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 698,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "2aab81d49e16aca6dee9ae84808f9527d05b03a716b9da1e4021252120845dc3",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261227T045931Z-698-api-design-92b021",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-27T04:59:31Z",
+ "submitted_by": "wdconinc",
+ "summary": "The three hypotheses and main theorems are exposed with usable API, but two new definitions leak their bodies, a general measure instance is hidden as `private`, and `translate` lacks its group laws. One advertised main statement does not exist under the documented name.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/TMD",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/LightFront.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Function/Lp/Multiplication/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/LightFront.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/TransverseMomentumDistributions/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 17,
+  "trace_truncated": false
+ },
+ "transcript_blob": "759d953200fb83cc569ca7adb71c92b6c41c03150f3f06d439ee5f81ef332368",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 146867,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 146867,
+  "cache_read_input_tokens": 321890,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12954,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 12954,
+    "cache_read_input_tokens": 137222,
+    "input_tokens": 2,
+    "output_tokens": 2022,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7465,
+  "output_tokens_details": {
+   "thinking_tokens": 3100
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
