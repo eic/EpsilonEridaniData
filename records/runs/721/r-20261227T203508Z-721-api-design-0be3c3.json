@@ -1,0 +1,229 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6040864,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 49.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 57716,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 57716,
+    "cache_read_input_tokens": 95992,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 10591,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 10591,
+      "cache_read_input_tokens": 50434,
+      "input_tokens": 2,
+      "output_tokens": 1920,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6156,
+    "output_tokens_details": {
+     "thinking_tokens": 1933
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ca2adf7487e38107d856bc09e7f0a19686065b7a",
+ "cost_usd": 0.604086,
+ "dedupe_key": "eic/EpsilonEridani|721|bafc714336233c73443050da9dcf77282ac1a3bc|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "3d371be45c511b44e822a20f839d960c698bf00b497d7dabe5ee4974ae9e1853",
+ "diff_sha256": "3d371be45c511b44e822a20f839d960c698bf00b497d7dabe5ee4974ae9e1853",
+ "duration_s": 49.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "All five statements mention only `Matrix`, `trace`, `transpose`, `algebraMap` and `\u2022`, and no proof uses `ColorChannel`, `colorConj` or `GaugeLink`. Mathlib's `Matrix.transpose_mul` (Data/Matrix/Mul.lean:1236) and `Matrix.trace_mul_comm` (LinearAlgebra/Matrix/Trace.lean:171) need `CommMagma`, so they do not cover scalar matrices acting on operator-valued ones.",
+   "file": "EpsilonEridani/Particles/Parton/HigherTwist/ThreeGluon/Trilocal.lean",
+   "fix": "Move these to a public matrix module, e.g. under `EpsilonEridani/Mathematics/LinearAlgebra/Matrix/`, stated over a general commutative semiring and algebra, and import it here.",
+   "issue": "General matrix infrastructure is hidden as `private`: `transpose_scalar_mul` (96), `transpose_mul_scalar` (101), `trace_scalar_mul` (106), `trace_mul_mul_smulEntries` (58, including its inner `mul_entries`) and `trace_transpose_mul_mul` (78).",
+   "line": 96
+  },
+  {
+   "evidence": "The only public `colorConj` lemmas are `colorConj_def`, `colorConj_one`, `colorConj_mul` and `ColorChannel.contract_colorConj`. The sibling `GTMD/Correlator/Gluon/Basic.lean` uses the bundled `Unitary.conjStarAlgAut`, which carries these laws.",
+   "file": "EpsilonEridani/Particles/Parton/HigherTwist/ThreeGluon/Trilocal.lean",
+   "fix": "Make the three laws public, with `@[simp]` on `trace_colorConj`, and add `colorConj_zero`, `colorConj_add` and `colorConj_smul`. Alternatively, bundle it as a monoid hom `(Matrix \u03b9 \u03b9 \u2102)\u02e3 \u2192* (Matrix \u03b9 \u03b9 A \u2243\u2090[\u2102] Matrix \u03b9 \u03b9 A)`, which supplies the algebraic laws.",
+   "issue": "Public `colorConj` has an incomplete characteristic API. Its product, trace and transpose laws are `private` (`colorConj_mul_matrix` 132, `trace_colorConj` 138, `transpose_colorConj` 143), and there are no zero, add or smul laws. Consumers must unfold via `colorConj_def` to use it on any other colour contraction.",
+   "line": 114
+  },
+  {
+   "evidence": "The quark-gluon-quark counterpart has `quarkGluonQuarkTrilocal_add_fieldStrength` (QuarkGluonQuark/Basic.lean:189) and `quarkGluonQuarkTrilocal_smul_fieldStrength` (199), both `@[simp]`. The latter is used downstream in EquationOfMotion.lean:264 and SpaceTimeReflection.lean:161.",
+   "file": "EpsilonEridani/Particles/Parton/HigherTwist/ThreeGluon/Trilocal.lean",
+   "fix": "Add zero/add/smul lemmas for each slot of `contract` and of `trilocal`, tagged `@[simp]` as in the sibling file, or provide `contract` as a trilinear map.",
+   "issue": "Neither `ColorChannel.contract` (43) nor `trilocal` (162) has zero, additivity or scalar lemmas in its matrix/field-strength arguments. The momentum-space matrix elements and transverse tensor expansion that the PR names as next steps need this linearity, and would have to unfold both definitions.",
+   "line": 162
+  },
+  {
+   "evidence": "The parallel lemmas are `@[simp]`: `quarkGluonQuarkTrilocal_gaugeLink_smul` (QuarkGluonQuark/Basic.lean:288-289) and `gluonBilocal_gaugeLink_smul` (GTMD/Correlator/Gluon/Basic.lean:159-160).",
+   "file": "EpsilonEridani/Particles/Parton/HigherTwist/ThreeGluon/Trilocal.lean",
+   "fix": "Tag both `@[simp]`.",
+   "issue": "The invariance lemmas `trilocal_gaugeLink_smul` (174) and `ColorChannel.contract_colorConj` (151) lack `@[simp]`, although each rewrites a gauge-transformed expression to its strictly simpler normal form.",
+   "line": 174
+  }
+ ],
+ "head_sha": "bafc714336233c73443050da9dcf77282ac1a3bc",
+ "merge_base_sha": "ca2adf7487e38107d856bc09e7f0a19686065b7a",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 721,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "3766c2d11d4570144f8704ef30addcb6116204deb6c1da9aaefc48d2ba794d89",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261227T203508Z-721-api-design-0be3c3",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-27T20:35:08Z",
+ "submitted_by": "wdconinc",
+ "summary": "General matrix lemmas and the core algebra of `colorConj` are hidden as `private`, and `contract`/`trilocal` have no linearity API for the momentum-space stage. The gauge-invariance normal forms also lack `@[simp]`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/TMD/GaugeLink/FieldStrength.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/HigherTwist/ThreeGluon/Classification.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/MultiPartonCorrelations/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/HigherTwist/QuarkGluonQuark/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/GroupTheory/GroupAction/ConjAct.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/HigherTwist/ThreeGluon/Trilocal.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/Matrix",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 3,
+   "Grep": 10,
+   "Read": 3
+  },
+  "total_calls": 16,
+  "trace_truncated": false
+ },
+ "transcript_blob": "170686dad0523e17f47c666c767d73fe8e1738ce495fe56e1ea25d9636f86483",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 57716,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 57716,
+  "cache_read_input_tokens": 95992,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10591,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 10591,
+    "cache_read_input_tokens": 50434,
+    "input_tokens": 2,
+    "output_tokens": 1920,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6156,
+  "output_tokens_details": {
+   "thinking_tokens": 1933
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
