@@ -1,0 +1,245 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7508062,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 40.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 75081,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 75081,
+    "cache_read_input_tokens": 228051,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2608,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2608,
+      "cache_read_input_tokens": 75782,
+      "input_tokens": 2,
+      "output_tokens": 1937,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5225,
+    "output_tokens_details": {
+     "thinking_tokens": 1173
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "8733b395a99f553ca7ddca67ca9a707408dcd97f",
+ "cost_usd": 0.750806,
+ "dedupe_key": "eic/EpsilonEridani|717|9de2e36c51881a7d4eff9a4716777057a8787449|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "4e84d670014a014d3df8943da0332f870bdcecd7fbae0f71ff4149396aa7a76f",
+ "diff_sha256": "4e84d670014a014d3df8943da0332f870bdcecd7fbae0f71ff4149396aa7a76f",
+ "duration_s": 40.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The module docstring states the fact (\"A radius of at least `\u03c0` puts every particle in every cone\"). Grep for `cone_eq_self|filter_eq_self` under `QFT/Jets` finds no cone lemma, only line 225 and the hemisphere analogues at `Hemisphere.lean:174` and `:180`.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Cone/Existence.lean",
+   "fix": "Add a public `theorem cone_eq_self_of_pi_le (hR : Real.pi \u2264 R) (n : V) (s : Multiset V) : F.cone R n s = s` to `Cone/Basic.lean`, tagged `@[simp]` like the neighbouring conditional `cone_*` lemmas, and use it here.",
+   "issue": "`F.cone R n s = s` for `\u03c0 \u2264 R` is a characteristic lemma of `cone`, but it exists only as a local `have hcone` proved by unfolding `cone_def`. Consumers of large-radius cones must reprove it.",
+   "line": 223
+  },
+  {
+   "evidence": "The same `rw [spatialNorm_def, Real.sq_sqrt ...]` proof appears at `Existence.lean:65-66`, `Frame/Basic.lean:441-442`, `Frame/Basic.lean:443-444` and `Frame/Recombination.lean:254-255`. Grep for `spatialNorm_sq` returns nothing.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Cone/Existence.lean",
+   "fix": "Add a public `theorem spatialNorm_sq {p : V} (hp : g (F.spatialPart p) (F.spatialPart p) \u2264 0) : F.spatialNorm p ^ 2 = -g (F.spatialPart p) (F.spatialPart p)` to `Frame/Basic.lean`, and replace all four inline copies.",
+   "issue": "`spatialNorm` has no squared-form lemma, so `sum_coneWeight_self` unfolds `spatialNorm_def` and `Real.sq_sqrt` to get `|p_s|\u00b2 = -g p_s p_s`. This is the fourth inline proof of the same fact.",
+   "line": 65
+  },
+  {
+   "evidence": "`Multiset.le_sum_of_subadditive F.spatialNorm (by simp) (F.spatialNorm_add_le hg hs)` occurs both here and at `Algorithm/MomentumDefect.lean:134`. Mathlib's counterpart is the public `norm_multiset_sum_le`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Basic.lean",
+   "fix": "Add a public `theorem spatialNorm_sum_le (hg) (hs) (s : Multiset V) : F.spatialNorm s.sum \u2264 (s.map F.spatialNorm).sum` after `spatialNorm_add_le`. Derive this lemma from it and use it in `MomentumDefect.lean`.",
+   "issue": "The new lemma proves the multiset triangle inequality `|(\u2211 p)_s| \u2264 \u2211 |p_s|` inline and exports only its nonvanishing corollary. The reusable bound stays hidden and is already reproved elsewhere.",
+   "line": 458
+  },
+  {
+   "evidence": "Lines 72-77 split on `F.spatialNorm p = 0` and unfold `cosAngle_def`; nothing in that argument depends on cones beyond the `cos R` term. Grep for `cosAngle ... * F.spatialNorm` finds no existing lemma. Mathlib exports the analogue `cos_angle_mul_norm_mul_norm` (`Geometry/Euclidean/Angle/Unoriented/Basic.lean:164`).",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Cone/Existence.lean",
+   "fix": "Add a public `theorem cosAngle_mul_spatialNorm_mul_spatialNorm (hg) (hs) (a b : V) : F.cosAngle a b * (F.spatialNorm a * F.spatialNorm b) = -g (F.spatialPart a) (F.spatialPart b)` to `Frame/Basic.lean` after `abs_apply_spatialPart_le`. `coneWeight_eq` then follows by `ring`-style algebra without the case split or the `hn` hypothesis.",
+   "issue": "The private `coneWeight_eq` hides the general identity `cosAngle a b * (|a_s| * |b_s|) = -g a_s b_s`, including the degenerate zero-norm case via Cauchy\u2013Schwarz. `cosAngle` has no such product-form lemma, so its division has to be unfolded here.",
+   "line": 70
+  }
+ ],
+ "head_sha": "9de2e36c51881a7d4eff9a4716777057a8787449",
+ "merge_base_sha": "7e911c811e6104811f97892f6c9539c9671be448",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 717,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "998266797e5479e7b58a63cc1eec15ad0249a8d2829131923439876aaf744b6b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "32d4ae472712d86e7d916238cd4edc5a690f0400",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261227T182437Z-717-api-design-b35ba4",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-27T18:24:37Z",
+ "submitted_by": "wdconinc",
+ "summary": "The three existence theorems are the right surface, no compatibility layer remains, and the score/weight helpers are correctly private. Four general facts about `cone`, `spatialNorm` and `cosAngle` are proved inline or inside private lemmas and should be public lemmas in their home files.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/Cone/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/JetsAndEventShapes/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Recombination.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 8,
+   "Read": 4
+  },
+  "mcp_servers": {
+   "claude.ai Asana": "needs-auth",
+   "claude.ai Atlassian": "needs-auth",
+   "claude.ai Box": "needs-auth",
+   "claude.ai Canva": "needs-auth",
+   "claude.ai ChEMBL": "needs-auth",
+   "claude.ai Claude Data": "pending",
+   "claude.ai Claude Docs": "pending",
+   "claude.ai Clinical Trials": "needs-auth",
+   "claude.ai Figma": "needs-auth",
+   "claude.ai Gmail": "needs-auth",
+   "claude.ai Google Calendar": "needs-auth",
+   "claude.ai Google Docs": "needs-auth",
+   "claude.ai Google Drive": "needs-auth",
+   "claude.ai Google Sheets": "needs-auth",
+   "claude.ai Google Slides": "needs-auth",
+   "claude.ai HubSpot": "needs-auth",
+   "claude.ai Intercom": "needs-auth",
+   "claude.ai Linear": "needs-auth",
+   "claude.ai Meetings": "pending",
+   "claude.ai Mermaid Chart": "needs-auth",
+   "claude.ai Notion": "needs-auth",
+   "claude.ai PubMed": "needs-auth",
+   "claude.ai Slack": "needs-auth",
+   "claude.ai TeamComms": "needs-auth",
+   "claude.ai bioRxiv": "needs-auth",
+   "claude.ai monday.com": "needs-auth"
+  },
+  "total_calls": 13,
+  "trace_truncated": false
+ },
+ "transcript_blob": "82ea18a07868164899b8b1885b78f2f69f8322f4b614db1cecb170e9b0aa5966",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 75081,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 75081,
+  "cache_read_input_tokens": 228051,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2608,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2608,
+    "cache_read_input_tokens": 75782,
+    "input_tokens": 2,
+    "output_tokens": 1937,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5225,
+  "output_tokens_details": {
+   "thinking_tokens": 1173
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
