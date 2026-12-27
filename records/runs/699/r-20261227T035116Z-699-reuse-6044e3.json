@@ -1,0 +1,239 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.7149024000000002,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 71.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 180542,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 180542,
+    "cache_read_input_tokens": 605792,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2617,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2617,
+      "cache_read_input_tokens": 181234,
+      "input_tokens": 2,
+      "output_tokens": 2442,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7468,
+    "output_tokens_details": {
+     "thinking_tokens": 2534
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "8fbe8279630d4b3b1a24ae254d962d02ded46a8c",
+ "cost_usd": 1.714902,
+ "dedupe_key": "eic/EpsilonEridani|699|f31d48ef665a55aeb4abee9de7486600d37ec75d|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "0aee332e6aa0d32b1e20b101dfc23ab0224ac56c0d6f1a0976dbe1c52327268f",
+ "diff_sha256": "0aee332e6aa0d32b1e20b101dfc23ab0224ac56c0d6f1a0976dbe1c52327268f",
+ "duration_s": 71.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`Relativity/Tensors/RealTensor/Vector/MinkowskiProductExtensions.lean:504` states `\u27ealineMap p q t, lineMap p q t\u27eb\u2098 = (1 - t) ^ 2 * \u27eap, p\u27eb\u2098 + 2 * t * (1 - t) * \u27eap, q\u27eb\u2098 + t ^ 2 * \u27eaq, q\u27eb\u2098` with essentially the same proof. It is already used at `AngularAverage.lean:108` and is in scope through the public imports NullCoefficient \u2192 Interference \u2192 MinkowskiProductExtensions.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/Vertex/ChargedLine.lean",
+   "fix": "Replace the proof with `by rw [interpolatedMassSq_def, minkowskiProduct_lineMap_self]`.",
+   "issue": "The proof of `interpolatedMassSq_eq` re-derives the existing `EpsilonEridani.minkowskiProduct_lineMap_self`, which has the same right-hand side.",
+   "line": 88
+  },
+  {
+   "evidence": "The bodies match after substituting `A`: compare Triangle.lean:134-136, 143-144 and 184-186 with `onShellTriangleIntegral_def`, `onShellTriangleLogCoefficient_def` and `onShellTriangleFinitePart_def`. The missing bridge is rebuilt by unfolding both sides at Triangle.lean:198-200, ChargedLine.lean:228 and ChargedLine.lean:285-289. A grep for `intervalIntegrable_inv_vertexParameterMassSq` finds only its declaration.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/Vertex/Triangle.lean",
+   "fix": "Define the three `vertexTriangle*` quantities as the `onShellTriangle*` ones applied to `vertexParameterMassSq m Q2`, or drop them for the general ones, and import OnShellTriangle publicly. Then `tendsto_vertexTriangleIntegral_sub_log` is a direct instance, the `_zero_transfer` lemmas follow from the `_const` lemmas, and the ad hoc conversions disappear. Also delete `intervalIntegrable_inv_vertexParameterMassSq` (line 65), which has no remaining use.",
+   "issue": "`vertexTriangleIntegral` (130), `vertexTriangleLogCoefficient` (140) and `vertexTriangleFinitePart` (180) are now copies of `onShellTriangleIntegral`, `onShellTriangleLogCoefficient` and `onShellTriangleFinitePart` at `A = vertexParameterMassSq m Q2`. They still have separate raw-integral bodies and no named bridge, so the two APIs run in parallel.",
+   "line": 130
+  },
+  {
+   "evidence": "FormFactors.lean:373-389 has the same steps (`hlim := (hd.add hs).add_const \u2026`, `hlim.congr'`, `rw [Real.log_div \u2026, Real.log_inv]`, `ring`). Both soft-real inputs are `tendsto_softRadialIntegral_sub_log` (Radial.lean:290) times a constant: see SoftEmission/Basic.lean:375-377 and Interference.lean:340-341.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/Vertex/ChargedLine.lean",
+   "fix": "State the lemma once in `SoftEmission/Radial.lean` for a general angular average `A` with `LipschitzOnWith K A (Icc 0 1)`: if `V lam + c * A 1 * log lam\u207b\u00b9 \u2192 F`, then `V lam + c * softRadialIntegral A lam \u03c9\u2080 \u2192 F + c * (softRadialRemainder A + A 1 * log \u03c9\u2080)`. Derive both the eikonal lemma and the FormFactors theorem from it.",
+   "issue": "`tendsto_add_eikonalSoftRealContraction_of_tendsto_add_log` repeats the argument already inlined in `tendsto_two_mul_vertexDiracCorrection_add_chargedLineSoftRelativeCorrection`. Both add the virtual and soft-real limits, add the `log \u03c9\u2080` constant, then rewrite with `Real.log_div` and `Real.log_inv` and close with `ring`.",
+   "line": 238
+  }
+ ],
+ "head_sha": "f31d48ef665a55aeb4abee9de7486600d37ec75d",
+ "merge_base_sha": "8fbe8279630d4b3b1a24ae254d962d02ded46a8c",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 699,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "11210e436debed01065e1fc7f2a72cf4f90886892167ad9b9283f99fa8c3ea9c",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261227T035116Z-699-reuse-6044e3",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-27T03:51:16Z",
+ "submitted_by": "wdconinc",
+ "summary": "The general triangle asymptotics and the charged-line cancellation are new, and I found no existing declaration that replaces them. However, one proof re-derives an existing lemma, the equal-mass triangle definitions now duplicate the new general ones, and the virtual-plus-real limit argument exists twice.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/Vertex/Triangle.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/NullCoefficient.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/Vertex/FormFactors.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Interference.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/MinkowskiProductExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/AngularAverage.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/RelativeSpeed.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Radial.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Hadron/GravitationalFormFactors/Kinematics.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive/Kinematics/TargetLike.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 20,
+  "trace_truncated": false
+ },
+ "transcript_blob": "eed9528683ab809c4a911fdebf35773eeec43ca4fe14f45ee341560dc593ea7d",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 180542,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 180542,
+  "cache_read_input_tokens": 605792,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2617,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2617,
+    "cache_read_input_tokens": 181234,
+    "input_tokens": 2,
+    "output_tokens": 2442,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7468,
+  "output_tokens_details": {
+   "thinking_tokens": 2534
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
