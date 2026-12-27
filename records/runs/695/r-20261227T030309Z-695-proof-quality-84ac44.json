@@ -1,0 +1,220 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2949588,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 55.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 136247,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 136247,
+    "cache_read_input_tokens": 371314,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1849,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1849,
+      "cache_read_input_tokens": 137707,
+      "input_tokens": 2,
+      "output_tokens": 1502,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6534,
+    "output_tokens_details": {
+     "thinking_tokens": 2610
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "c3c22635b0807008d3ae213648d002252f1f1e69",
+ "cost_usd": 1.294959,
+ "dedupe_key": "eic/EpsilonEridani|695|396ae3aa719325822b0c678743020250ad5e5cd2|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "386b0df14dd9b07fafa33ba8987ec3bac00f45e04033498d1f97da2cf507bfdc",
+ "diff_sha256": "386b0df14dd9b07fafa33ba8987ec3bac00f45e04033498d1f97da2cf507bfdc",
+ "duration_s": 55.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Physlib `Vector/Basic.lean:154` declares `instance innerProductSpace (d : \u2115) : InnerProductSpace \u211d (Vector d)`. Lines 102-106 install a second structure through `letI`, and line 116 crosses from it to `Core.inner` by type ascription alone. None of this is documented in the proof.",
+   "file": "EpsilonEridani/Particles/Fragmentation/TransverseReduction.lean",
+   "fix": "Prove a separate lemma that the `ofCore` inner product on `L.transverse` equals `-\u27eax, y\u27eb\u2098`, and rewrite with it here. At minimum, comment that the `letI`s deliberately override the inherited Euclidean structure and that `h` holds by unfolding `InnerProductSpace.ofCore`.",
+   "issue": "`have h : (minkowskiTransverseInnerProductCore L).inner (e x) (e y) = \u27eax, y\u27eb_\u211d := e.inner_map_map x y` re-types an `InnerProductSpace.ofCore` inner product as the raw `Core.inner` by definitional unfolding, with no comment. `W` is a submodule of `Lorentz.Vector`, so it also inherits the ambient Euclidean inner product. The proof is right only because the local `letI` instances shadow that one.",
+   "line": 116
+  },
+  {
+   "evidence": "Lines 256-262 use nothing about fragmentation once `transverseProfile_zero_eq_charFun` has been applied. TauCeti's `charFunDensity_def` has only the `exp(-(t * x * I)) * charFun \u03bc t` form, and a grep of `TauCeti/Analysis/Bochner` for a reflected version found none.",
+   "file": "EpsilonEridani/Particles/Fragmentation/TransverseReduction.lean",
+   "fix": "State the reflected formula as a lemma in `Mathematics/Analysis/Fourier/CharFun/Inversion.lean`, proved from `charFunDensity_def` and `integral_neg_eq_self` with an explicit integrand. Then rewrite with it here.",
+   "issue": "The end of `transverseIntegratedDensity_eq_mul_charFunDensity` proves a general reflected inversion formula inline: `charFunDensity \u03bd \u03c9 = (2\u03c0)\u207b\u00b9 * (\u222b s, exp(i\u03c9s) * charFun \u03bd (-s)).re`. It does so with `congr 2`, an unapplied `rw [\u2190 integral_neg_eq_self]`, `congr with s` and `ring_nf`, which depends on the exact goal shape and hides a reusable fact.",
+   "line": 258
+  },
+  {
+   "evidence": "`hdens` at line 301 is used only by `hac` at line 302. A grep of `upstream` for an absolute-continuity lemma stated from `charFun` integrability found none, and the PR's new `Inversion.lean` already holds the companion Radon\u2013Nikodym lemma.",
+   "file": "EpsilonEridani/Particles/Fragmentation/TransverseReduction.lean",
+   "fix": "Add a lemma such as `absolutelyContinuous_of_integrable_charFun` next to `ae_rnDeriv_eq_charFunDensity` in `CharFun/Inversion.lean`, proved with an explicit `rw [Measure.eq_withDensity_charFunDensity h]`. Use it for `hac` and drop `hdens`.",
+   "issue": "The proof derives the general fact that a finite real measure with integrable characteristic function is absolutely continuous, inline, as `hdens \u25b8 withDensity_absolutelyContinuous _ _`. In `hdens` the measure `\u03bd` occurs on both sides (`\u03bd = volume.withDensity (\u2026 \u03bd.charFunDensity \u2026)`), so the `\u25b8` cast depends on how elaboration picks the rewrite direction and motive.",
+   "line": 301
+  }
+ ],
+ "head_sha": "396ae3aa719325822b0c678743020250ad5e5cd2",
+ "merge_base_sha": "893abb2ea57afb6cdf6a22b1667f9e23f17fb848",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 695,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "97459478633a2bccafd91aa03314db15ce976c0bdac870fc2321171b6f567689",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261227T030309Z-695-proof-quality-84ac44",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-27T03:03:09Z",
+ "submitted_by": "wdconinc",
+ "summary": "`transverseFrame` rests on undocumented definitional equality between competing instances on the transverse subspace. Two general characteristic-function facts are also buried inside the fragmentation proofs instead of being stated as lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Collinear.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/LightFront.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Correlator.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/MeasureTheory/WithDensity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/LightConeBasis.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Bochner/CharFun/Inversion.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Relativity/Tensors/RealTensor/Vector",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/InnerProductSpace",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/TransverseReduction.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Bochner",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 16,
+  "trace_truncated": false
+ },
+ "transcript_blob": "733a114a7d22d899533c620701480a8d3320adad5d4d1c6e985d7c8f59432cfc",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 136247,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 136247,
+  "cache_read_input_tokens": 371314,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1849,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1849,
+    "cache_read_input_tokens": 137707,
+    "input_tokens": 2,
+    "output_tokens": 1502,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6534,
+  "output_tokens_details": {
+   "thinking_tokens": 2610
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
