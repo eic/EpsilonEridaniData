@@ -1,0 +1,178 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8257068,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 46.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 84833,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 84833,
+    "cache_read_input_tokens": 176714,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 13366,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 13366,
+      "cache_read_input_tokens": 74776,
+      "input_tokens": 2,
+      "output_tokens": 1865,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5583,
+    "output_tokens_details": {
+     "thinking_tokens": 3034
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "9586dda89cd1c40eeb736a7662c049b97f5a7b77",
+ "cost_usd": 0.825707,
+ "dedupe_key": "eic/EpsilonEridani|705|b4ea153fe3f98a781d916ca9a73a23b4340f6863|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "01b3a82749be112a50f6c7ee6bea19800ecdf262f84eb4b887611f74350483ce",
+ "diff_sha256": "01b3a82749be112a50f6c7ee6bea19800ecdf262f84eb4b887611f74350483ce",
+ "duration_s": 46.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "With `twoS = 0`, `total_triangle : TriangleRule 0 (2 * L) twoJ` gives `twoJ \u2264 2 * L` and `2 * L \u2264 twoJ`, with no use of `twoS\u2081` or `twoS\u2082`. Roadmap 3.1 asks to \"move the theorems of that module that do not use the restriction to the general label\".",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/PartialWaveLabel.lean",
+   "fix": "State it as `theorem twoJ_eq_two_mul_L_of_twoS_eq_zero {c : PartialWaveLabel twoS\u2081 twoS\u2082} (h : c.twoS = 0) : c.twoJ = 2 * c.L`. Derive the `0 0` case from it, and either derive `ChannelLabel.L_eq_J_of_S_eq_zero` from it or drop that theorem and use the general one.",
+   "issue": "`twoJ_eq_two_mul_L` is stated only for `PartialWaveLabel 0 0`, but the fact holds for any constituent spins whenever the channel spin is zero. The two-nucleon instance `ChannelLabel.L_eq_J_of_S_eq_zero` (Channel.lean:191) stays separate, so the general label has no spin-singlet lemma for other equal-spin pairs.",
+   "line": 173
+  },
+  {
+   "evidence": "The example `#(labels 1 1 2) = 4` is proved by `rw [card_labels (by decide)]; decide`, and the final `decide` unfolds `channelSpins`, a plain `def` in a `public section` without `@[expose]`. A grep for `card_channelSpins` in the code finds nothing. Physlib's `exists_eq_iff_triangleRule` already gives this parametrisation.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/PartialWaveLabel.lean",
+   "fix": "Add an explicit enumeration, e.g. `channelSpins twoS\u2081 twoS\u2082 = (range (min twoS\u2081 twoS\u2082 + 1)).image fun j => twoS\u2081 + twoS\u2082 - 2 * j`, and `@[simp] card_channelSpins : #(channelSpins twoS\u2081 twoS\u2082) = min twoS\u2081 twoS\u2082 + 1`, matching `card_helicities`. Keep the body unexposed.",
+   "issue": "`card_labels` returns a sum over `channelSpins twoS\u2081 twoS\u2082`, whose only API is `mem_channelSpins`. Its body is not exposed, so an importing module cannot evaluate the sum with `decide` as this file's own example does; each consumer must first re-prove the explicit set by hand.",
+   "line": 95
+  }
+ ],
+ "head_sha": "b4ea153fe3f98a781d916ca9a73a23b4340f6863",
+ "merge_base_sha": "c19a61f76a641055a3fc88de016c49f462dfb802",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 705,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "96187ee2d1147c3e61a22e4fa517e0947e02750ec18ad16d86486b59a4c38d3e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261227T085731Z-705-api-design-f81a02",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-27T08:57:31Z",
+ "submitted_by": "wdconinc",
+ "summary": "The label is extensional, bodies are hidden and no compatibility layer survives. However, one restriction-free theorem was left on the two-nucleon label, and `channelSpins` lacks the lemma needed to evaluate `card_labels` downstream.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/ParticleData/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QuantumMechanics/AngularMomentum/SelectionRulesExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/Channel.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "6052df74e3e4a1b3025d55246164271eba476b7afce6146645abfc5128c590eb",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 84833,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 84833,
+  "cache_read_input_tokens": 176714,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13366,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 13366,
+    "cache_read_input_tokens": 74776,
+    "input_tokens": 2,
+    "output_tokens": 1865,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5583,
+  "output_tokens_details": {
+   "thinking_tokens": 3034
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
