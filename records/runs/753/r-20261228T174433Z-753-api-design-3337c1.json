@@ -1,0 +1,207 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7473722,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 39.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 77173,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 77173,
+    "cache_read_input_tokens": 159901,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 7111,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 7111,
+      "cache_read_input_tokens": 73371,
+      "input_tokens": 2,
+      "output_tokens": 1498,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4898,
+    "output_tokens_details": {
+     "thinking_tokens": 1104
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6ef11607ca4265c81d5a97296d65be9366ff2278",
+ "cost_usd": 0.747372,
+ "dedupe_key": "eic/EpsilonEridani|753|d476e1965a69cc3806cd8d16ec2ecf5695042d88|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "2e28030c7e56bcc582b299af57d8898e50849705d8328cfdb24722707ce06e85",
+ "diff_sha256": "2e28030c7e56bcc582b299af57d8898e50849705d8328cfdb24722707ce06e85",
+ "duration_s": 39.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The only Minkowski-specific facts in the proof are `nondegenerate_toBilinForm_minkowskiProduct` (used as `h\u03b7.1`) and `Lorentz.Vector.finrank_eq`; `transverseMetric_apply` holds for all `g`. The consumers `fromF1F2_inj`, `fromF1F2_ne_zero`, `decomposition_unique` (Basic.lean:932-959), `fromF1F2_add_smul_injective` and `fromF1F2F3_injective` (Decomposition.lean:277, 303) take `hLI` for arbitrary `g`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Tensors/MinkowskiSpectators.lean",
+   "fix": "Add a public lemma in `Tensors/Basic.lean` near `UniquenessAssumptions`, for `g : Bilin V` with `g.Nondegenerate`, `2 < Module.finrank \u211d V` and `pTransverse g K \u2260 0`, concluding the same `LinearIndependent`. Derive the Minkowski theorem from it using `nondegenerate_toBilinForm_minkowskiProduct` and `Lorentz.Vector.finrank_eq`.",
+   "issue": "`linearIndependent_transverseStructures_minkowski` hides a general result: its proof uses only nondegeneracy of the form and dimension greater than 2. Consumers with another `g` cannot use it to discharge `hLI`.",
+   "line": 75
+  },
+  {
+   "evidence": "The transitivity branch uses only `hsymm`, `hneg` and lemmas stated for general `g`: `apply_p_eq_zero_of_spectator` (Basic.lean:673), `isPairStabilizer_reflection` and `reflection_sub_apply_left` (Reflection.lean:129, 138). The spanning field comes from the general `isSpanningWithOrthogonalCompl_pTransverse_q` (Basic.lean:871). `spectatorAssumptions_kWit` (Basic.lean:1288-1297) already carries a separate hand proof of `transitive`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Tensors/MinkowskiSpectators.lean",
+   "fix": "Add a public constructor in `Tensors/Basic.lean` after `SpectatorAssumptions`, e.g. `SpectatorAssumptions.of_definite (hSymm : g.IsSymm) (hqq : g K.q K.q \u2260 0) (hTT : g (pTransverse g K) (pTransverse g K) \u2260 0) (hdef : \u2200 u, g (pTransverse g K) u = 0 \u2192 g K.q u = 0 \u2192 u \u2260 0 \u2192 g u u < 0)`. Reduce the Minkowski theorem to supplying `hdef`, and use the constructor for `spectatorAssumptions_kWit`.",
+   "issue": "`spectatorAssumptions_minkowski` buries the general introduction rule for `SpectatorAssumptions`: for symmetric `g`, `transitive` follows from `definite` by reflection in `u - u'`. Without that rule, every other `g` must reprove transitivity by hand.",
+   "line": 44
+  }
+ ],
+ "head_sha": "d476e1965a69cc3806cd8d16ec2ecf5695042d88",
+ "merge_base_sha": "6ef11607ca4265c81d5a97296d65be9366ff2278",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 753,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "d0c345594467807ee5721434bedd3d71bb151fd481609b850a6a73ebda0db86b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T174433Z-753-api-design-3337c1",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T17:44:33Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two reusable results about an arbitrary form `g` are exposed only as Minkowski specializations, although the API they feed in `Tensors/Basic.lean` is stated for general `g`. Extract the general lemmas and keep the Minkowski theorems as short corollaries.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Spectators.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Causality/TimeLikeExtensions.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/Reflection.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 9,
+   "Read": 5
+  },
+  "total_calls": 14,
+  "trace_truncated": false
+ },
+ "transcript_blob": "7ca7da26766462607ee3d54cb5307295d5f4fe914f87f48902b7f2e857aca850",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 77173,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 77173,
+  "cache_read_input_tokens": 159901,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7111,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 7111,
+    "cache_read_input_tokens": 73371,
+    "input_tokens": 2,
+    "output_tokens": 1498,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4898,
+  "output_tokens_details": {
+   "thinking_tokens": 1104
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

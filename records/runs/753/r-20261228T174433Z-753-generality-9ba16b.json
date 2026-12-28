@@ -1,0 +1,182 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.980627,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 47.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 108363,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 108363,
+    "cache_read_input_tokens": 103755,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 24459,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 24459,
+      "cache_read_input_tokens": 87213,
+      "input_tokens": 2,
+      "output_tokens": 1802,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4647,
+    "output_tokens_details": {
+     "thinking_tokens": 1847
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6ef11607ca4265c81d5a97296d65be9366ff2278",
+ "cost_usd": 0.980627,
+ "dedupe_key": "eic/EpsilonEridani|753|d476e1965a69cc3806cd8d16ec2ecf5695042d88|generality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "2e28030c7e56bcc582b299af57d8898e50849705d8328cfdb24722707ce06e85",
+ "diff_sha256": "2e28030c7e56bcc582b299af57d8898e50849705d8328cfdb24722707ce06e85",
+ "duration_s": 47.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The only form-specific inputs are `h\u03b7.1` (used twice) and `Lorentz.Vector.finrank_eq` in the final `omega`. The consumers `fromF1F2_inj`, `fromF1F2_ne_zero` and `decomposition_unique` (Tensors/Basic.lean:932-959) take this exact independence hypothesis for arbitrary `g : Bilin V`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Tensors/MinkowskiSpectators.lean",
+   "fix": "Prove `theorem linearIndependent_transverseStructures {g : Bilin V} {K : DisKinematics V} (hg : g.Nondegenerate) (hd : 2 < Module.finrank \u211d V) (hT : pTransverse g K \u2260 0) : LinearIndependent \u211d ![transverseMetric g K, linMulLin (g (pTransverse g K)) (g (pTransverse g K))]` next to `decomposition_unique` in `Tensors/Basic.lean`. Obtain the Minkowski case from `nondegenerate_toBilinForm_minkowskiProduct` and `Lorentz.Vector.finrank_eq`, or drop it if the one-line application suffices.",
+   "issue": "`linearIndependent_transverseStructures_minkowski` is under-generalized: the proof uses only nondegeneracy of the form and a dimension above two, never the Minkowski signature.",
+   "line": 75
+  },
+  {
+   "evidence": "After `hneg`, the proof uses only lemmas already stated for general forms: `isSpanningWithOrthogonalCompl_pTransverse_q`, `apply_p_eq_zero_of_spectator`, `isPairStabilizer_reflection` and `reflection_sub_apply_left`. `spectatorAssumptions_kWit` (Tensors/Basic.lean:1279-1297) separately proves transitivity for `gWit` by a coordinate case split.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Tensors/MinkowskiSpectators.lean",
+   "fix": "Add to `Tensors/Basic.lean` `theorem spectatorAssumptions_of_definite {g : Bilin V} {K : DisKinematics V} (hSymm : g.IsSymm) (hqq : g K.q K.q \u2260 0) (hTT : g (pTransverse g K) (pTransverse g K) \u2260 0) (hdef : \u2200 u, g (pTransverse g K) u = 0 \u2192 g K.q u = 0 \u2192 u \u2260 0 \u2192 g u u < 0) : SpectatorAssumptions g K`. Derive the Minkowski theorem by supplying `hdef` from `minkowskiProduct_self_neg_of_timeLike_orthogonal`, and use the general theorem to replace the hand-written `transitive` proof in `spectatorAssumptions_kWit`.",
+   "issue": "`spectatorAssumptions_minkowski` proves stabilizer transitivity inline for the Minkowski form, but the reflection argument works for any symmetric `g` that is negative definite on the spectator subspace. As written, every other `(V, g)` must reprove the `transitive` field.",
+   "line": 44
+  }
+ ],
+ "head_sha": "d476e1965a69cc3806cd8d16ec2ecf5695042d88",
+ "merge_base_sha": "6ef11607ca4265c81d5a97296d65be9366ff2278",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 753,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "2b2738e537d1d5bee9eee4aeee6440835e1f1d1bf2a0c97ea1a0b3eb7446f75a",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T174433Z-753-generality-9ba16b",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T17:44:33Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two of the three theorems prove general bilinear-form facts only for the Minkowski form, although the surrounding `Tensors.Hadronic` API and its consumers work over arbitrary `(V, g)`. State the general results and derive the Minkowski versions from them.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Spectators.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Tensors/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/Orthogonal/Spanning.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/Reflection.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/MesonStructure/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Causality/TimeLikeExtensions.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 3,
+   "Read": 5
+  },
+  "total_calls": 9,
+  "trace_truncated": false
+ },
+ "transcript_blob": "11094d4f3b098b5dc1abdae513388b12f00cf7277e9ca10ad5b96d6dbaa1c004",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 108363,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 108363,
+  "cache_read_input_tokens": 103755,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 24459,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 24459,
+    "cache_read_input_tokens": 87213,
+    "input_tokens": 2,
+    "output_tokens": 1802,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4647,
+  "output_tokens_details": {
+   "thinking_tokens": 1847
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
