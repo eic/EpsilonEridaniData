@@ -1,0 +1,231 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0592462,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 51.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 106833,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 106833,
+    "cache_read_input_tokens": 326171,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3347,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3347,
+      "cache_read_input_tokens": 106795,
+      "input_tokens": 2,
+      "output_tokens": 2332,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6965,
+    "output_tokens_details": {
+     "thinking_tokens": 2495
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "cfd8bfeea1ab8d80a822c16b5b026b5f680543da",
+ "cost_usd": 1.059246,
+ "dedupe_key": "eic/EpsilonEridani|747|df7b7bf071700f54467194dcfb3cb8e69fa2fb4c|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "506c8917c5053458b5dd448b301da006c7c543091ca8ab1cd03d58f9f457731a",
+ "diff_sha256": "506c8917c5053458b5dd448b301da006c7c543091ca8ab1cd03d58f9f457731a",
+ "duration_s": 51.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "All four blocks run `simp only [regularQuarkCorrelator_def]; rw [\u2190 momentumFractionFourier_add/smul]; congr 1; ext s; simp [quarkLightConeProfile_def]`. The spin-insertion analogues are already named lemmas: `quarkLightConeProfile_add_spin`, `quarkLightConeProfile_smul_spin`, `regularQuarkCorrelator_add_spin`, `regularQuarkCorrelator_smul_spin`. The PR adds bra/ket additivity only at the bilocal level.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/InvariantFunctions.lean",
+   "fix": "Add named bra/ket `add` and `smul` lemmas for `quarkLightConeProfile` and `regularQuarkCorrelator` in `Correlator.lean`, and pass them to `LinearMap.mk\u2082'\u209b\u2097`. `MomentumEigenstate` is a subtype without addition, so state them with hypotheses such as `w.val = v.val + v'.val`.",
+   "issue": "`quarkCorrelatorForm` proves additivity and homogeneity of `regularQuarkCorrelator` in bra and ket in four near-identical inline tactic blocks (lines 78-101). These reusable facts are hidden in a definition body.",
+   "line": 78
+  },
+  {
+   "evidence": "Chirality.lean:704 proves `chiralAdjoint (vectorSpinInsertion v * gamma5) = vectorSpinInsertion v * gamma5`, and `chiralAdjoint (\u03b3\u2070 * S) = chiralAdjoint S * \u03b3\u2070` is then the goal. Chirality.lean does not import Reflection.lean. `h0` is `Fermion.Dirac.gamma5_mul_gamma` (Physlib GammaMatrices.lean:233).",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/Reflection.lean",
+   "fix": "Import `Dirac.Chirality` and derive it from `chiralAdjoint_vectorSpinInsertion_mul_gamma5 e`: rewrite `vectorSpinInsertion e * gamma5` as `gamma (Sum.inl 0) * reflectionSpin e`, then expand the left side with `Module.End.chiralAdjoint_mul` and `chiralAdjoint_gamma_inl_zero`. If the chain is kept, replace `h0` with `gamma5_mul_gamma (Sum.inl 0)`.",
+   "issue": "`chiralAdjoint_reflectionSpin_mul_gamma_inl_zero` is proved by a 14-step `rw` chain with repeated `mul_assoc` / `\u2190 mul_assoc` reshuffling, plus a local `h0` that re-derives an upstream lemma. It is brittle and hides the reason: `\u03b3\u2070 /e \u03b3\u2075` is self-adjoint.",
+   "line": 131
+  },
+  {
+   "evidence": "After `rw [\u2190 diracBilinear_add]` the left side is still `onShellGpdDecomposition K hm ht c v u`, while the supplied lemma's left side is `diracBilinearForm p p' m \u0393 v u`. The two match only through the bodies of those four wrappers.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/ChiralEven.lean",
+   "fix": "Make the unfolding explicit, e.g. `rw [onShellGpdDecomposition, LinearEquiv.ofBijective_apply, LinearMap.comp_apply, LinearMap.coprod_apply, diracBilinearForm_apply, diracBilinear_add]`.",
+   "issue": "`onShellGpdDecomposition_apply` closes with `exact diracBilinearForm_apply _ v u`. This silently unfolds `onShellGpdDecomposition`, `LinearEquiv.ofBijective`, `LinearMap.comp` and `LinearMap.coprod` by definitional equality, with no comment.",
+   "line": 261
+  },
+  {
+   "evidence": "Grep finds `div_ne_zero (neg_ne_zero.2 (Complex.ofReal_ne_zero.2 h\u03be)) (Complex.ofReal_ne_zero.2 hm)` at InvariantFunctions.lean:165 and :198, and the same term with `.mpr` at AxialDecomposition.lean:128.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/InvariantFunctions.lean",
+   "fix": "Factor out one lemma in `AxialDecomposition.lean`, e.g. `neg_skewness_div_mass_ne_zero (hm : M \u2260 0) (h\u03be : K.skewness \u2260 0) : -(K.skewness : \u2102) / (M : \u2102) \u2260 0`, and use it in all three places.",
+   "issue": "The nonvanishing of the pseudoscalar factor `-(\u03be/M)` is proved by the same term at lines 164-165 and 197-198, and again inside `axialGpdCoefficientRescale` (AxialDecomposition.lean:127-128).",
+   "line": 164
+  }
+ ],
+ "head_sha": "df7b7bf071700f54467194dcfb3cb8e69fa2fb4c",
+ "merge_base_sha": "cfd8bfeea1ab8d80a822c16b5b026b5f680543da",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 747,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "a23b8818e1dc3c26a9f23c0fda6d14b4702721d55b6f8e149c000511793c56bb",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T084258Z-747-proof-quality-fcd22e",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T08:42:58Z",
+ "submitted_by": "wdconinc",
+ "summary": "Linearity of the correlator in the states is proved four times inside a definition instead of as lemmas. One key identity uses a long rewrite chain although an existing lemma gives it almost directly, and `onShellGpdDecomposition_apply` rests on undocumented unfolding.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/LightFrontParity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/Correlator.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/MomentumEigenstate.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/InvariantFunctions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/Reflection.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/CliffordAlgebraExtensions.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/ChiralEven.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 12,
+   "Read": 4
+  },
+  "total_calls": 16,
+  "trace_truncated": false
+ },
+ "transcript_blob": "0f9f73385b168333ed72a102ae4cbdc2e347e18eeb61b9563fc522cfaaf5fc52",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 106833,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 106833,
+  "cache_read_input_tokens": 326171,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3347,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3347,
+    "cache_read_input_tokens": 106795,
+    "input_tokens": 2,
+    "output_tokens": 2332,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6965,
+  "output_tokens_details": {
+   "thinking_tokens": 2495
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

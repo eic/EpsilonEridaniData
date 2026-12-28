@@ -1,0 +1,192 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.9959013999999999,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 41.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 108187,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 108187,
+    "cache_read_input_tokens": 119867,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 38238,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 38238,
+      "cache_read_input_tokens": 73258,
+      "input_tokens": 4,
+      "output_tokens": 2603,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5320,
+    "output_tokens_details": {
+     "thinking_tokens": 2386
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "cfd8bfeea1ab8d80a822c16b5b026b5f680543da",
+ "cost_usd": 0.995901,
+ "dedupe_key": "eic/EpsilonEridani|747|df7b7bf071700f54467194dcfb3cb8e69fa2fb4c|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "506c8917c5053458b5dd448b301da006c7c543091ca8ab1cd03d58f9f457731a",
+ "diff_sha256": "506c8917c5053458b5dd448b301da006c7c543091ca8ab1cd03d58f9f457731a",
+ "duration_s": 41.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The only lemmas mentioning `gpdHtilde` are `onShellGpdDecomposition_symm_quarkCorrelatorForm_axial_snd` (line 159), `gpdHtilde_gpdEtilde_eq_of_forall` (line 192) and `regularQuarkCorrelator_axial_eq` (line 278), and each takes `h\u03be : K.skewness \u2260 0`. The file uses `public section` without `@[expose]`, so consumers cannot unfold the definition. `unscaledAxialGpdSandwich_injective` and `onShellGpdDecomposition` already hold at `\u03be = 0`. The roadmap uses zero skewness for the `gpdHtilde` forward limit (Layer 1.3) and the impact-parameter transform (Layer 2.5).",
+   "file": "EpsilonEridani/Particles/Parton/GPD/InvariantFunctions.lean",
+   "fix": "Add a coefficient lemma without `h\u03be`: `((onShellGpdDecomposition K hm ht).symm (quarkCorrelatorForm \u2026 axial \u2026)).2.1 = 1 / 2 * gpdHtilde \u2026`. Also add a uniqueness lemma without `h\u03be`: if the axial correlator is `1 / 2 * diracBilinear v (unscaledAxialGpdVertex K c) u` for all `v u`, then `gpdHtilde \u2026 x = c.1`. Derive the first component of the `\u03be \u2260 0` results from these.",
+   "issue": "`gpdHtilde` has no characteristic lemma at zero skewness, although its definition needs no `\u03be \u2260 0` and the coefficient of `/n\u0302 \u03b3\u2075` is well defined there. The coefficient lemma, the uniqueness theorem and the decomposition theorem all assume `h\u03be`, which only `gpdEtilde` needs.",
+   "line": 137
+  },
+  {
+   "evidence": "Grepping `gpdEtilde` across `code` finds only the definition, docstrings and the results at lines 159, 192 and 278, all of which assume `K.skewness \u2260 0`. The zero value comes only from division by zero inside the hidden body at line 148.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/InvariantFunctions.lean",
+   "fix": "Add `@[simp] theorem gpdEtilde_of_skewness_eq_zero (h\u03be : K.skewness = 0) (x : \u211d) : gpdEtilde W \u03c1 \u03c8 f K \u03a6' \u03a6 hm ht hA x = 0 := by simp [gpdEtilde, h\u03be]`.",
+   "issue": "The docstring and module header promise that `gpdEtilde` is zero at `\u03be = 0`, but no lemma states it. With the body unexposed, importing files cannot prove or use this documented value.",
+   "line": 145
+  }
+ ],
+ "head_sha": "df7b7bf071700f54467194dcfb3cb8e69fa2fb4c",
+ "merge_base_sha": "cfd8bfeea1ab8d80a822c16b5b026b5f680543da",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 747,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "b507167d03ae08a8291a58e20d1029814849ae734eb14996b099f7620a7d6524",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T084212Z-747-api-design-946b51",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T08:42:12Z",
+ "submitted_by": "wdconinc",
+ "summary": "`gpdHtilde` and `gpdEtilde` are defined at `\u03be = 0`, but every public lemma about them assumes `K.skewness \u2260 0`. Their bodies are unexposed, so downstream files can prove nothing about either function there.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/MomentumEigenstate.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/Correlator.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/GeneralizedPartonDistributions/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/InvariantFunctions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Fermions/Dirac/LightFrontParity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 5,
+   "Read": 5
+  },
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "a83f37667da158e1d84ab417cfba8fcbeaa0cab2e90c464bb467486e8e7b5093",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 108187,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 108187,
+  "cache_read_input_tokens": 119867,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 38238,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 38238,
+    "cache_read_input_tokens": 73258,
+    "input_tokens": 4,
+    "output_tokens": 2603,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5320,
+  "output_tokens_details": {
+   "thinking_tokens": 2386
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
