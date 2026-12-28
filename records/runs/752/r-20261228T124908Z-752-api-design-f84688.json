@@ -1,0 +1,199 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8755378,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 47.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 91094,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 91094,
+    "cache_read_input_tokens": 126869,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 11782,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 11782,
+      "cache_read_input_tokens": 82621,
+      "input_tokens": 2,
+      "output_tokens": 2750,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6069,
+    "output_tokens_details": {
+     "thinking_tokens": 2765
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "1a9822a868ea23ae63f405c326ae019b7fc62292",
+ "cost_usd": 0.875538,
+ "dedupe_key": "eic/EpsilonEridani|752|eafcc6759e28cd7e586f69157b6e2c6342dfe3f4|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "156cc598bb57c2d86ce373567c307ab48df09864262c9861f3815df41a31dd90",
+ "diff_sha256": "156cc598bb57c2d86ce373567c307ab48df09864262c9861f3815df41a31dd90",
+ "duration_s": 47.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Grep finds only the two definitions and docstring mentions. The sibling `disjointPartsContractIso` in Forests/Isomorphism.lean has both `coe_disjointPartsContractIso_vertexEquiv_apply` and `coe_disjointPartsContractIso_edgeEquiv_apply`, and `contractContractIso` has the analogous lemmas.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/NestedParts.lean",
+   "fix": "For each, add `@[simp]` lemmas in the style of `coe_disjointPartsContractIso_*`: `((nestedParts\u2026Iso \u2026).edgeEquiv e : \u03b2) = e`, and a vertex lemma sending the class of `x` to its class in the target (`G.contractVertex _ x`).",
+   "issue": "`nestedPartsCographIso` (line 472) and `nestedPartsPartIso` (line 482) are exported with no lemma describing their vertex or edge maps. Their bodies are not exposed, so a consumer cannot show that they fix edges or respect vertex classes, which the labelled cograph needs to transport field labels.",
+   "line": 472
+  },
+  {
+   "evidence": "`contractSubgraph` has `edgeSet_`, `_isLink_iff`, `_mono` and `_self` lemmas, all annotated. `image_contractSubgraph_sdiff` in NestedParts.lean has to rederive `contractPreimage_contract` through `\u2190 contractSubgraph_self, contractPreimage_contractSubgraph le_rfl .rfl`. The `hK` side condition is no obstacle to `@[simp]`, since `contractSubgraph_contractPreimage` is already `@[simp]` with the same hypothesis.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract/Subgraph.lean",
+   "fix": "Add `mem_edgeSet_contractPreimage_iff (hK) : e \u2208 E(G.contractPreimage F K) \u2194 e \u2208 E(K) \u2228 e \u2208 F \u2227 \u2203 x y, G.IsLink e x y \u2227 G.contractVertex F x \u2208 V(K)`, `@[gcongr] contractPreimage_mono`, and `@[simp] contractPreimage_contract : G.contractPreimage F (G.contract F) = G`. Tag `contractPreimage_isLink_iff` `@[simp]`.",
+   "issue": "The API of `contractPreimage` is incomplete. It has no edge-set characterisation (only `edgeSet_contractPreimage_sdiff`, which drops the edges in `F`), no monotonicity lemma, and no value on the whole contraction. `contractPreimage_isLink_iff` is also not `@[simp]`, unlike its counterpart `contractSubgraph_isLink_iff`.",
+   "line": 131
+  },
+  {
+   "evidence": "The first two statements contain no `\u03c9`, `IsRenormalizationPart` or forest predicate. The first proof uses only `hN` and `Disjoint.mono_left`. In the proof of `mem_of_edgeSet_subset`, `hM` appears only as `hM.le h\u03b3` and `hM.le h\u03b3'`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/NestedParts.lean",
+   "fix": "Move the first, stated for a general order with bottom, to `EpsilonEridani/Mathematics/Data/Set/Pairwise/Basic.lean`. Move the second to `Contract/Subgraph.lean` in namespace `Graph`. Restate the third with `M \u2286 Iic G` in place of `IsZimmermannForest \u03c9 G M` and move it to the graph library. Keep all three public.",
+   "issue": "General infrastructure is stranded in the QFT namespace. `le_or_disjoint_of_forall_exists_le` (line 159) is a pure order fact about pairwise disjoint families, and `biUnion_edgeSet_union_contractSubgraph` (line 168) mentions only graphs and contraction. `IsZimmermannForest.mem_of_edgeSet_subset` (line 74) uses its forest hypothesis only through `hM.le`.",
+   "line": 159
+  }
+ ],
+ "head_sha": "eafcc6759e28cd7e586f69157b6e2c6342dfe3f4",
+ "merge_base_sha": "1a9822a868ea23ae63f405c326ae019b7fc62292",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 752,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "59aca01793bb7a873921a54000a95fa076e8b09e9b0f27616d7a4f11d36ed7f3",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T124908Z-752-api-design-f84688",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T12:49:08Z",
+ "submitted_by": "wdconinc",
+ "summary": "The two exported isomorphisms have no characterising lemmas and `contractPreimage` lacks basic API. Three general graph/order lemmas are also stranded in the QFT file.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Contract/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Isomorphism.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Order/NestedOrDisjoint.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Data/Set/Pairwise",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 8,
+   "Read": 3
+  },
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "af551ad0506319888444c338c0bf94af27a94854994f457b9634f9424890819e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 91094,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 91094,
+  "cache_read_input_tokens": 126869,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11782,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 11782,
+    "cache_read_input_tokens": 82621,
+    "input_tokens": 2,
+    "output_tokens": 2750,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6069,
+  "output_tokens_details": {
+   "thinking_tokens": 2765
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

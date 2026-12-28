@@ -1,0 +1,276 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.6965552000000002,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 70.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 178248,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 178248,
+    "cache_read_input_tokens": 406116,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 21636,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 21636,
+      "cache_read_input_tokens": 159921,
+      "input_tokens": 2,
+      "output_tokens": 1802,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 9465,
+    "output_tokens_details": {
+     "thinking_tokens": 4408
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "1a9822a868ea23ae63f405c326ae019b7fc62292",
+ "cost_usd": 1.696555,
+ "dedupe_key": "eic/EpsilonEridani|752|eafcc6759e28cd7e586f69157b6e2c6342dfe3f4|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "156cc598bb57c2d86ce373567c307ab48df09864262c9861f3815df41a31dd90",
+ "diff_sha256": "156cc598bb57c2d86ce373567c307ab48df09864262c9861f3815df41a31dd90",
+ "duration_s": 70.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The components are all `@[simp]`: `isOneParticleIrreducible_iff` (OneParticleIrreducible.lean:44), `connected_contract_iff` (Contract/Basic.lean:210) and `isBridge_contract_iff` (Contract/Basic.lean:224). Grep finds the lemma used only at NestedParts.lean:98, and `contract` appears in OneParticleIrreducible.lean only in this lemma and the import.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/OneParticleIrreducible.lean",
+   "fix": "Delete the lemma and the added import. In `IsZimmermannForest.isOneParticleIrreducible_contractSubgraph_iff` (NestedParts.lean:96-98), keep the `rw` with `GraphIso.isOneParticleIrreducible_iff`, then use `simp only [isOneParticleIrreducible_iff, connected_contract_iff, isBridge_contract_iff, not_and]`.",
+   "issue": "`isOneParticleIrreducible_contract_iff` is a composite of existing simp lemmas: its whole proof is `simp`. It has one use, and the new public import of `Contract.Basic` in this file exists only to state it.",
+   "line": 82
+  },
+  {
+   "evidence": "The lemmas are `IsClosedSubgraph.mem_vertexSet_of_reachable` (TauCeti Connectivity/Walk/Basic.lean:736, already used at Subgraph.lean:99), `IsInducedSubgraph.le_of_le_subset` (Mathlib Combinatorics/Graph/Subgraph.lean:283) and `le_restrict_edgeSet` (EpsilonEridani Graph/Delete.lean:49). `Connected.le_connectedComponentOf` (Component.lean:331) already uses the same `le_of_le_subset` plus reachability pattern.",
+   "file": "EpsilonEridani/Mathematics/Graph/Contract/Subgraph.lean",
+   "fix": "Replace the `hcl` block and the final `inf_eq_left` step. Let `F` be the union of edge sets and take `hle : \u03b3 \u2264 G.restrict F := (le_restrict_edgeSet (hM h\u03b3)).trans (G.restrict_mono_right (subset_biUnion_of_mem h\u03b3))`. Then close with `(h.isInducedSubgraph.le_of_le_subset hle fun y hy => h.mem_vertexSet_of_reachable hxH (((hc \u03b3 h\u03b3).reachable hx\u03b3 hy).mono hle)).trans restrict_le`.",
+   "issue": "The forward direction of `isClosedSubgraph_restrict_biUnion_edgeSet_iff` proves by hand that `\u03b3 \u2293 H \u2264c \u03b3`, using link chasing, `inf_isLink` and `ext_of_isClosedSubgraph`. Existing lemmas already show that a connected subgraph meeting a closed subgraph lies inside it.",
+   "line": 326
+  }
+ ],
+ "head_sha": "eafcc6759e28cd7e586f69157b6e2c6342dfe3f4",
+ "merge_base_sha": "1a9822a868ea23ae63f405c326ae019b7fc62292",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 752,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "6c944a0b0c4aedde2b0f91f6825e3aa46b6f4d3870b27027ae02599838669881",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T124908Z-752-reuse-992477",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T12:49:08Z",
+ "submitted_by": "wdconinc",
+ "summary": "The correspondence and bijection constructions are new, and I found no existing replacement in Mathlib, Physlib, TauCeti or EpsilonEridani. One public lemma only composes existing simp lemmas, and one proof re-derives a closed-subgraph argument the library already provides.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Component.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Contract/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/RenormalizationPart.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Isomorphism.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Connectivity/Walk/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Delete.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph/Delete.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph/Subgraph.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Data/Set/Pairwise/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Order/NestedOrDisjoint.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/OneParticleIrreducible.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph/Lattice.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Set/Pairwise",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Set/Pairwise",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Order/NestedOrDisjoint.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Connectivity",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 2,
+   "Grep": 14,
+   "Read": 12
+  },
+  "total_calls": 28,
+  "trace_truncated": false
+ },
+ "transcript_blob": "49fa4cf254698bcf4e32b69b6e128e201fd9667becaf7cbf53830e13133f5ca7",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 178248,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 178248,
+  "cache_read_input_tokens": 406116,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 21636,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 21636,
+    "cache_read_input_tokens": 159921,
+    "input_tokens": 2,
+    "output_tokens": 1802,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 9465,
+  "output_tokens_details": {
+   "thinking_tokens": 4408
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

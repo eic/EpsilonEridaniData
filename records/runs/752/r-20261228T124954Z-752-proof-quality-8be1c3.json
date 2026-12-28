@@ -1,0 +1,201 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8349604,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 49.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 86102,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 86102,
+    "cache_read_input_tokens": 123762,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 9318,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 9318,
+      "cache_read_input_tokens": 80093,
+      "input_tokens": 2,
+      "output_tokens": 2119,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6068,
+    "output_tokens_details": {
+     "thinking_tokens": 2489
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "1a9822a868ea23ae63f405c326ae019b7fc62292",
+ "cost_usd": 0.83496,
+ "dedupe_key": "eic/EpsilonEridani|752|eafcc6759e28cd7e586f69157b6e2c6342dfe3f4|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "156cc598bb57c2d86ce373567c307ab48df09864262c9861f3815df41a31dd90",
+ "diff_sha256": "156cc598bb57c2d86ce373567c307ab48df09864262c9861f3815df41a31dd90",
+ "duration_s": 49.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The definition spans lines 271 to about 323, and `left_inv` alone has nested case splits and an explanatory comment. The sibling `normalForestEquivSigma` in Forests/Basic.lean:372 already uses this pattern, delegating to `setOf_maximal_union_iUnion_eq` and `setOf_lt_union_iUnion_eq`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/NestedParts.lean",
+   "fix": "Factor out two set-level lemmas and make the inverse fields one-line `Subtype.ext` calls. Lemma 1: `G.contractPreimage F '' (G.contractSubgraph F '' (N \\ M)) \u222a {\u03b3 \u2208 M | \u2200 \u03ba \u2208 G.contractSubgraph F '' (N \\ M), \u00ac \u03b3 \u2264 G.contractPreimage F \u03ba} = N`. Lemma 2: `G.contractSubgraph F '' ((G.contractPreimage F '' K \u222a {\u03b3 \u2208 M | \u2200 \u03ba \u2208 K, \u00ac \u03b3 \u2264 G.contractPreimage F \u03ba}) \\ M) = K`.",
+   "issue": "`contractPartsEquiv` runs to over 50 lines because `left_inv` (line 286) and `right_inv` (line 312) prove its two main mathematical facts inline. These round-trip identities cannot be cited without going through the subtype-valued equivalence.",
+   "line": 271
+  },
+  {
+   "evidence": "Grep for `not_disjoint_of_mem_mem` hits lines 81, 105 and 494 with the same preceding steps. I found no edge version in Mathlib's `Combinatorics/Graph`, whose only such lemma is the vertex version at Subgraph.lean:428.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/NestedParts.lean",
+   "fix": "Add a general lemma in `Mathematics/Graph/Subgraph.lean`, e.g. `Graph.not_disjoint_of_mem_edgeSet (h\u03b3 : \u03b3 \u2264 G) (hH : H \u2264 G) (he : e \u2208 E(\u03b3)) (he' : e \u2208 E(H)) : \u00ac Disjoint \u03b3 H`, and use it at all three sites.",
+   "issue": "The argument \"two subgraphs of `G` that share an edge are not disjoint\" is re-derived by hand three times, at lines 78-81, 102-105 and 493-495. Each copy unpacks an edge into a link, transfers it with `IsSubgraph.isLink_iff`, takes `left_mem`, and applies `not_disjoint_of_mem_mem`.",
+   "line": 81
+  },
+  {
+   "evidence": "`mapEdgeSet_refl` (TauCeti Isomorphism/Basic.lean:361) gives `(refl G).mapEdgeSet F = F \u2229 E(G)`, so both steps exist only to pass through the intersection. Grep for `contract_congr` and `contract_inter` in `Mathematics/Graph` finds no existing lemma.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/NestedParts.lean",
+   "fix": "Add `Graph.contractIsoOfInterEq (h : F \u2229 E(G) = F' \u2229 E(G)) : Iso (G.contract F) (G.contract F')` to `Contract/Basic.lean`. State the edge-set equality for `{\u03b3 \u2208 M | \u03b3 \u2264 \u03b4}` as a separate lemma, so the definition becomes `(contractIsoOfInterEq h).trans (contractSubgraphIso _)`.",
+   "issue": "`nestedPartsPartIso` hides a general fact: contractions of `\u03b4` by edge sets that agree on `E(\u03b4)` are isomorphic. It gets this by composing `contractIso (.refl \u03b4) _ rfl` with the inverse of a second `contractIso (.refl \u03b4)`, whose set equality is a tactic block inside the term, so the reason for the two steps is obscured.",
+   "line": 485
+  },
+  {
+   "evidence": "Line 230 reads `rw [\u2190 contractPreimage_contractSubgraph (hle h\u03b4.1) (hcl h\u03b4.1), h, \u2190 contractSubgraph_self, contractPreimage_contractSubgraph le_rfl .rfl]`, and line 255 is the mirror image. The new file has `contractSubgraph_self` but no counterpart for the preimage.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/NestedParts.lean",
+   "fix": "In `Contract/Subgraph.lean`, add `contractPreimage_contract : G.contractPreimage F (G.contract F) = G` and `contractSubgraph_eq_contract_iff (hH : H \u2264 G) (hF : H.restrict F \u2264c G.restrict F) : G.contractSubgraph F H = G.contract F \u2194 H = G`. Use them in `image_contractSubgraph_sdiff` and `image_contractPreimage_union`.",
+   "issue": "The fact that the correspondence preserves properness is proved inline in both directions, at lines 229-231 and 254-255. Each proof uses an opaque chain of back-and-forth `rw`s, including `\u2190 contractSubgraph_self` followed by `contractPreimage_contractSubgraph le_rfl .rfl`.",
+   "line": 230
+  }
+ ],
+ "head_sha": "eafcc6759e28cd7e586f69157b6e2c6342dfe3f4",
+ "merge_base_sha": "1a9822a868ea23ae63f405c326ae019b7fc62292",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 752,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "f663c5dde7dcd31f800b29c958483b5f5fad12dca0f321104ef9374f30439a4a",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T124954Z-752-proof-quality-8be1c3",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T12:49:54Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are mostly readable and avoid `change`/`show`, but `contractPartsEquiv` buries its two key set identities in a definition of over 50 lines. Three smaller reusable graph facts are also re-derived inline instead of being stated as lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Contract/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/Forests/NestedParts.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 8,
+   "Read": 2
+  },
+  "total_calls": 10,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d8c086175109c367c5999a02884c5b540a8abd20ca7f66d6a757c86412d23f79",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 86102,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 86102,
+  "cache_read_input_tokens": 123762,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 9318,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 9318,
+    "cache_read_input_tokens": 80093,
+    "input_tokens": 2,
+    "output_tokens": 2119,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6068,
+  "output_tokens_details": {
+   "thinking_tokens": 2489
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
