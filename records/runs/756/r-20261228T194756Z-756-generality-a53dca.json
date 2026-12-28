@@ -1,0 +1,192 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.9304356,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 43.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 96401,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 96401,
+    "cache_read_input_tokens": 257298,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 19025,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 19025,
+      "cache_read_input_tokens": 80685,
+      "input_tokens": 2,
+      "output_tokens": 1760,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5386,
+    "output_tokens_details": {
+     "thinking_tokens": 2182
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "da64bd38a28c555c6aea35e68d864b8d64505e38",
+ "cost_usd": 0.930436,
+ "dedupe_key": "eic/EpsilonEridani|756|b59ca4e2e22c0a49b0b8fca3738be10b3b31ef9f|generality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "bee61574374202fe96af5fe3c86618500ea3b775ed2f242df959127256f2b78a",
+ "diff_sha256": "bee61574374202fe96af5fe3c86618500ea3b775ed2f242df959127256f2b78a",
+ "duration_s": 43.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Radial.lean:358 `theorem tendsto_softRadialIntegral_nhdsGT_zero_atTop (hA : LipschitzOnWith K A (Icc 0 1)) (hpos : 0 < A 1) (h\u03c9 : 0 < \u03c9\u2080) : Tendsto (fun lam => softRadialIntegral A lam \u03c9\u2080) (\ud835\udcdd[>] 0) atTop`. The PR does not add it, and the new proof at Interference.lean:467-471 rebuilds `hlog` and the `add_atTop` step.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Interference.lean",
+   "fix": "Derive it from the general result: `obtain \u27e8K, hK\u27e9 := exists_lipschitzOnWith_eikonalAngularAverage L M hL hM`, then `simpa only [eikonalSoftRealContraction_def] using (tendsto_softRadialIntegral_nhdsGT_zero_atTop hK hpos h\u03c9).const_mul_atTop (div_pos h\u03b1 Real.pi_pos)`. Drop the local `hlog` argument.",
+   "issue": "`tendsto_eikonalSoftRealContraction_nhdsGT_zero_atTop` repeats the logarithmic-divergence argument for the special case `A = eikonalAngularAverage L M`. The general theorem for any Lipschitz `A` with `0 < A 1` already exists in the imported `Radial.lean`.",
+   "line": 461
+  },
+  {
+   "evidence": "`eikonalAngularAverage_chargedLine_swap` (line 229) holds for all `M`, and `softRadialIntegral_const_mul` (Radial.lean:225) with `c = -1` carries the sign through the radial integral. The proof at lines 393-398 instead specialises both swaps to the diagonal.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Interference.lean",
+   "fix": "Add `eikonalSoftRealContraction_chargedLine_swap : eikonalSoftRealContraction \u03b1 (chargedLine p' p Q) M lam \u03c9\u2080 = -eikonalSoftRealContraction \u03b1 (chargedLine p p' Q) M lam \u03c9\u2080` for `M : \u03ba \u2192 ChargedLeg (Lorentz.Vector 3)`, and the `right` version via `eikonalSoftRealContraction_comm`. Then derive `_chargedLine_comm` by applying both and `neg_neg`.",
+   "issue": "`eikonalSoftRealContraction_chargedLine_comm` covers only a charged line contracted with itself. The underlying fact is a sign reversal against any family `M`, which the PR proves for `eikonalAngularAverage` but not for the contraction. The mixed (interference) contraction therefore has no exchange rule, although the neighbouring `_chargedLine_self` lemmas are stated for arbitrary `M`.",
+   "line": 389
+  }
+ ],
+ "head_sha": "b59ca4e2e22c0a49b0b8fca3738be10b3b31ef9f",
+ "merge_base_sha": "6a5eeabe205cfb1047412484121f40e0eaccd17a",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 756,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "99e540033a4ede3311ab7b5a7762e13469c45de658572266bc790085f7d8ef04",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T194756Z-756-generality-a53dca",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T19:47:56Z",
+ "submitted_by": "wdconinc",
+ "summary": "The soft-real divergence theorem re-proves an existing general radial theorem, and the exchange symmetry of the soft-real contraction is stated only for the diagonal case although the PR proves the general sign rule one level down. The other new statements are at the natural level.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/RadiativeCorrections/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/Vertex/ChargedLine.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Radial.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Interference.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 9,
+   "Read": 2
+  },
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "4e144428990b34155696a3951bbb2e098be52cee01ce5d84d50db4aaf70a2fd7",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 96401,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 96401,
+  "cache_read_input_tokens": 257298,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 19025,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 19025,
+    "cache_read_input_tokens": 80685,
+    "input_tokens": 2,
+    "output_tokens": 1760,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5386,
+  "output_tokens_details": {
+   "thinking_tokens": 2182
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
