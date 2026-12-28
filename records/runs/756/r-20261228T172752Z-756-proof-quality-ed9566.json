@@ -1,0 +1,206 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.783641,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 40.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 82840,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 82840,
+    "cache_read_input_tokens": 104945,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 17028,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 17028,
+      "cache_read_input_tokens": 69121,
+      "input_tokens": 2,
+      "output_tokens": 2951,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4995,
+    "output_tokens_details": {
+     "thinking_tokens": 1324
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "da64bd38a28c555c6aea35e68d864b8d64505e38",
+ "cost_usd": 0.783641,
+ "dedupe_key": "eic/EpsilonEridani|756|7f6fc85843b7249679e9d8401eb9f831d09349b8|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "2b5fd2987318913717e3e99badcbe9c08f65748bc1d38e76f2013db09c78b4b3",
+ "diff_sha256": "2b5fd2987318913717e3e99badcbe9c08f65748bc1d38e76f2013db09c78b4b3",
+ "duration_s": 40.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The proof uses only `onShellEnergy_def` and square-root lemmas. A grep for `onShellEnergy` with `\u2264`, `<` or `closedBall` in `code/EpsilonEridani` finds no existing version; `MassShell.lean` has only `norm_le_onShellEnergy` and the `abs_mul_*_lt_onShellEnergy` bounds.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/MultiPhoton.lean",
+   "fix": "Extract it to `MassShell.lean` for general `d`, e.g. `onShellEnergy_le_iff : onShellEnergy m p \u2264 \u03c9 \u2194 \u2016p\u2016 \u2264 \u221a(\u03c9 ^ 2 - m ^ 2)` under `|m| \u2264 \u03c9`, and derive `hset` from it in one line.",
+   "issue": "`hset` proves inline that the energy sublevel set `{p | onShellEnergy lam p \u2264 \u03c9\u2080}` is `closedBall 0 \u221a(\u03c9\u2080\u00b2 - lam\u00b2)`. This is a general kinematic fact with no eikonal content, and any phase-space integral with an energy cutoff will need it.",
+   "line": 237
+  },
+  {
+   "evidence": "Lines 311-317 use only mass-shell and Minkowski-product lemmas, and nothing about `L` beyond `hL i`. A grep for `minkowskiProduct_onShellMomentum` finds only `minkowskiProduct_onShellMomentum_self`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/MultiPhoton.lean",
+   "fix": "State it as a lemma, e.g. `minkowskiProduct_onShellMomentum_pos (hp : \u2016p.spatialPart\u2016 < p.timeComponent) (hm : m \u2260 0) (k) : 0 < \u27eap, onShellMomentum m k\u27eb\u2098`, next to the mass-shell API. Then use it in `hpos` after `exists_onShellMomentum_eq_iff`.",
+   "issue": "`hpos` proves inside `softEmissionRate_eq_pow_div_factorial` that a future timelike momentum has positive Minkowski product with any massive on-shell momentum. This is the reason the propagator denominators never vanish, and it is reusable, but it is hidden in the rate computation.",
+   "line": 311
+  },
+  {
+   "evidence": "`upstream/TauCeti/TauCeti/Analysis/SpecialFunctions/Sqrt.lean:153` states it. The repo already uses it this way at `PhaseSpace/Basic.lean:163` and `PhaseSpace/TwoBody.lean:101-104`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Radial.lean",
+   "fix": "Use `Real.hasDerivAt_sqrt_sq_add (p := lam ^ 2) k (by positivity)` with `add_comm`, then `.div_const lam`, and close with `div_div`. Import `TauCeti.Analysis.SpecialFunctions.Sqrt` in place of the newly added `Mathlib.Analysis.SpecialFunctions.Sqrt` if nothing else needs the latter.",
+   "issue": "`hderiv` re-derives the derivative of `k \u21a6 \u221a(lam\u00b2 + k\u00b2)` from `hasDerivAt_pow` with `convert`, `simp only [E] at this \u22a2`, `field_simp` and `ring`. The script depends on the exact normal form that `convert` leaves behind, and the derivative already exists as a named lemma.",
+   "line": 170
+  },
+  {
+   "evidence": "Lines 260-269 chain `setIntegral_massShellMeasure_eq`, `hset`, `setIntegral_congr_set`, `TauCeti.setIntegral_ball_zero_eq_integral_Ioo`, `setIntegral_congr_fun`, `integral_const_mul`, `finrank_euclideanSpace_fin`, `\u2190 integral_Ioc_eq_integral_Ioo`, `\u2190 intervalIntegral.integral_of_le`, `eikonalSoftRealContraction_def`, `softRadialIntegral_eq_integral_momentum` and `\u2190 hR`, then need `simp only [Nat.reduceSub]` and `field_simp`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/MultiPhoton.lean",
+   "fix": "Move `hang` (the angular integral at fixed `r`) to a private lemma, and write the final step as a `calc` whose stages are the ball integral, the radial integral over `0..R`, and `softRadialIntegral`.",
+   "issue": "The proof of `setIntegral_massShellMeasure_neg_eikonalCurrent_eikonalCurrent` ends in a single `rw` of about a dozen steps with a nested `by rw [...]` inside `setIntegral_congr_fun`. It mixes the change to polar coordinates, the angular integral, the set-to-interval conversion and the radial substitution, so an upstream rename or a changed intermediate form breaks it with no visible intermediate goal.",
+   "line": 260
+  }
+ ],
+ "head_sha": "7f6fc85843b7249679e9d8401eb9f831d09349b8",
+ "merge_base_sha": "6a5eeabe205cfb1047412484121f40e0eaccd17a",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 756,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "affea7e5b17f30355c1c40d092b8b44bc24c052d9f42cec7caef385c23723b0d",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T172752Z-756-proof-quality-ed9566",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T17:27:52Z",
+ "submitted_by": "wdconinc",
+ "summary": "No undocumented `change`/`show` or definitional-equality abuse. However, two general mass-shell facts are buried inside soft-photon proofs, one derivative is re-proved by hand, and the one-photon phase-space theorem closes with a brittle rewrite chain.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Radial.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/MultiPhoton.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Kinematics/PhaseSpace/TwoBody.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/MassShell.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 8,
+   "Read": 3
+  },
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e33699f97364353ef129dfa414ab7dc728ec311b95b3bbf00814effb8efa6227",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 82840,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 82840,
+  "cache_read_input_tokens": 104945,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 17028,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 17028,
+    "cache_read_input_tokens": 69121,
+    "input_tokens": 2,
+    "output_tokens": 2951,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4995,
+  "output_tokens_details": {
+   "thinking_tokens": 1324
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

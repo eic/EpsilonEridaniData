@@ -1,0 +1,206 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8459106,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 54.7,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 85181,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 85181,
+    "cache_read_input_tokens": 168613,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 15756,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 15756,
+      "cache_read_input_tokens": 72734,
+      "input_tokens": 2,
+      "output_tokens": 2040,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6535,
+    "output_tokens_details": {
+     "thinking_tokens": 2273
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "da64bd38a28c555c6aea35e68d864b8d64505e38",
+ "cost_usd": 0.845911,
+ "dedupe_key": "eic/EpsilonEridani|756|7f6fc85843b7249679e9d8401eb9f831d09349b8|generality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "2b5fd2987318913717e3e99badcbe9c08f65748bc1d38e76f2013db09c78b4b3",
+ "diff_sha256": "2b5fd2987318913717e3e99badcbe9c08f65748bc1d38e76f2013db09c78b4b3",
+ "duration_s": 54.7,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`hA` is used only for the `ContinuousOn g` argument of `integral_comp_mul_deriv''`. Mathlib's `integral_comp_mul_deriv_of_deriv_nonneg` (IntervalIntegral/IntegrationByParts.lean:529) has no hypothesis on `g`; it needs `0 \u2264 f'` on the open interval, and here `f' k = k / (E k * lam) \u2265 0` for `k > 0`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Radial.lean",
+   "fix": "State it as `(A : \u211d \u2192 \u211d) {lam \u03c9\u2080 : \u211d} (hlam : 0 < lam) (hcut : lam \u2264 \u03c9\u2080)`. Replace `integral_comp_mul_deriv''` with `intervalIntegral.integral_comp_mul_deriv_of_deriv_nonneg`, and drop the `exists_lipschitzOnWith_eikonalAngularAverage` step at the call site in MultiPhoton.lean.",
+   "issue": "`softRadialIntegral_eq_integral_momentum` assumes `hA : ContinuousOn A (Icc 0 1)`, which is not needed. The sibling `softRadialIntegral_eq_integral_energy` (line 142) holds for arbitrary `A`.",
+   "line": 163
+  },
+  {
+   "evidence": "If `onShellEnergy m p = 0`, then `norm_le_onShellEnergy` (line 107) gives `\u2016p\u2016 \u2264 0`, so `p = 0`. The left side is then `ofTimeAndSpatial 0 0 = 0` and the right side is `0 \u2022 _ = 0`.",
+   "file": "EpsilonEridani/Relativity/Tensors/RealTensor/Vector/MassShell.lean",
+   "fix": "State it unconditionally as `(m : \u211d) (p : EuclideanSpace \u211d (Fin d)) : onShellMomentum m p = onShellEnergy m p \u2022 ofTimeAndSpatial 1 ((onShellEnergy m p)\u207b\u00b9 \u2022 p)`, splitting on `onShellEnergy m p = 0` in the proof. Remove \"nonzero energy\" from the lemma docstring and the module docstring.",
+   "issue": "`onShellMomentum_eq_smul_ofTimeAndSpatial_one` assumes `hE : onShellEnergy m p \u2260 0`, but the identity also holds at zero energy. Both callers must therefore supply a needless side condition.",
+   "line": 173
+  },
+  {
+   "evidence": "After `exp_mul_exp_eq_exp_add` and `congr 1`, the proof is exactly this general statement. It uses only `softEmissionRate_eq_pow_div_factorial`, which is stated for arbitrary `L : \u03b9 \u2192 ChargedLeg (Lorentz.Vector 3)`; the charged line enters only through `norm_spatialPart_chargedLine_lt_timeComponent`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Corrections/Exponentiation.lean",
+   "fix": "Add to MultiPhoton.lean, for general `L` with `hL`, `hlam`, `hcut`: `PowerSeries.mk (fun n => softEmissionRate 1 L n lam \u03c9\u2080) = rescale (eikonalSoftRealContraction 1 L L lam \u03c9\u2080) (PowerSeries.exp \u211d)`. Derive `rescale_exp_mul_mk_softEmissionRate` from it with `exp_mul_exp_eq_exp_add`.",
+   "issue": "The power-series form of exponentiation is proved only for `chargedLine p p' Q`, although its real-emission content holds for any family of future timelike legs. The `HasSum` form is already split into the general `hasSum_softEmissionRate` and a charged-line corollary; this one is not, so lepton\u2013hadron legs would need the proof repeated.",
+   "line": 93
+  },
+  {
+   "evidence": "The proof steps are reindexing of finite sums and products, `Finset.mul_sum`/`sum_mul`, and `mul_inv_cancel_left\u2080`/`inv_mul_cancel_left\u2080`. The last two are stated for a group with zero (Mathlib/Algebra/GroupWithZero/Basic.lean:371).",
+   "file": "EpsilonEridani/Mathematics/Algebra/BigOperators/InvPartialSum.lean",
+   "fix": "Use `[Semifield K]` in both signatures.",
+   "issue": "`sum_equiv_fin_prod_inv_sum` and the private `sum_perm_prod_inv_sum_Ici` (line 44) assume `[Field K]`, but neither the statement nor the proof uses subtraction or negation. This excludes `\u211d\u22650` and `\u211a\u22650` from a general algebraic lemma.",
+   "line": 79
+  }
+ ],
+ "head_sha": "7f6fc85843b7249679e9d8401eb9f831d09349b8",
+ "merge_base_sha": "6a5eeabe205cfb1047412484121f40e0eaccd17a",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 756,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "c4c481c2ebcdd12d17e49c332ddb2c8334a031f75bb58d8704ffafedf545b89b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T172702Z-756-generality-946596",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T17:27:02Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two new lemmas carry hypotheses the results do not need. The power-series exponentiation is proved only for a charged line although its real-emission content holds for any legs, and the eikonal identity assumes `Field` where `Semifield` suffices.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Radial.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/Vertex/ChargedLine.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 10,
+   "Read": 1
+  },
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "62b201873a70e5dd347e9ab198c80ae407616638ab24390e78e9bd4a820ed967",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 85181,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 85181,
+  "cache_read_input_tokens": 168613,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 15756,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 15756,
+    "cache_read_input_tokens": 72734,
+    "input_tokens": 2,
+    "output_tokens": 2040,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6535,
+  "output_tokens_details": {
+   "thinking_tokens": 2273
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
