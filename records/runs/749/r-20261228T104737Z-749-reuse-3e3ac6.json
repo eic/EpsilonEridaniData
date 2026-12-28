@@ -1,0 +1,297 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.168345,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 87.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 223667,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 223667,
+    "cache_read_input_tokens": 906485,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 18,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 12041,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 12041,
+      "cache_read_input_tokens": 214935,
+      "input_tokens": 2,
+      "output_tokens": 2540,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 9882,
+    "output_tokens_details": {
+     "thinking_tokens": 2398
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "cfd8bfeea1ab8d80a822c16b5b026b5f680543da",
+ "cost_usd": 2.168345,
+ "dedupe_key": "eic/EpsilonEridani|749|54c7484c0bb146ab5c2b34f0bcbb28b7ff7eddd9|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "073ffe02fd1d33253f95b3f63eefc49ebb9d463cc1ff3371bbfbb7e56ba22128",
+ "diff_sha256": "073ffe02fd1d33253f95b3f63eefc49ebb9d463cc1ff3371bbfbb7e56ba22128",
+ "duration_s": 87.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`upstream/TauCeti/TauCeti/Basic/Complex/OfRealSub.lean:28`: `theorem ofReal_sub_ne_zero_of_im_ne_zero {z : \u2102} (hz : z.im \u2260 0) (t : \u211d) : (t : \u2102) - z \u2260 0 := fun h \u21a6 hz (by simpa using congrArg im h)`, the same proof term as in the PR. The repo already uses it for this kernel at `EpsilonEridani/Mathematics/MeasureTheory/Integral/IntervalIntegral/Basic.lean:97`.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Complex/UpperHalfPlane/Dispersion.lean",
+   "fix": "Add `import TauCeti.Basic.Complex.OfRealSub` to both files. Replace `hne` with `Complex.ofReal_sub_ne_zero_of_im_ne_zero hw` and `hsub` with `ofReal_sub_ne_zero_of_im_ne_zero hw.ne'`. Obtain `hadd` as `fun x \u21a6 by simpa using ofReal_sub_ne_zero_of_im_ne_zero (z := -w) (by simpa using hw.ne') x`.",
+   "issue": "`hne : \u2200 x : \u211d, (x - w : \u2102) \u2260 0` re-proves TauCeti's `Complex.ofReal_sub_ne_zero_of_im_ne_zero`. The same re-derivation appears twice in `EpsilonEridani/QFT/Scattering/Amplitude/Dispersion.lean`: `hsub` (line 233) and `hadd` (line 234, the case `z := -w`).",
+   "line": 132
+  },
+  {
+   "evidence": "Both sites run `simpa [div_eq_mul_inv] using (((tendsto_inv\u2080_cobounded (\u03b1 := \u2102)).pow 2).const_mul _).mono_left inf_le_left`, with `(c : \u2102)` in one and `F 0` in the other.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Dispersion.lean",
+   "fix": "Factor out one private lemma, e.g. `private theorem tendsto_const_div_sq (c : \u2102) : Tendsto (fun z : \u2102 \u21a6 c / z ^ 2) (cobounded \u2102 \u2293 \ud835\udcdf upperHalfPlaneSet) (\ud835\udcdd 0)`, placed before `isEvenDispersive_const`. Use it at `(c : \u2102)` there and at `F 0` in `tendsto_dslope_dslope`.",
+   "issue": "`hinv` in `tendsto_dslope_dslope` (`F 0 / z ^ 2 \u2192 0` along `cobounded \u2102 \u2293 \ud835\udcdf upperHalfPlaneSet`) repeats the proof of the `tendsto_div_sq` field of `isEvenDispersive_const` (about line 100), with only the constant changed.",
+   "line": 215
+  }
+ ],
+ "head_sha": "54c7484c0bb146ab5c2b34f0bcbb28b7ff7eddd9",
+ "merge_base_sha": "cfd8bfeea1ab8d80a822c16b5b026b5f680543da",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 749,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "b2b16da9950f29b65844ada6cb3bdfd646f153f88695bb793fbfb78344fd7f50",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T104737Z-749-reuse-3e3ac6",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T10:47:37Z",
+ "submitted_by": "wdconinc",
+ "summary": "No new public declaration is directly replaced by an existing one, and the dispersion relation builds on the existing `upperBoxIntegral` and cut-plane API. Two pieces of proof scaffolding re-derive a TauCeti lemma or repeat a proof given earlier in the same file.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/Moment.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Analyticity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "<outside-workspace>",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/MeasureTheory/Integral/IntervalIntegral/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/Complex/UpperHalfPlane/Cpow.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Basic/Complex/OfRealSub.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Integral/Lebesgue/InvIoi.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/MeasureTheory/WithDensity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/EvenAnalytic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Fourier/Hardy/HarmonicMajorant.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/UpperHalfPlane/Hardy/Cauchy.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/Pick",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/Complex/UpperHalfPlane",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 2,
+   "Grep": 22,
+   "Read": 11
+  },
+  "total_calls": 35,
+  "trace_truncated": false
+ },
+ "transcript_blob": "78aaa61bee1760e2945bad861dee3e2344b3077868c9f58e6c5bf7c260800acf",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 223667,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 223667,
+  "cache_read_input_tokens": 906485,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 18,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12041,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 12041,
+    "cache_read_input_tokens": 214935,
+    "input_tokens": 2,
+    "output_tokens": 2540,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 9882,
+  "output_tokens_details": {
+   "thinking_tokens": 2398
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
