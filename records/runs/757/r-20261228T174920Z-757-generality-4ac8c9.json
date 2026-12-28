@@ -1,0 +1,266 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2184202000000002,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 73.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 121766,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 121766,
+    "cache_read_input_tokens": 257621,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 22599,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 22599,
+      "cache_read_input_tokens": 102476,
+      "input_tokens": 2,
+      "output_tokens": 2509,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 9636,
+    "output_tokens_details": {
+     "thinking_tokens": 3791
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "da64bd38a28c555c6aea35e68d864b8d64505e38",
+ "cost_usd": 1.21842,
+ "dedupe_key": "eic/EpsilonEridani|757|94ce78530bda182a4f68cc8bad84c34370dc5f52|generality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "07be8593e59ce99fb8df410f7fd39afa88f481db785ee0076be345781bc70c29",
+ "diff_sha256": "07be8593e59ce99fb8df410f7fd39afa88f481db785ee0076be345781bc70c29",
+ "duration_s": 73.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Both proofs use only `h.contDiffOn` and the private `h.contDiffOn_zpow_smul`, which itself uses only `h.contDiffOn` restricted to the sphere. TauCeti's `circleLaurentCoeff (f : \u2102 \u2192 E)` (Laurent/Basic.lean:48) is already vector-valued.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Meromorphic/Family.lean",
+   "fix": "State all three for `circleLaurentCoeff` of a Banach- or normed-space-valued family, e.g. `{F : E \u2192 \u2102 \u2192 G} (hF : ContDiffOn \u211d 1 F.uncurry (U \u00d7\u02e2 sphere a \u03c1)) (hU : IsOpen U) (hp : p \u2208 U) (h\u03c1 : 0 < \u03c1) (n : \u2124) : HasFDerivAt (fun q \u21a6 circleLaurentCoeff (F q) a \u03c1 n) (circleLaurentCoeff (fun z \u21a6 fderiv \u211d (F \u00b7 z) p) a \u03c1 n) p`, plus a `ContDiffOn \u211d m` version. Then apply them to families through `h.contDiffOn.mono`.",
+   "issue": "`hasFDerivAt_circleLaurentCoeff` and `fderiv_circleLaurentCoeff_apply` (line 168) assume `MeromorphicFamilyOn 1 F a r k U`, but holomorphy, meromorphy, the order bound `k` and the punctured disc are unused. The matching `C^m` statement is not stated at all; it is inlined in `contDiffOn_coeff_laurentSeries` (line 216).",
+   "line": 152
+  },
+  {
+   "evidence": "`HasLaurentSeriesOnAnnulus.exists_analyticAt_eventuallyEq_iff` (TauCeti Laurent/Expansion.lean:473) is an iff for `f : \u2102 \u2192 E`. Mathlib's `MeromorphicAt.meromorphicOrderAt_nonneg_iff` and `meromorphicOrderAt_smul` (Meromorphic/Order.lean:323, 444) are also vector-valued.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Complex/Laurent/MeromorphicGerm.lean",
+   "fix": "State it for `{E} [NormedAddCommGroup E] [NormedSpace \u2102 E] [CompleteSpace E] {f : \u2102 \u2192 E}`. Prove the forward direction like the reverse one: `(z - a) ^ (-k) \u2022 f z` has nonnegative order, so it extends analytically and `exists_analyticAt_eventuallyEq_iff` gives the vanishing.",
+   "issue": "`meromorphicAt_and_le_meromorphicOrderAt_iff_circleLaurentCoeff_eq_zero` is restricted to `f : \u2102 \u2192 \u2102`, though its statement mentions no germ and every notion in it is defined for `\u2102 \u2192 E`. Only the forward direction's detour through `meromorphicGerms.laurentSeries` forces scalar values.",
+   "line": 64
+  },
+  {
+   "evidence": "All four fields make sense for `G`-valued `F`. `ContDiffOn.differentiableOn_fderiv_slice` in this PR is already stated for general `G` and gives holomorphy of the full `fderiv`; the remaining scalar input is the order criterion flagged above.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Meromorphic/Family.lean",
+   "fix": "Take `F : E \u2192 \u2102 \u2192 G` with `G` a complex Banach space, use `\u2022` in `meromorphicFamilyOn_zpow_mul`, and prove `MeromorphicFamilyOn m (fun p z \u21a6 fderiv \u211d (F \u00b7 z) p) a r k U` from the `m + 1` hypothesis. Derive `fderiv_apply` by evaluating at `v`, and keep only `section Germ` scalar.",
+   "issue": "`MeromorphicFamilyOn` fixes `F : E \u2192 \u2102 \u2192 \u2102`, so the Fr\u00e9chet derivative of a family, valued in `E \u2192L[\u211d] \u2102`, is not itself a family. Closure can only be stated one fixed direction at a time (`fderiv_apply`, line 185), although the consumer iterates the derivative `\u03c9(\u0393) + 1` times.",
+   "line": 97
+  },
+  {
+   "evidence": "`ContinuousLinearMap.intervalIntegral_apply {\u03c6 : \u211d \u2192 F \u2192L[\ud835\udd5c] E}` with `[RCLike \ud835\udd5c]` (Mathlib IntervalIntegral/Basic.lean:887-891). The extended module `ParametricCircleIntegral.lean:34-36` uses exactly these `\ud835\udd5c` variables.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Calculus/ParametricCircleIntegralExtensions.lean",
+   "fix": "Generalise to `{\ud835\udd5c} [RCLike \ud835\udd5c] [NormedSpace \ud835\udd5c E] [SMulCommClass \ud835\udd5c \u2102 E] [NormedSpace \ud835\udd5c H] {g : \u2102 \u2192 H \u2192L[\ud835\udd5c] E}`. The two `ContDiffOn \u211d` theorems can stay over `\u211d`.",
+   "issue": "`ContinuousLinearMap.circleIntegral_apply` is stated only for `\u211d`-linear maps `H \u2192L[\u211d] E`, so it does not apply to `\u2102`-linear maps. The Mathlib lemma it wraps holds over any `RCLike \ud835\udd5c`.",
+   "line": 76
+  }
+ ],
+ "head_sha": "94ce78530bda182a4f68cc8bad84c34370dc5f52",
+ "merge_base_sha": "da64bd38a28c555c6aea35e68d864b8d64505e38",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 757,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "87d31889b9aa564a5050153df563fb014327d047739d7d953e8fbaee16c1e309",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T174920Z-757-generality-4ac8c9",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T17:49:20Z",
+ "submitted_by": "wdconinc",
+ "summary": "The circle-coefficient derivative theorems carry meromorphy, order and holomorphy hypotheses that their proofs never use. The order criterion, the family predicate and `circleIntegral_apply` are specialised to scalar values or real scalars, although the upstream API they rest on is general.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/Laurent",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/Laurent/PrincipalPart.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/Laurent/MeromorphicGerm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/Meromorphic/LaurentSeries.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/DimensionalRegularization/Meromorphic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Renormalization/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/RingTheory/LaurentSeries/PolePart.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/ParametricCircleIntegral.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/Laurent/Expansion.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Meromorphic/Order.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/Parameter/Deriv.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Calculus/FDeriv/RestrictScalars.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/Meromorphic/Family.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/Complex/Laurent/MeromorphicGerm.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 15,
+   "Read": 7
+  },
+  "total_calls": 23,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d26b071837a9fda112687b67faf12be51ba3b98ac5923b8280e66f38c427b743",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 121766,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 121766,
+  "cache_read_input_tokens": 257621,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 22599,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 22599,
+    "cache_read_input_tokens": 102476,
+    "input_tokens": 2,
+    "output_tokens": 2509,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 9636,
+  "output_tokens_details": {
+   "thinking_tokens": 3791
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

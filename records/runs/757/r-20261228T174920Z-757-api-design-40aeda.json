@@ -1,0 +1,217 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7552942,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 48.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 75649,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 75649,
+    "cache_read_input_tokens": 142871,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 10640,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 10640,
+      "cache_read_input_tokens": 68318,
+      "input_tokens": 4,
+      "output_tokens": 2144,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6074,
+    "output_tokens_details": {
+     "thinking_tokens": 1989
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "da64bd38a28c555c6aea35e68d864b8d64505e38",
+ "cost_usd": 0.755294,
+ "dedupe_key": "eic/EpsilonEridani|757|94ce78530bda182a4f68cc8bad84c34370dc5f52|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "07be8593e59ce99fb8df410f7fd39afa88f481db785ee0076be345781bc70c29",
+ "diff_sha256": "07be8593e59ce99fb8df410f7fd39afa88f481db785ee0076be345781bc70c29",
+ "duration_s": 48.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Roadmap `Renormalization/README.md:529` defines `R\u0304(\u0393) = U(\u0393) + \u03a3_\u03b3 C(\u03b3) \u00b7 U(\u0393/\u03b3)`, and 1.4 (lines 582-587) differentiates `R\u0304(\u0393)` and commutes the pole part past the derivative. Grepping `MeromorphicFamilyOn` in `./code` finds no algebraic closure lemma.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Meromorphic/Family.lean",
+   "fix": "Add `MeromorphicFamilyOn.add` (same `k`), `MeromorphicFamilyOn.mul` (orders `k\u2081 + k\u2082`), `neg` or `const_smul`, a finite `sum`, and a `congr` for families that agree on `U \u00d7\u02e2 (eball a r \\ {a})`.",
+   "issue": "`MeromorphicFamilyOn` has only `mono`, `fderiv_apply` and the constructor `meromorphicFamilyOn_zpow_mul`. It has no `add`, `mul` or `congr`, so a consumer combining two families must re-prove all four fields by hand.",
+   "line": 97
+  },
+  {
+   "evidence": "The counterterms `C(\u03b3) = \u2212T(R\u0304(\u03b3))` (roadmap `README.md:529`) appear as factors inside `R\u0304(\u0393)`, so the recursion needs `T` of a family to be a family again.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Meromorphic/Family.lean",
+   "fix": "Add `MeromorphicFamilyOn.principalPart`: for `m : \u2115\u221e`, `U` open and `0 < r`, the family `fun q z \u21a6 (principalPart (\u03c6 q)).eval (z - a)\u207b\u00b9` satisfies `MeromorphicFamilyOn m _ a r k U`. The uniform finite sum in `eval_principalPart_eq_sum` and `contDiffOn_coeff_principalPart` supply the joint smoothness.",
+   "issue": "`contDiffOn_eval_principalPart` gives smoothness in the parameter only at a fixed `w`. Nothing says that the pole part `(q, z) \u21a6 (principalPart (\u03c6 q)).eval (z - a)\u207b\u00b9` is itself a `MeromorphicFamilyOn`, so the predicate is not closed under the subtraction operator `T`.",
+   "line": 282
+  },
+  {
+   "evidence": "The file declares `contDiffOn_coeff_laurentSeries`, `fderiv_coeff_laurentSeries_apply`, `fderiv_coeff_polePart_apply` and `contDiffOn_coeff_principalPart`; the other two do not exist. Without `contDiffOn_coeff_polePart`, the `fderiv` equation for `polePart` does not by itself tell a consumer that the coefficient is differentiable.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Meromorphic/Family.lean",
+   "fix": "Add `contDiffOn_coeff_polePart`. Extract `hcoeff` as a public `fderiv_coeff_principalPart_apply` and use it in `fderiv_eval_principalPart_apply`.",
+   "issue": "The three coefficient families are incomplete. `laurentSeries` has both a `contDiffOn_coeff_*` and an `fderiv_coeff_*_apply` lemma, `polePart` has only the derivative lemma, and `principalPart` has only the smoothness lemma. The missing `principalPart` derivative statement is proved inline as `hcoeff` in `fderiv_eval_principalPart_apply`.",
+   "line": 249
+  },
+  {
+   "evidence": "`upstream/TauCeti/TauCeti/Analysis/Calculus/ContDiffZPow.lean:56`: `theorem ContDiffOn.zpow (hf : ContDiffOn \ud835\udd5c n f s) (h : (\u2200 z \u2208 s, f z \u2260 0) \u2228 0 \u2264 m)`, for values in any normed division algebra over `\ud835\udd5c`, which covers `\u2102` over `\u211d`. `upstream/TauCeti/TauCeti/Topology/MetricSpace/EBall.lean:53` has the sphere lemma.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Meromorphic/Family.lean",
+   "fix": "Delete `contDiffOn_sub_zpow` and use `ContDiffOn.zpow` from `TauCeti.Analysis.Calculus.ContDiffZPow` with `Or.inl` nonvanishing. Either inline `sphere_subset_eball_sdiff_center` as the Tau Ceti lemma with `closedBall_zero`, or make it public in a metric-space module.",
+   "issue": "Two `private` helpers state general facts about upstream types only. `contDiffOn_sub_zpow` is a special case of a public Tau Ceti theorem. `sphere_subset_eball_sdiff_center` (line 80) is the punctured-disc case of `TauCeti.sphere_subset_eball_sdiff_closedBall` and is independent of meromorphic families.",
+   "line": 87
+  }
+ ],
+ "head_sha": "94ce78530bda182a4f68cc8bad84c34370dc5f52",
+ "merge_base_sha": "da64bd38a28c555c6aea35e68d864b8d64505e38",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 757,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "96de346e0e19f04a59ee48f31a5bab41d694dedd2124e5262d8615cddb5b2af1",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T174920Z-757-api-design-40aeda",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T17:49:20Z",
+ "submitted_by": "wdconinc",
+ "summary": "`MeromorphicFamilyOn` has no closure under sums, products or the pole part, so the Layer 1.4 consumer cannot form or differentiate `R\u0304(\u0393)` without unpacking the structure. Coefficient lemmas are missing from the parallel families, and two general facts are hidden as `private` helpers.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/Laurent",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Calculus/ContDiffZPow.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Renormalization/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/RingTheory/LaurentSeries/PolePart.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Renormalization/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Topology/MetricSpace/EBall.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 8,
+   "Read": 4
+  },
+  "total_calls": 13,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e36c21e569b6490a383a6c6329b91619ff73f6f4517eff3e111c5f97b4a74131",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 75649,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 75649,
+  "cache_read_input_tokens": 142871,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10640,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 10640,
+    "cache_read_input_tokens": 68318,
+    "input_tokens": 4,
+    "output_tokens": 2144,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6074,
+  "output_tokens_details": {
+   "thinking_tokens": 1989
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

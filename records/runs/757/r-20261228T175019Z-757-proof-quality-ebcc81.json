@@ -1,0 +1,187 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7253480000000001,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 38.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 76653,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 76653,
+    "cache_read_input_tokens": 81060,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 32479,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 32479,
+      "cache_read_input_tokens": 47483,
+      "input_tokens": 4,
+      "output_tokens": 2006,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4794,
+    "output_tokens_details": {
+     "thinking_tokens": 1930
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "da64bd38a28c555c6aea35e68d864b8d64505e38",
+ "cost_usd": 0.725348,
+ "dedupe_key": "eic/EpsilonEridani|757|94ce78530bda182a4f68cc8bad84c34370dc5f52|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "07be8593e59ce99fb8df410f7fd39afa88f481db785ee0076be345781bc70c29",
+ "diff_sha256": "07be8593e59ce99fb8df410f7fd39afa88f481db785ee0076be345781bc70c29",
+ "duration_s": 38.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`hcoeff (i : \u2115) : fderiv \u211d (fun q \u21a6 (principalPart (\u03c6 q)).coeff i) p v = (principalPart \u03c8).coeff i` does not depend on `w` or on the finite-sum argument. It repeats the `i = 0` / `coeff_laurentSeries_neg` case split of `contDiffOn_coeff_principalPart` (lines 276-277).",
+   "file": "EpsilonEridani/Mathematics/Analysis/Meromorphic/Family.lean",
+   "fix": "Extract it as `MeromorphicFamilyOn.fderiv_coeff_principalPart_apply`, with the same hypotheses and an index `i : \u2115`, next to `contDiffOn_coeff_principalPart`. Then use it in the final `rw`.",
+   "issue": "`hcoeff` inside `fderiv_eval_principalPart_apply` proves that each coefficient of the principal part commutes with the parameter derivative. This reusable fact is hidden in the proof, although its smoothness counterpart `contDiffOn_coeff_principalPart` is a public theorem.",
+   "line": 301
+  },
+  {
+   "evidence": "`grep contDiff_prodMk_left` hits the three `.comp (contDiff_prodMk_left _).contDiffOn ... .contDiffAt ... .differentiableAt one_ne_zero` chains. `grep ContDiffOn.fderiv_left` hits the two identical `(ContDiffOn.fderiv_left (n := 0) hU (by simpa using _)).continuousOn.comp (by fun_prop : Continuous fun z : \u2102 \u21a6 (p, z)).continuousOn` blocks. The existing `TauCeti.contDiffOn_comp_prodMk_left` assumes `ContDiffAt` at every point of the product, so it does not cover the sphere case.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Meromorphic/Family.lean",
+   "fix": "Add two general lemmas in a file that all three can import. One gives `ContDiffOn \u211d n (fun q \u21a6 F q z) U` from `ContDiffOn \u211d n F.uncurry (U \u00d7\u02e2 D)` and `z \u2208 D`. The other gives `ContinuousOn (fun z \u21a6 fderiv \u211d (fun q \u21a6 F q z) p) D` for `U` open and `p \u2208 U`. Replace all five inline proofs with them.",
+   "issue": "Two facts about a jointly `C\u00b9` family on `U \u00d7\u02e2 D` are re-proved inline. (1) Differentiability of the slice `q \u21a6 F q z` at `p` appears three times: here (`hdiff`), Parameter/Deriv.lean:66 (`hdiff`) and ParametricCircleIntegralExtensions.lean:60 (`hd`). (2) Continuity of `z \u21a6 fderiv \u211d (fun q \u21a6 F q z) p` appears twice: Family.lean:174 and Parameter/Deriv.lean:49 (both `hcont`).",
+   "line": 158
+  }
+ ],
+ "head_sha": "94ce78530bda182a4f68cc8bad84c34370dc5f52",
+ "merge_base_sha": "da64bd38a28c555c6aea35e68d864b8d64505e38",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 757,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "2664e96ad6bd81144e810a741d160af91aba717f8e09c6c47c48b1888d7a24c1",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T175019Z-757-proof-quality-ebcc81",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T17:50:19Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are generally short and readable, but one reusable theorem is buried in a `have`, and the same parameter-slice arguments are re-proved across three files. Both should be factored into lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/ParametricCircleIntegral.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Calculus/ContDiff/Prod.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/ParametricCircleIntegral.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 8,
+   "Read": 2
+  },
+  "total_calls": 10,
+  "trace_truncated": false
+ },
+ "transcript_blob": "6bb9421f363ddea9b750f3a9df861602ee71e9c0d17440d0c06077632753b73f",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 76653,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 76653,
+  "cache_read_input_tokens": 81060,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 32479,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 32479,
+    "cache_read_input_tokens": 47483,
+    "input_tokens": 4,
+    "output_tokens": 2006,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4794,
+  "output_tokens_details": {
+   "thinking_tokens": 1930
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
