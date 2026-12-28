@@ -1,0 +1,201 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7080533999999999,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 52.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 69189,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 69189,
+    "cache_read_input_tokens": 148007,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3159,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3159,
+      "cache_read_input_tokens": 69339,
+      "input_tokens": 2,
+      "output_tokens": 1919,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6245,
+    "output_tokens_details": {
+     "thinking_tokens": 2940
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "cfd8bfeea1ab8d80a822c16b5b026b5f680543da",
+ "cost_usd": 0.708053,
+ "dedupe_key": "eic/EpsilonEridani|744|9169138b13fa12eee3a5cdc0146d812a47b49911|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "b45b212f93bde03db692f969cf5b738029088d5db6e80f15c9f3c1d60a5a17ce",
+ "diff_sha256": "b45b212f93bde03db692f969cf5b738029088d5db6e80f15c9f3c1d60a5a17ce",
+ "duration_s": 52.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Grep for `easurable` in Kernel.lean hits only `measurableSet_Ioo` at line 292. The sibling `Erbl/Basic.lean:256-269` provides `measurable_uncurry_erblKernel`, `measurable_erblKernel_left` and `measurable_erblKernel_right`, all `@[fun_prop]`.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Evolution/Kernel.lean",
+   "fix": "Add `@[fun_prop]` lemmas `measurable_uncurry_nonSingletKernel (\u03be) : Measurable (Function.uncurry (nonSingletKernel \u03be))`, `measurable_nonSingletKernel_left` and `measurable_nonSingletKernel_right`.",
+   "issue": "`nonSingletKernel` has no measurability lemma. Its body is unexposed and goes through the private `nonSingletKernelOfLT`, so a consumer must rebuild the kernel piecewise from six region lemmas before any `Integrable`, Fubini or semigroup argument (GeneralizedPartonDistributions 4.1).",
+   "line": 105
+  },
+  {
+   "evidence": "The only `Integrable` hits in Kernel.lean are the hypotheses at lines 243-244 and 252-253. The sibling has `abs_erblKernel_mul_abs_sub_le` (`Erbl/Basic.lean:275`) and `integrableOn_erblKernel_mul_sub_erblKernel_mul` (line 406), and `erbl_add`/`erbl_sub` take H\u00f6lder hypotheses.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Evolution/Kernel.lean",
+   "fix": "Add a diagonal bound such as `|nonSingletKernel \u03be x y| * |x - y| \u2264 2` for `0 \u2264 \u03be`. From it derive `integrable_nonSingletKernel_mul_sub` for `q` H\u00f6lder on `Icc (-a) a` with `0 < r`, `\u03be \u2264 a` and `|y| \u2264 a`, so the hypotheses of `_add` and `_sub` can be discharged.",
+   "issue": "`nonSingletTranspose_add` and `nonSingletTranspose_sub` (line 251) assume integrability of `K_\u03be(x, y) (q x - q y)`, but no lemma in the PR proves this for any class of `q`. Additivity therefore cannot be applied, even to polynomials, without redoing the singular analysis.",
+   "line": 242
+  },
+  {
+   "evidence": "The declared linearity lemmas are `_const`, `_smul`, `_neg`, `_add` and `_sub` (lines 225-255). The parallel operator has `@[simp] erbl_zero` at `Erbl/Basic.lean:442-443`.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Evolution/Kernel.lean",
+   "fix": "Add `@[simp] theorem nonSingletTranspose_zero (\u03be y : \u211d) : nonSingletTranspose c \u03be 0 y = 0`.",
+   "issue": "There is no `nonSingletTranspose_zero`. The simp lemma `nonSingletTranspose_const` is stated for `fun _ => a`, which does not syntactically match `(0 : \u211d \u2192 \u211d)`, so the linearity API has no simp normal form for `nonSingletTranspose c \u03be 0 y`.",
+   "line": 225
+  },
+  {
+   "evidence": "The `@[` grep in Kernel.lean hits only lines 224, 229 and 236. The corresponding ERBL evaluation lemmas `erblKernel_of_lt` and `erblKernel_of_ge` are `@[simp]` (`Erbl/Basic.lean:126-134`).",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Evolution/Kernel.lean",
+   "fix": "Tag these seven lemmas `@[simp]`. Each is a conditional rewrite to a closed form, to `0`, or to the kernel with the negations removed, so none loops.",
+   "issue": "The lemmas that evaluate the kernel carry no `@[simp]`, so `simp` cannot evaluate it even when the region hypotheses are supplied. Affected: `nonSingletKernel_of_lt_of_lt` (109), `_of_mem_Ioc_of_lt` (114), `_of_le_neg_of_lt` (119), `_of_lt_neg_of_ge` (125), `_of_mem_Ico_of_ge` (132), `_of_le_of_ge` (140), and the off-diagonal reflection `nonSingletKernel_neg_neg` (147).",
+   "line": 109
+  }
+ ],
+ "head_sha": "9169138b13fa12eee3a5cdc0146d812a47b49911",
+ "merge_base_sha": "cfd8bfeea1ab8d80a822c16b5b026b5f680543da",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 744,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "4e66610ab893e480d3ec9dd1a22772cd9f39df818c0cd7fd124694e6d1b42238",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261228T072319Z-744-api-design-c48e77",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-28T07:23:19Z",
+ "submitted_by": "wdconinc",
+ "summary": "Bodies are hidden and the region lemmas are exhaustive for `\u03be \u2265 0`, but the new kernel and operator lack measurability, any way to discharge the integrability hypotheses of additivity, and simp lemmas that the sibling ERBL API has.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Meson/DistributionAmplitude/Erbl",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Convolution/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Meson/DistributionAmplitude/Erbl/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/GeneralizedPartonDistributions/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/GeneralizedPartonDistributions/Suggested.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/Evolution/Kernel.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 6,
+   "Read": 3
+  },
+  "total_calls": 10,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d8a7e39e3fb6f07eb41ca1c31e54669f53be03730e42e513d1bd09b071018d55",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 69189,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 69189,
+  "cache_read_input_tokens": 148007,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 3159,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 3159,
+    "cache_read_input_tokens": 69339,
+    "input_tokens": 2,
+    "output_tokens": 1919,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6245,
+  "output_tokens_details": {
+   "thinking_tokens": 2940
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
