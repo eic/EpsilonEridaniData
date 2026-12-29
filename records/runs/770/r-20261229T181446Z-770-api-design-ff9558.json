@@ -1,0 +1,206 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.885176,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 52.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 91432,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 91432,
+    "cache_read_input_tokens": 116040,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 20273,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 20273,
+      "cache_read_input_tokens": 74468,
+      "input_tokens": 4,
+      "output_tokens": 3404,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6524,
+    "output_tokens_details": {
+     "thinking_tokens": 2892
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "77453a27094999af741aeffc1f61b65e3130ea9e",
+ "cost_usd": 0.885176,
+ "dedupe_key": "eic/EpsilonEridani|770|06d7f9b0ef7ef9db6aaf6b977e316324607b1cf1|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "8ff257cdc97c144927171c384d30b3b43f4dce9ffaa298acb1fea6b513522c1f",
+ "diff_sha256": "8ff257cdc97c144927171c384d30b3b43f4dce9ffaa298acb1fea6b513522c1f",
+ "duration_s": 52.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Local copies at lines 72, 108 and 120, and an unfolding at line 90. Grep for `onShellEnergy_neg` in `code` has no hits; MassShell.lean has `onShellEnergy_zero_left` and `onShellEnergy_zero_right` but no neg lemma.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/LightConeFraction.lean",
+   "fix": "Add `@[simp] theorem onShellEnergy_neg (m) (p) : onShellEnergy m (-p) = onShellEnergy m p` to `Relativity/Tensors/RealTensor/Vector/MassShell.lean`. Delete the three local `have`s and the `onShellEnergy_def` unfolding in `twoBodyLightConeFraction_neg_neg`.",
+   "issue": "Evenness of the on-shell energy, `onShellEnergy m (-k) = onShellEnergy m k`, is a characteristic simp lemma of `onShellEnergy`, but it is re-proved as a local `have hneg` three times by unfolding the definition.",
+   "line": 72
+  },
+  {
+   "evidence": "MassShell.lean has only the non-strict `norm_le_onShellEnergy` (line 113) and `abs_mul_norm_lt_onShellEnergy` (line 127), which needs `|\u03b2| < 1` and so does not give the case `\u03b2 = 1`.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/LightConeFraction.lean",
+   "fix": "Add a public `norm_lt_onShellEnergy {m : \u211d} (hm : m \u2260 0) (p) : \u2016p\u2016 < onShellEnergy m p` next to `norm_le_onShellEnergy` in MassShell.lean, and use it in `hlt`.",
+   "issue": "The strict mass-shell bound `\u2016k\u2016 < onShellEnergy m k` for `m \u2260 0` is a general fact about `onShellEnergy`, but it is buried in the local `hlt` of `twoBodyLightConeFraction_mem_Ioo`, where it is proved by unfolding `onShellEnergy_def`.",
+   "line": 130
+  },
+  {
+   "evidence": "FinalStateMeasure.lean has only `_def`, absolute continuity, the finiteness iff, restriction and `map` lemmas: nothing for a.e. congruence, scalars or total mass. The proofs here rewrite with `finalStateMeasure_def` and `withDensity_congr_ae`/`withDensity_smul'` instead.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/Deuteron/MomentumDistribution.lean",
+   "fix": "In `Particles/FinalStateMeasure.lean`, add public `finalStateMeasure_congr_ae`, `finalStateMeasure_const_smul` (`finalStateMeasure \u03bc (c \u2022 a) = \u2016c\u2016\u2091 ^ 2 \u2022 finalStateMeasure \u03bc a`) and `finalStateMeasure_univ` (`= eLpNorm a 2 \u03bc ^ 2` for a.e. strongly measurable `a`). Derive the results here from them, and make the unconditional total-mass theorem public.",
+   "issue": "`momentumDistribution_univ_eq_eNorm_momentumWave` is `private`, yet it is the only total-mass formula valid for every `\u03c7`; the public `momentumDistribution_univ` needs `\u03c7` in the triplet. Its content, and the `congr_ae` and scalar steps in `momentumDistribution_smul_right` (line 158), are general facts about `finalStateMeasure` proved here by unfolding it.",
+   "line": 127
+  },
+  {
+   "evidence": "The position-space counterpart in OrbitalSpin.lean has the full set, all `@[simp]`: `orbitalSpinWave_zero_right` (489), `_add_right` (494), `_smul_right` (502), `_neg_right` (509), `_sub_right` (517). None of the zero/neg/sub versions appears in the new files.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/Deuteron/MomentumDistribution.lean",
+   "fix": "Add `@[simp]` lemmas `momentumWave_zero_right`, `momentumWave_neg_right` and `momentumWave_sub_right`. Add `_zero_right` (`= 0`) and `_neg_right` (`= ` the same measure) for `momentumDistribution`, `protonLightConeDistribution` and `neutronLightConeDistribution`.",
+   "issue": "`momentumWave` has only the `add_right` and `smul_right` simp lemmas, so `simp` has no rule for `\u03c8.momentumWave 0`, `(-\u03c7)` or `(\u03c7 - \u03c7')`. The three measures likewise have only `smul_right`, with no rule for a zero or negated polarisation.",
+   "line": 84
+  }
+ ],
+ "head_sha": "06d7f9b0ef7ef9db6aaf6b977e316324607b1cf1",
+ "merge_base_sha": "4be80a88564e00650fbabd69cbcff9e551293a7c",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 770,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "d01ca4f46235df393c0f7a37dee29a7997de99351b1d7d43f9fc986eaf3f9b46",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261229T181446Z-770-api-design-ff9558",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-29T18:14:46Z",
+ "submitted_by": "wdconinc",
+ "summary": "Definition bodies are hidden and the main theorems are exposed, but general lemmas about `onShellEnergy` and `finalStateMeasure` are inlined or `private` instead of exported from their home files. `momentumWave` and the measures built on it also lack the zero/neg/sub lemmas in the polarisation that `orbitalSpinWave` has.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/FinalStateMeasure.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/LightNuclei/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Fourier",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/Deuteron/OrbitalSpin.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/FinalStateMeasure.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/LightNuclei/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 9,
+   "Read": 2
+  },
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "1b42da2d7bed03dd4d6141adbb542be3d502110e1ef7396ad87f6e658e8ba00f",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 91432,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 91432,
+  "cache_read_input_tokens": 116040,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 20273,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 20273,
+    "cache_read_input_tokens": 74468,
+    "input_tokens": 4,
+    "output_tokens": 3404,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6524,
+  "output_tokens_details": {
+   "thinking_tokens": 2892
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

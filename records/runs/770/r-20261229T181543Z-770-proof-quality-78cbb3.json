@@ -1,0 +1,224 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7697466000000001,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 55.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 74173,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 74173,
+    "cache_read_input_tokens": 275033,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 7212,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 7212,
+      "cache_read_input_tokens": 70270,
+      "input_tokens": 2,
+      "output_tokens": 1590,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6065,
+    "output_tokens_details": {
+     "thinking_tokens": 1959
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "77453a27094999af741aeffc1f61b65e3130ea9e",
+ "cost_usd": 0.769747,
+ "dedupe_key": "eic/EpsilonEridani|770|06d7f9b0ef7ef9db6aaf6b977e316324607b1cf1|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "8ff257cdc97c144927171c384d30b3b43f4dce9ffaa298acb1fea6b513522c1f",
+ "diff_sha256": "8ff257cdc97c144927171c384d30b3b43f4dce9ffaa298acb1fea6b513522c1f",
+ "duration_s": 55.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Grep for `onShellEnergy_neg` in `code/EpsilonEridani` has no hits; `MassShell.lean` has `onShellEnergy_zero_left`/`_zero_right` but no negation lemma. Grep for `have hneg` hits lines 72, 108 and 120.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/LightConeFraction.lean",
+   "fix": "Add `@[simp] theorem onShellEnergy_neg (m : \u211d) (p : EuclideanSpace \u211d (Fin d)) : onShellEnergy m (-p) = onShellEnergy m p := by simp [onShellEnergy_def]` to `Vector/MassShell.lean`. Delete the three `hneg`s and drop `onShellEnergy_def` from the `simp` at line 90.",
+   "issue": "The reusable fact `onShellEnergy m (-k) = onShellEnergy m k` is re-proved as a local `have hneg` at lines 72, 108 and 120, and again by unfolding `onShellEnergy_def` in the `simp` at line 90.",
+   "line": 72
+  },
+  {
+   "evidence": "`FinalStateMeasure.lean` has no invariance lemma. `MeasurableEmbedding.map_withDensity_comp` (`upstream/TauCeti/TauCeti/MeasureTheory/Measure/WithDensity.lean:140`) already gives `(\u03bc.withDensity (g \u2218 f)).map f = (\u03bc.map f).withDensity g` with no measurability assumption on `g`.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/Deuteron/MomentumDistribution.lean",
+   "fix": "Factor it out as a lemma next to `finalStateMeasure`: for `[\u03bc.IsNegInvariant]` and `(fun \u03c9 \u21a6 a (-\u03c9)) =\u1d50[\u03bc] a`, `(finalStateMeasure \u03bc a).IsNegInvariant`. Prove it with `withDensity_congr_ae` and `MeasurableEmbedding.map_withDensity_comp` for `MeasurableEquiv.neg`, then use it in the instance.",
+   "issue": "`h\u03c1`, inside the `IsNegInvariant` instance, proves by a set-by-set `lintegral` computation a general fact: weighting a negation-invariant measure by an a.e. even amplitude gives a negation-invariant measure. The fact is not reusable there, and it obscures that the instance only adds the rescaling by `2\u03c0`.",
+   "line": 171
+  },
+  {
+   "evidence": "`upstream/TauCeti/TauCeti/MeasureTheory/Function/Lp/LIntegralRpow.lean:100` states `eLpNorm f 2 \u03bc ^ 2 = \u222b\u207b a, \u2016f a\u2016\u2091 ^ 2 \u2202\u03bc`; it is already used in `EpsilonEridani/Mathematics/Probability/ImportanceSampling.lean:355`.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/Deuteron/MomentumDistribution.lean",
+   "fix": "Import `TauCeti.MeasureTheory.Function.Lp.LIntegralRpow` and close with `(TauCeti.eLpNorm_two_sq_eq_lintegral (Lp.aestronglyMeasurable (\u03c8.momentumWave \u03c7))).symm`.",
+   "issue": "The final `simpa using (eLpNorm_nnreal_pow_eq_lintegral (p := 2) ...).symm` relies on the default simp set to normalise `\u211d\u22650`/`\u211d\u22650\u221e` casts and an `rpow` into a natural power, which is fragile and hides the step.",
+   "line": 131
+  }
+ ],
+ "head_sha": "06d7f9b0ef7ef9db6aaf6b977e316324607b1cf1",
+ "merge_base_sha": "4be80a88564e00650fbabd69cbcff9e551293a7c",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 770,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "d5e6535a1ef9ac8c37a7c73850e43761e8f48d86d1f310c5e72be72eb27a5937",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261229T181543Z-770-proof-quality-78cbb3",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-29T18:15:43Z",
+ "submitted_by": "wdconinc",
+ "summary": "Evenness of `onShellEnergy` is re-proved inline throughout the kinematics file, and a general invariance lemma is buried inside an instance proof. One `simpa` also re-derives an available lemma through cast normalisation.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/FinalStateMeasure.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/MassShell.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/FinalStateMeasure.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Kinematics/PhaseSpace/TwoBody.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Completeness.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Kinematics/LightConeFraction.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Measure/WithDensity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Probability/ImportanceSampling.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/Deuteron/MomentumDistribution.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 12,
+   "Read": 4
+  },
+  "total_calls": 16,
+  "trace_truncated": false
+ },
+ "transcript_blob": "9ccd24352aae097f2330eee336a238a9256f95b0d29f9e76f3c4e1f1b8882ac7",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 74173,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 74173,
+  "cache_read_input_tokens": 275033,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7212,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 7212,
+    "cache_read_input_tokens": 70270,
+    "input_tokens": 2,
+    "output_tokens": 1590,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6065,
+  "output_tokens_details": {
+   "thinking_tokens": 1959
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
