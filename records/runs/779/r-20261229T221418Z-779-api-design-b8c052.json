@@ -1,0 +1,206 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0309762,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 49.8,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 108583,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 108583,
+    "cache_read_input_tokens": 251061,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1631,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1631,
+      "cache_read_input_tokens": 110261,
+      "input_tokens": 2,
+      "output_tokens": 2383,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5603,
+    "output_tokens_details": {
+     "thinking_tokens": 1677
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "b374c08239751694d69f290b8d792e98be735ceb",
+ "cost_usd": 1.030976,
+ "dedupe_key": "eic/EpsilonEridani|779|1f1922cee89d39501ba814746837afed2af69507|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "dc6c26062cbf67fdba593ddc61ef863a6e263440143f90d15802a95b327df228",
+ "diff_sha256": "dc6c26062cbf67fdba593ddc61ef863a6e263440143f90d15802a95b327df228",
+ "duration_s": 49.8,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The first mentions only `onShellMomentum`, `onShellEnergy` and `ofTimeAndSpatial`; `PhaseSpace/TwoBody.lean:189-191` redoes the same computation inline. The second mentions only `ofTimeAndSpatial` and the Minkowski product, whose general lemma `minkowskiProduct_ofTimeAndSpatial_eq` is already in `MinkowskiProductExtensions.lean:442`.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/OffShell.lean",
+   "fix": "Move the first, public, to `Relativity/Tensors/RealTensor/Vector/MassShell.lean`. State the second for a unit vector `u` (`\u27eaofTimeAndSpatial 1 u, ofTimeAndSpatial 1 u\u27eb\u2098 = 0`), public, in `MinkowskiProductExtensions.lean`, and apply it at `-n`.",
+   "issue": "Two general lemmas are `private` here although neither involves the bound state: `onShellMomentum_add_onShellMomentum_neg` (line 71) and `minkowskiProduct_ofTimeAndSpatial_one_neg_self` (line 78).",
+   "line": 71
+  },
+  {
+   "evidence": "Grep for `twoBodyBoundMomentum` finds only the definition, `_def`, the light-cone product (line 85) and the mass (line 95). Roadmap \u00a72.4 uses the spectator's light-cone fraction and transverse momentum, so the transverse component is needed downstream.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/OffShell.lean",
+   "fix": "Add `timeComponent_twoBodyBoundMomentum` and `spatialPart_twoBodyBoundMomentum` (the latter a multiple of `n`), tagged `@[simp]`, and derive the transverse statement, e.g. `\u27eae, (twoBodyBoundMomentum M m\u2081 m\u2082 n k).spatialPart\u27eb_\u211d = 0` for `e` orthogonal to `n`.",
+   "issue": "The API of `twoBodyBoundMomentum` is incomplete. Its docstring says the momentum transverse to `n` is that of the pair, but no lemma states this, and there are no component lemmas, so consumers must unfold through `_def`.",
+   "line": 60
+  },
+  {
+   "evidence": "The siblings have all of these: `twoBodyLightConeDistribution_univ`, the probability instance and `_neg_left` (LightConeFraction.lean:222, 230, 275), and the proton and neutron versions in `Deuteron/LightConeDistribution.lean:174-214, 241-266`. The new files declare only `_def`, `fst_*`, `_smul_right`, `IsFiniteMeasure`, the `ae_*_mem` lemmas and, for the two-body law, `integral_*`.",
+   "file": "EpsilonEridani/QFT/Scattering/Kinematics/OffShell.lean",
+   "fix": "Add `twoBodyOffShellMassSq_neg_neg`, and `twoBodyOffShellDistribution_univ`, `_neg_left` and the probability instance. For both nucleons add `_univ`, `isProbabilityMeasure_*`, `_zero_right`, `_neg_right` and `_neg_left`, with `@[simp]` as on the siblings.",
+   "issue": "`twoBodyOffShellDistribution` has no total-mass lemma, no `IsProbabilityMeasure` instance and no `n \u21a6 -n` symmetry. `Deuteron.protonOffShellDistribution` and `Deuteron.neutronOffShellDistribution` (StructureFunction.lean:75, 81) lack the same, plus the zero and sign lemmas in `\u03c7`.",
+   "line": 185
+  },
+  {
+   "evidence": "The only algebraic lemma is `convolutionF2_smul_right`, which is in the polarisation `\u03c7`. Roadmap \u00a72.3 treats the fold as a linear operator on nucleon structure functions and inverts the deuteron equation for the neutron, so linearity is needed there without unfolding `convolutionF2_def`.",
+   "file": "EpsilonEridani/Particles/Nuclei/Light/Deuteron/StructureFunction.lean",
+   "fix": "Add `@[simp] lightConeFold_zero_right`, then `convolutionF2_zero`, `convolutionF2_smul` (common scalar on `Fp` and `Fn`) and `convolutionF2_add` (under integrability), derived from the `lightConeFold` lemmas.",
+   "issue": "`convolutionF2` has no lemmas for the operations on its nucleon inputs: nothing for zero, scaling or addition in `(Fp, Fn)`. `lightConeFold` also lacks the zero structure function, having only `lightConeFold_zero_measure`.",
+   "line": 154
+  }
+ ],
+ "head_sha": "1f1922cee89d39501ba814746837afed2af69507",
+ "merge_base_sha": "b374c08239751694d69f290b8d792e98be735ceb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 779,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "c6727491a3a68f41f402d858084514a5899082ad4cb42bc8b65ae19c9c32185b",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261229T221418Z-779-api-design-b8c052",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-29T22:14:18Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two general kinematic lemmas are hidden as `private`, and `twoBodyBoundMomentum` lacks the transverse-momentum lemma its docstring promises. The off-shell distributions and `convolutionF2` lack normalisation, symmetry and linearity lemmas that their siblings have.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Kinematics/LightConeFraction.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/MassShell.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/Tensors/RealTensor/Vector/MinkowskiProductExtensions.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/LightNuclei/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Light/Deuteron/LightConeDistribution.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Kinematics/PhaseSpace/TwoBody.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Corrections/SoftEmission/Interference.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 6,
+   "Read": 5
+  },
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "f622c1ef335892b1ff8885f4035552121c93f2dbf56876d9c99c97ec4fe87e28",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 108583,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 108583,
+  "cache_read_input_tokens": 251061,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1631,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 1631,
+    "cache_read_input_tokens": 110261,
+    "input_tokens": 2,
+    "output_tokens": 2383,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5603,
+  "output_tokens_details": {
+   "thinking_tokens": 1677
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
