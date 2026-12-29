@@ -1,0 +1,205 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6736445999999999,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 57.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 64886,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 64886,
+    "cache_read_input_tokens": 79923,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 19261,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 19261,
+      "cache_read_input_tokens": 48934,
+      "input_tokens": 2,
+      "output_tokens": 3174,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6927,
+    "output_tokens_details": {
+     "thinking_tokens": 4026
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a0ef36ba00eb0594758b970d9a9c37ad44588223",
+ "cost_usd": 0.673645,
+ "dedupe_key": "eic/EpsilonEridani|774|f927697e8541798018e01947f8f6879efa64d45a|documentation|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "6549a63dd87cf6c26830e15e8ed2e117e1d2df1d9b652d9c1bf1fd4746a8c4f2",
+ "diff_sha256": "6549a63dd87cf6c26830e15e8ed2e117e1d2df1d9b652d9c1bf1fd4746a8c4f2",
+ "duration_s": 57.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`examples` skips constructors with `if (g.kindOf(i) === 'ctor') continue;` (line 81) but adds `builds` for every type, predicate or not (lines 89-91). In test_decl_graph.py, `STRUCT` has `S.mk` with `concludes=[\"S\"]`, and `S` is still listed.",
+   "file": "web/static_files/decl-graph.js",
+   "fix": "In both places, say \"apart from constructors (and any fields listed below)\". Mention constructor use for predicates too, not only structures.",
+   "issue": "The sentence \"The scan found no declaration that mentions it in its conclusion...\" is false for any listed type with a constructor, because its own constructor is in the graph and concludes it. For predicates the text also omits the constructor-use criterion, which the scan does apply. The same overclaim is in `ANALYSES.examples` (module-graph.html:182-185).",
+   "line": 200
+  },
+  {
+   "evidence": "decl_leads.py:213-214: `via = sorted(..., key=lambda c: (len(lib.partners[c]), c))[:5]`. module-graph.html:721 prints `${esc(t)} (${items.length})`.",
+   "file": "web/static_files/decl-graph.js",
+   "fix": "Title the list \"Up to five definitions each is mentioned with, those with fewest partners first\". State the cap and order of `via` and `evidence` in the decl_leads.py docstring.",
+   "issue": "\"Definitions each is mentioned with\" is rendered with a count, e.g. \"(5)\", as if complete, but the data holds at most five shared partners. The `via`/`evidence` entry in the decl_leads.py docstring (lines 18-21) does not mention the cap either.",
+   "line": 258
+  },
+  {
+   "evidence": "decl_leads.py:206-211 loops over `t in twins[x]` without excluding `t == y`, so `shared = lib.stated[y] & lib.stated[y]` is always nonempty for a ranked pair.",
+   "file": "scripts/decl_leads.py",
+   "fix": "Document the `twin == with` case in the docstring: the pair are twins of each other and `theorem` connects nothing. Add a one-line comment at decl-graph.js:244.",
+   "issue": "The `twin_bridges` docstring says each entry is a theorem connecting `b` to a twin of `a`, to be read first. When `a` and `b` are twins of each other, the entry has `twin == with` and `theorem` is just any theorem stating that one definition. The new JS special-cases this (`t.twin === t.with`, lines 144, 244-245) with no comment.",
+   "line": 13
+  },
+  {
+   "evidence": "`named` calls `g?.byName.get(name)` unconditionally (lines 233-236). The test fixture `PAIR` has both `EpsilonEridani.c` and `c`, so old data with `via: [\"c\"]` plus the graph resolves to the wrong `c`; the old-data test only runs without a graph.",
+   "file": "web/static_files/decl-graph.js",
+   "fix": "Either skip the lookup when `r.names`/`r.evidence` is absent, so the comment is true, or correct the comment to say that short names may resolve to a namesake.",
+   "issue": "The comment says data without full names \"shows them without links\". That is wrong for names outside `EpsilonEridani`, whose short and full names coincide. A shortened name can also match an unrelated namesake and link to the wrong declaration.",
+   "line": 230
+  },
+  {
+   "evidence": "`EXPLAIN` reads `r.decl`, `r.decls`, `r.about`, `r.users`, `r.restsOn`, `r.usedIn`, `r.theorems` and `lead`. Line 266 builds `{ note: [area] }`. Line 142 sets `name: null` for pairs.",
+   "file": "web/static_files/decl-graph.js",
+   "fix": "Say that rows also carry the fields `explain` reads and must be passed to it unchanged, and that `name` is null for a file or a pair. Add the note-only item to the description at lines 150-153.",
+   "issue": "The documented shapes do not match the code. The header gives rows as `{ modules, name, label, note }`, but `explain` needs undocumented per-analysis fields, and `name` is also null for pairs, not only for whole files. The comment at lines 150-153 says an item is a declaration or a file, but roadmap items are neither.",
+   "line": 3
+  },
+  {
+   "evidence": "Line 601: `await Promise.all([get('graph'), get('leads')])` runs for every `key`, including none.",
+   "file": "web/static_files/module-graph.html",
+   "fix": "Add to the header that the text view loads both files when opened. Make the loading message cover both files, preferably without a hard-coded size that will go stale.",
+   "issue": "The header comment still says the Analysis menu loads decl-graph.json or decl-leads.json when used, but the text view fetches both on opening, whatever the analysis. The loading message (line 600) likewise names only \"the declaration graph (about 13 MB)\".",
+   "line": 6
+  }
+ ],
+ "head_sha": "f927697e8541798018e01947f8f6879efa64d45a",
+ "merge_base_sha": "77453a27094999af741aeffc1f61b65e3130ea9e",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 774,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "a655f5564d2519ec8d4810b9b58ec170e0bebb392d03d092c2d8e7a28f87cebb",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "documentation",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261229T155415Z-774-documentation-5e85c4",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-29T15:54:15Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two reader-facing texts claim more than the scan delivers: the \"no declaration mentions it in its conclusion\" sentence ignores constructors, and a list capped at five partners is presented as complete. Several comments describing data shapes and loading are inaccurate or stale after this change.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/scripts/decl_leads.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/web/static_files/decl-graph.js",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/decl_graph.py",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/DeclGraph.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/web/static_files/module-graph.html",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/web/static_files/module-graph.html",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/scripts/test_decl_graph.py",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 1,
+   "Read": 7
+  },
+  "total_calls": 8,
+  "trace_truncated": false
+ },
+ "transcript_blob": "702c02809d0a053d2c7ef973db76f3c9dd1dc521217e296b3e2f51c8b824819d",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 64886,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 64886,
+  "cache_read_input_tokens": 79923,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 19261,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 19261,
+    "cache_read_input_tokens": 48934,
+    "input_tokens": 2,
+    "output_tokens": 3174,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6927,
+  "output_tokens_details": {
+   "thinking_tokens": 4026
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
