@@ -1,0 +1,164 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.49126260000000005,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 30.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 53234,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 53234,
+    "cache_read_input_tokens": 27233,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 32619,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 32619,
+      "cache_read_input_tokens": 23924,
+      "input_tokens": 4,
+      "output_tokens": 2263,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 2996,
+    "output_tokens_details": {
+     "thinking_tokens": 741
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "032a08c1ca1380fb1ef7c6128a5746b53e06e366",
+ "cost_usd": 0.491263,
+ "dedupe_key": "eic/EpsilonEridani|801|5008cacdd98bd942dccb473339d8a9b16993d66a|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "fb6ffb4771e3d8197435a3652223294633e3eefd629099f0ed9ae1b5a4f8b11d",
+ "diff_sha256": "fb6ffb4771e3d8197435a3652223294633e3eefd629099f0ed9ae1b5a4f8b11d",
+ "duration_s": 30.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Unitarity.lean:87-93 states `Integrable fun z \u21a6 cutoffDipoleKernel \u03b5 x y z * (bfklBracket (toAmplitude N) x y z - toAmplitude N x z * toAmplitude N z y)`, proved by `simp only [mul_sub]; exact (integrable_cutoffDipoleKernel_mul_bfklBracket ..).sub (integrable_cutoffDipoleKernel_mul_toAmplitude_mul ..)`. `hint` has the same statement and script.",
+   "file": "EpsilonEridani/QFT/SmallX/Evolution/Cutoff/Comparison.lean",
+   "fix": "Make `integrable_bkIntegrand` non-private (ideally in `System.lean`, next to the two integrability lemmas it combines), delete `hint`, and use `integrable_bkIntegrand h\u03b5 M x y` and `integrable_bkIntegrand h\u03b5 N x y`.",
+   "issue": "The local `hint` in `mul_le_toAmplitude_bkRhs_sub` is a verbatim copy, statement and proof, of the private lemma `integrable_bkIntegrand` in `Unitarity.lean`, which this file imports.",
+   "line": 118
+  },
+  {
+   "evidence": "Unitarity.lean:103-110 and 121-128 both run the same steps as the new lemma: `rcases eq_or_ne x y`, rewrite with `\u2190 integral_cutoffDipoleKernel \u03b5 hxy, \u2190 integral_mul_const`, `mul_le_mul_of_nonneg_left ?_ (by positivity)`, `integral_mono` with `(integrable_cutoffDipoleKernel h\u03b5 x y).mul_const _`, then `cutoffDipoleKernel_nonneg`.",
+   "file": "EpsilonEridani/QFT/SmallX/Evolution/Cutoff/Comparison.lean",
+   "fix": "Move the lemma upstream as a public lemma (`Kernel.lean`, or `Unitarity.lean` before its first use). Derive `neg_mul_toAmplitude_le_toAmplitude_bkRhs` from it with `c = -toAmplitude N x y`, and `toAmplitude_bkRhs_le_mul_one_sub` from it applied to the negated integrand or from a companion upper-bound lemma.",
+   "issue": "`mul_le_integral_cutoffDipoleKernel_mul` extracts an argument already inlined in `Unitarity.lean`, but it is private and downstream, so the older copies remain. `neg_mul_toAmplitude_le_toAmplitude_bkRhs` is an instance of it, and `toAmplitude_bkRhs_le_mul_one_sub` repeats the mirrored upper bound.",
+   "line": 94
+  },
+  {
+   "evidence": "Line 75: `rw [\u2190 toAmplitude_le_toAmplitude, map_zero] at h\u2080 \u22a2`, then `h\u2080 p.1 p.2`. Line 146: the same rewrite `at hN`, then `mul_nonneg (hN x z) (hN z y)`. Line 228: the same rewrite, then `exact fun x y \u21a6 (mem_unitaritySet_iff.1 ..).1`. A grep of `QFT/SmallX` for `0 \u2264 toAmplitude` finds no such lemma.",
+   "file": "EpsilonEridani/QFT/SmallX/Evolution/Cutoff/Comparison.lean",
+   "fix": "Add a lemma such as `nonneg_iff_toAmplitude {f : dipoleSpace} : 0 \u2264 f \u2194 \u2200 x y, 0 \u2264 toAmplitude f x y` beside `toAmplitude_le_toAmplitude` in `Dipole/Space.lean`, and use it at all three sites.",
+   "issue": "The fact `0 \u2264 f \u2194 \u2200 x y, 0 \u2264 toAmplitude f x y` is re-derived three times (lines 75, 146, 228) with `rw [\u2190 toAmplitude_le_toAmplitude, map_zero]`. Each use then applies the resulting function inequality pointwise, relying on `(0 : _ \u2192 _ \u2192 \u211d) x y` unfolding to `0`.",
+   "line": 75
+  }
+ ],
+ "head_sha": "5008cacdd98bd942dccb473339d8a9b16993d66a",
+ "merge_base_sha": "032a08c1ca1380fb1ef7c6128a5746b53e06e366",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 801,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "e7fcfa805f46395711573491a4cca916a2574a020e2af26c909e5fb6d15cb581",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T211855Z-801-proof-quality-07ea28",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T21:18:55Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are robust and readable, but `Comparison.lean` re-proves an integrability lemma and a kernel-integral bound already in `Unitarity.lean`. It also repeats an unstated non-negativity characterisation three times.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Evolution/Cutoff/Unitarity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/SmallX/Evolution/Cutoff",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 3,
+   "Read": 1
+  },
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "84323cc03c18174d6f9eca9ca22809e1eedfeffe3c2078de01264c9715d992e7",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 53234,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 53234,
+  "cache_read_input_tokens": 27233,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 32619,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 32619,
+    "cache_read_input_tokens": 23924,
+    "input_tokens": 4,
+    "output_tokens": 2263,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 2996,
+  "output_tokens_details": {
+   "thinking_tokens": 741
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
