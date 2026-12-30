@@ -1,0 +1,164 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7828118000000001,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 51.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 80901,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 80901,
+    "cache_read_input_tokens": 56999,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 30520,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 30520,
+      "cache_read_input_tokens": 53690,
+      "input_tokens": 4,
+      "output_tokens": 4892,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6209,
+    "output_tokens_details": {
+     "thinking_tokens": 3658
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ff41bfff7e0d5ea8d69730fa2cdf19542002522c",
+ "cost_usd": 0.782812,
+ "dedupe_key": "eic/EpsilonEridani|776|bccb2d1b60a2c5a0cc5038a954e0907c1f1f7b63|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "c2c659c8bbc7ee919852299714fdda5e9e5861855a5278109b1ab95e9ca86233",
+ "diff_sha256": "c2c659c8bbc7ee919852299714fdda5e9e5861855a5278109b1ab95e9ca86233",
+ "duration_s": 51.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Lines 366-367: `rw [EpsilonEridani.Set.embeddingOfSubset_apply]` then `rfl`. `subgraphSourceInclusion` is unfolded in simp sets at lines 393, 486, 492, 549, 553, 559 and 563.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "Add private simp lemmas `subgraphSourceInclusion_inl : g.subgraphSourceInclusion attach hK (Sum.inl l) = l.source` and `subgraphSourceInclusion_inr : ... (Sum.inr e) = Sum.inr (Set.inclusion hK.edgeSet_mono e)`. Close this goal with the second one and use both in place of the repeated unfoldings.",
+   "issue": "In `map_subgraph_omittedEndLabels`, a bare uncommented `rfl` closes the tag goal by unfolding the private wrapper `subgraphSourceInclusion`. The wrapper has no evaluation lemmas, so seven other places unfold it by hand with `Sum.elim_inl`/`Sum.elim_inr`/`Function.comp_apply`.",
+   "line": 367
+  },
+  {
+   "evidence": "The theorem statement (line 378) uses `Sum.elim SubgraphLeg.source (Sum.inr \u2218 Set.inclusion hK.edgeSet_mono)`, while the term at line 398 uses `g.subgraphSourceInclusion attach hK`. `p` (line 385) is a predicate on `V(G)` labels, but the filter being matched is on `V(K)` labels.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "Make the step explicit: rewrite the map with a lemma or `have` equating it to `subgraphSourceInclusion`, and convert the predicate with `Multiset.filter_congr` (using `Set.mem_ofPred_eq`, `Set.coe_inclusion`), then `rw [\u2190 Multiset.filter_map]`. If the unfolding is unavoidable, add a comment saying what is unfolded and why.",
+   "issue": "In `map_subgraphTaggedLegLabels_subgraph`, `refine (Multiset.filter_map (p := p) ...).symm.trans ?_` matches the goal only up to definitional unfolding. It must identify `Sum.elim SubgraphLeg.source (...)` with `subgraphSourceInclusion`, and the filter predicate `q.2.1 \u2208 {v : V(K) | (v : \u03b1) \u2208 V(J)}` with `p \u2218 Prod.map ...` through `Set.inclusion`. The nearby comment does not mention this.",
+   "line": 397
+  },
+  {
+   "evidence": "`hv : ((label l.label).1 : \u03b1) \u2208 V(J)` (line 478) is used at line 491 where `l.label.1 \u2208 {v : V(K) | ...}` is expected. `he.1 : (e : \u03b2) \u2209 E(J)` for `e : E(K)` is used at line 494 for the edge `Set.inclusion hK.edgeSet_mono e : E(G)`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "State the transported facts explicitly, e.g. `have hvK : (l.label.1 : \u03b1) \u2208 V(J)` and `have heG : ((Set.inclusion hK.edgeSet_mono e : E(G)) : \u03b2) \u2209 E(J)`, proved with `Set.coe_inclusion`, and pass the matching fact to each call.",
+   "issue": "In the `inr` branch of `subgraphSubgraphLegMap`, the same `hv` and `he.1` are passed to `count_inr_taggedLegLabelsOn` for both the intermediate graph `K` and the ambient graph `G`. Each is stated for only one of them, so the other use typechecks by silently unfolding the `Set.inclusion` coercion and `label`.",
+   "line": 491
+  }
+ ],
+ "head_sha": "bccb2d1b60a2c5a0cc5038a954e0907c1f1f7b63",
+ "merge_base_sha": "ff41bfff7e0d5ea8d69730fa2cdf19542002522c",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 776,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "5f3a6672872ed230657189d3c57870635d4c8372d24fb54cd06116d7c0a83f9c",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T123627Z-776-proof-quality-63cc7a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T12:36:27Z",
+ "submitted_by": "wdconinc",
+ "summary": "The nested-restriction proofs in Subgraph.lean rest on undocumented definitional equality through a private wrapper, set-builder membership and `Set.inclusion` coercions. Two missing evaluation lemmas for `subgraphSourceInclusion` also force the same unfolding list to be repeated across the section.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 3,
+   "Read": 1
+  },
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "423dab37b546f5c8cc2507faab007266df33c7766d40dc31c6cb30c497076a3b",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 80901,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 80901,
+  "cache_read_input_tokens": 56999,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 30520,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 30520,
+    "cache_read_input_tokens": 53690,
+    "input_tokens": 4,
+    "output_tokens": 4892,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6209,
+  "output_tokens_details": {
+   "thinking_tokens": 3658
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
