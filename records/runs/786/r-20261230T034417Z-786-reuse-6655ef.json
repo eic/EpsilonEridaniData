@@ -1,0 +1,326 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.3965676,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 78.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 249302,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 249302,
+    "cache_read_input_tokens": 923398,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 18,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 11179,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 11179,
+      "cache_read_input_tokens": 241432,
+      "input_tokens": 2,
+      "output_tokens": 2660,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 10870,
+    "output_tokens_details": {
+     "thinking_tokens": 2320
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "23fc27c61e46ef3854ec7c6011628fc674ad0deb",
+ "cost_usd": 2.396568,
+ "dedupe_key": "eic/EpsilonEridani|786|ced1d4f15d6f19cab7c3c8981f7a13c78b8c1d54|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "1fc1a976f7f417bf6633ad1056661b66bf23e502f8f4debb07d0e7d941547343",
+ "diff_sha256": "1fc1a976f7f417bf6633ad1056661b66bf23e502f8f4debb07d0e7d941547343",
+ "duration_s": 78.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "upstream/TauCeti/TauCeti/Analysis/Complex/Sqrt.lean:139 `theorem sqrt_re_nonneg (z : \u2102) : 0 \u2264 (sqrt z).re`, proved by `rw [sqrt, cpow_inv_two_re]; positivity`; Mathlib/Analysis/RCLike/Sqrt.lean:29 `def Complex.sqrt (a : \u2102) : \u2102 := a ^ (2\u207b\u00b9 : \u2102)`. EpsilonEridani already uses this API in QFT/Lattice/Continuation/SlitDomain.lean:206 and Particles/Catalogue/BreitWigner.lean:203.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Superconvergence.lean",
+   "fix": "Delete the lemma, import `TauCeti.Analysis.Complex.Sqrt`, and define `cutPlaneDiscMap a z := z / (a + Complex.sqrt (a ^ 2 - z ^ 2))`. Use `Complex.sqrt_re_nonneg` at lines 260 and 276, `Complex.sq_sqrt` for `hsq` at lines 267 and 275, and Mathlib's `Complex.differentiableOn_sqrt` for `hsqrt` at line 363.",
+   "issue": "`re_cpow_inv_two_nonneg` is `Complex.sqrt_re_nonneg` with `Complex.sqrt` unfolded, with the same proof. The file writes the principal root as a raw `^ (2\u207b\u00b9 : \u2102)` throughout (lines 243, 246, 257, 267, 269, 274, 294, 363), bypassing the existing `Complex.sqrt` API.",
+   "line": 252
+  },
+  {
+   "evidence": "upstream/TauCeti/TauCeti/Analysis/SpecialFunctions/Integrals/OneSubSqMulSqrt.lean:116 `theorem integral_zero_one_sqrt_one_sub_sq : \u222b x in (0 : \u211d)..1, \u221a(1 - x ^ 2) = \u03c0 / 4`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Polarized/BurkhardtCottingham.lean",
+   "fix": "Delete `hhalf` (lines 341-350), import `TauCeti.Analysis.SpecialFunctions.Integrals.OneSubSqMulSqrt`, and rewrite with `TauCeti.integral_zero_one_sqrt_one_sub_sq` in `hmom`.",
+   "issue": "`hhalf : \u222b x in (0 : \u211d)..1, \u221a(1 - x ^ 2) = Real.pi / 4` is a ten-line re-proof of an existing TauCeti theorem with the identical statement.",
+   "line": 341
+  },
+  {
+   "evidence": "upstream/TauCeti/TauCeti/MeasureTheory/Measure/ResolventTransform/Atoms.lean:62 `theorem Real.tendsto_sq_div_sq_add_sq_atTop (x : \u211d) : Tendsto (fun \u03b7 : \u211d \u21a6 \u03b7 ^ 2 / (x ^ 2 + \u03b7 ^ 2)) atTop (\ud835\udcdd 1)`.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Superconvergence.lean",
+   "fix": "Import `TauCeti.MeasureTheory.Measure.ResolventTransform.Atoms` and close the bullet with `exact ae_of_all _ fun x \u21a6 by simpa using (Real.tendsto_sq_div_sq_add_sq_atTop x).const_mul (A x).im`.",
+   "issue": "In `tendsto_mul_I`, the pointwise limit of the weight `t\u00b2 / (x\u00b2 + t\u00b2)` to 1 (lines 202-210) re-derives an existing TauCeti lemma by the same argument.",
+   "line": 202
+  },
+  {
+   "evidence": "upstream/TauCeti/TauCeti/Analysis/Complex/SlitPlane.lean:781 `one_sub_sq_mem_slitPlane_iff : 1 - z ^ 2 \u2208 slitPlane \u2194 1 - z \u2208 slitPlane \u2227 1 + z \u2208 slitPlane`, with :329 `ofReal_mul_mem_slitPlane` and :344 `div_ofReal_mem_slitPlane`; EpsilonEridani/QFT/Scattering/Amplitude/Analyticity.lean:190 and :196.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Superconvergence.lean",
+   "fix": "Add `ha : 0 < a` (available at the only call site, line 366), write `a ^ 2 - z ^ 2 = ((a ^ 2 : \u211d) : \u2102) * (1 - (z / a) ^ 2)`, and apply `TauCeti.ofReal_mul_mem_slitPlane` with `TauCeti.one_sub_sq_mem_slitPlane_iff.mpr`. Its two sides are `(a - z) / a` and `(z + a) / a`, which follow from `TauCeti.div_ofReal_mem_slitPlane` and the in-repo `ofReal_sub_mem_slitPlane` and `sub_ofReal_mem_slitPlane`.",
+   "issue": "`sq_sub_sq_mem_slitPlane` repeats the real/imaginary-part case analysis of TauCeti's doubly-cut-plane lemma, of which it is the rescaling by `a`.",
+   "line": 337
+  }
+ ],
+ "head_sha": "ced1d4f15d6f19cab7c3c8981f7a13c78b8c1d54",
+ "merge_base_sha": "23fc27c61e46ef3854ec7c6011628fc674ad0deb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 786,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "21cfb23296d629548c9d6cc9126df23906b52c5be9ddd6836b24446a2dedaf68",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T034417Z-786-reuse-6655ef",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T03:44:17Z",
+ "submitted_by": "wdconinc",
+ "summary": "`re_cpow_inv_two_nonneg` restates TauCeti's `Complex.sqrt_re_nonneg`, and three further blocks re-derive located TauCeti lemmas. The dispersion-relation and sum-rule material is new and reuses `IsEvenDispersive` and `IsComptonAmplitude`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Dispersion.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/ComptonAmplitude.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/Sqrt.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Analyticity.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/Approximation/BernsteinWalsh.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/Complex",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Lattice/Continuation/SlitDomain.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/RCLike/Sqrt.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Measure/ResolventTransform/Expansion.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "<outside-workspace>",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "<outside-workspace>",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Complex/SqrtDeriv.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/SpecialFunctions/Integrals/OneSubSqMulSqrt.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/SlitPlane.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/SlitPlane.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "<outside-workspace>",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Measure/ResolventTransform/Atoms.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Integral/Bochner/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Integral/Bochner/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Polarized/BurkhardtCottingham.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Superconvergence.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 18,
+   "Read": 16
+  },
+  "total_calls": 35,
+  "trace_truncated": false
+ },
+ "transcript_blob": "c2fd524446c374d2ea694e08efedf0b735ef9d5b5e5b64c7a8bf607a6310551f",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 249302,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 249302,
+  "cache_read_input_tokens": 923398,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 18,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11179,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 11179,
+    "cache_read_input_tokens": 241432,
+    "input_tokens": 2,
+    "output_tokens": 2660,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 10870,
+  "output_tokens_details": {
+   "thinking_tokens": 2320
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "block"
+}

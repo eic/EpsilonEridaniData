@@ -1,0 +1,233 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.936232,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 48.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 95862,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 95862,
+    "cache_read_input_tokens": 197040,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 7473,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 7473,
+      "cache_read_input_tokens": 91698,
+      "input_tokens": 2,
+      "output_tokens": 2326,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6494,
+    "output_tokens_details": {
+     "thinking_tokens": 1795
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "23fc27c61e46ef3854ec7c6011628fc674ad0deb",
+ "cost_usd": 0.936232,
+ "dedupe_key": "eic/EpsilonEridani|786|ced1d4f15d6f19cab7c3c8981f7a13c78b8c1d54|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "1fc1a976f7f417bf6633ad1056661b66bf23e502f8f4debb07d0e7d941547343",
+ "diff_sha256": "1fc1a976f7f417bf6633ad1056661b66bf23e502f8f4debb07d0e7d941547343",
+ "duration_s": 48.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The sibling `IsComptonAmplitude` has all five (`Inclusive/ComptonAmplitude.lean:101,111,118,125,144`). The new namespace (lines 133-234) has none, and the private `eqOn_im_inv` (line 160) derives the `x`-form inline.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Polarized/BurkhardtCottingham.lean",
+   "fix": "Add `IsSpinFlipAmplitude.congr`, `add`, `sub`, `const_smul`, and a public `im_inv_eq : x \u2208 Ioo 0 1 \u2192 (A x\u207b\u00b9).im = 2 * \u03c0 * (x ^ 2 * g x Q2)`. Use `im_inv_eq` in `eqOn_im_inv`, and the closure lemmas in the explicit examples where they fit.",
+   "issue": "`IsSpinFlipAmplitude` has no closure lemmas (`congr`, `add`, `sub`, `const_smul`) and no optical theorem in `x`. A consumer cannot change `g` off `0 < x < 1`, sum over flavours or form a nonsinglet amplitude without rebuilding the structure by hand.",
+   "line": 98
+  },
+  {
+   "evidence": "The even counterparts exist: `IsEvenDispersive.forall_sub_apply_zero_eq_iff` (`Dispersion.lean:397`) and `IsComptonAmplitude.forall_sub_apply_zero_eq_iff` (`ComptonAmplitude.lean:236`). The declaration list of the new file has no odd version.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Superconvergence.lean",
+   "fix": "Add `IsOddDispersive.eqOn_iff (h : IsOddDispersive a F A) (h' : IsOddDispersive a G B) (ha : 0 < a) : EqOn F G (cutPlane (-a) a) \u2194 \u2200 x, a < x \u2192 (A x).im = (B x).im`. Add the `IsSpinFlipAmplitude` form with `\u2200 x \u2208 Ioo 0 1, g x Q2 = g' x Q2`.",
+   "issue": "The uniqueness statement is missing for `IsOddDispersive` and for `IsSpinFlipAmplitude`. The docstring of `eq_mul_integral` says the absorptive part determines the amplitude, but no lemma states this or its converse.",
+   "line": 171
+  },
+  {
+   "evidence": "Lines 107-115 are the whole general API of the definition. The other uses are `hasDeltaTerm_iff`, `mul_eq_of_hasDeltaTerm` and `hasDeltaTerm_zero_of_wandzuraWilczek`, which all need an `IsSpinFlipAmplitude`.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Polarized/BurkhardtCottingham.lean",
+   "fix": "Add `HasDeltaTerm.add : HasDeltaTerm S \u03ba \u2192 HasDeltaTerm S' \u03ba' \u2192 HasDeltaTerm (S + S') (\u03ba + \u03ba')`, together with `sub` and `const_smul` for a real factor.",
+   "issue": "`HasDeltaTerm` has only the unfolding lemma and `unique`. It is linear in the amplitude, but combining amplitudes, such as flavour sums or cancelling a fixed pole, requires unfolding to the `Tendsto` statement.",
+   "line": 107
+  },
+  {
+   "evidence": "`upstream/TauCeti/TauCeti/Analysis/Complex/Sqrt.lean:139`: `theorem sqrt_re_nonneg (z : \u2102) : 0 \u2264 (sqrt z).re`, with the same proof. Mathlib defines `Complex.sqrt a := a ^ (2\u207b\u00b9 : \u2102)` (`Analysis/RCLike/Sqrt.lean:29`).",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Superconvergence.lean",
+   "fix": "Delete it and use `Complex.sqrt_re_nonneg` from `TauCeti.Analysis.Complex.Sqrt`, at lines 260 and 276. Writing the root as `Complex.sqrt` in `cutPlaneDiscMap` would also make `Complex.sq_sqrt` available directly.",
+   "issue": "`re_cpow_inv_two_nonneg (z : \u2102) : 0 \u2264 (z ^ (2\u207b\u00b9 : \u2102)).re` is a general fact hidden as `private`, and it duplicates a public upstream lemma.",
+   "line": 252
+  },
+  {
+   "evidence": "`Cpow.lean:56` already holds the public `tendsto_ofReal_sub_cpow`, from which the first lemma is derived. `Analyticity.lean:190,196` has the public `ofReal_sub_mem_slitPlane` and `sub_ofReal_mem_slitPlane` for `sR - s` and `s - sL`.",
+   "file": "EpsilonEridani/QFT/Scattering/Amplitude/Superconvergence.lean",
+   "fix": "Move `tendsto_sq_sub_sq_cpow` to `Mathematics/Analysis/Complex/UpperHalfPlane/Cpow.lean` and make it public. Move `sq_sub_sq_mem_slitPlane` to `Amplitude/Analyticity.lean`, public, next to its linear analogues.",
+   "issue": "`tendsto_sq_sub_sq_cpow`, the boundary value of `\u221a(a\u00b2 - z\u00b2)` from the upper half-plane, is general infrastructure hidden as `private`. Its statement uses only upstream types and its proof uses nothing about amplitudes. `sq_sub_sq_mem_slitPlane` (line 337) is likewise a general cut-plane fact kept `private`.",
+   "line": 293
+  }
+ ],
+ "head_sha": "ced1d4f15d6f19cab7c3c8981f7a13c78b8c1d54",
+ "merge_base_sha": "23fc27c61e46ef3854ec7c6011628fc674ad0deb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 786,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "844fff6362a55fb747089c691ef7e88efc0bd2f43ab677e100d337d83b555688",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T034417Z-786-api-design-942d20",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T03:44:17Z",
+ "submitted_by": "wdconinc",
+ "summary": "`IsSpinFlipAmplitude`, `IsOddDispersive` and `HasDeltaTerm` lack characteristic lemmas that the crossing-even siblings already provide. Several general square-root and slit-plane lemmas are hidden as `private`, one of them duplicating a public TauCeti lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Dispersion.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/ComptonAmplitude.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Complex/Sqrt.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/Complex/UpperHalfPlane/Cpow.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/SpinStructure",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Dispersion.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Polarized/BurkhardtCottingham.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Superconvergence.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Dispersion.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Amplitude/Analyticity.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 8,
+   "Read": 6
+  },
+  "total_calls": 15,
+  "trace_truncated": false
+ },
+ "transcript_blob": "fb3439af1b7609e1bcf72e9d784837c08b1100b03c0d46f02efa7dc768016eca",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 95862,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 95862,
+  "cache_read_input_tokens": 197040,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7473,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 7473,
+    "cache_read_input_tokens": 91698,
+    "input_tokens": 2,
+    "output_tokens": 2326,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6494,
+  "output_tokens_details": {
+   "thinking_tokens": 1795
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
