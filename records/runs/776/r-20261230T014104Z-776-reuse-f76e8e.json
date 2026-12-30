@@ -1,0 +1,306 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.2045832000000005,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 70.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 235514,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 235514,
+    "cache_read_input_tokens": 672676,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 11114,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 11114,
+      "cache_read_input_tokens": 227709,
+      "input_tokens": 2,
+      "output_tokens": 2049,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 9294,
+    "output_tokens_details": {
+     "thinking_tokens": 3026
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ff41bfff7e0d5ea8d69730fa2cdf19542002522c",
+ "cost_usd": 2.204583,
+ "dedupe_key": "eic/EpsilonEridani|776|a8d641e44dcacabf50531030836617a030200aca|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "c7df33c04b666da3ac1ca002137a5f415c3a63ebcebaf8b5d5786aa6b94d6847",
+ "diff_sha256": "c7df33c04b666da3ac1ca002137a5f415c3a63ebcebaf8b5d5786aa6b94d6847",
+ "duration_s": 70.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Each proof (Subgraph.lean:92-123) is `simpa only [subgraphTaggedLegLabels_def, Set.mem_ofPred_eq] using g.<same name>_taggedLegLabelsOn attach E(K) {v | (v : \u03b1) \u2208 V(K)} ...`. The originals are at Basic.lean:139, 150, 161 and 178.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "Make `subgraphTaggedLegLabels` an `abbrev` for `g.taggedLegLabelsOn attach E(K) {v | (v : \u03b1) \u2208 V(K)}` and delete the four copies. Use `inl_mem_taggedLegLabelsOn`, `inr_mem_taggedLegLabelsOn`, `count_inl_taggedLegLabelsOn` and `count_inr_taggedLegLabelsOn` at the call sites.",
+   "issue": "`inl_mem_subgraphTaggedLegLabels`, `inr_mem_subgraphTaggedLegLabels`, `count_inl_subgraphTaggedLegLabels` and `count_inr_subgraphTaggedLegLabels` restate four public `@[simp]` lemmas that this PR adds in `Basic.lean`. They only specialise `I := E(K)` and `W := {v | (v : \u03b1) \u2208 V(K)}`, with identical docstrings.",
+   "line": 92
+  },
+  {
+   "evidence": "Grepping `subgraphLegLabels` in code/EpsilonEridani finds uses outside its own API only at Subgraph.lean:879-882 (`subgraph_externalFields_at`) and 897-899 (`hBoundary`), which converts it straight back to `fieldsOn attach E(K) {u}`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "Delete `subgraphLegLabels`, `subgraphLegLabels_def`, `subgraphLegLabels_eq_filter` and `mem_subgraphLegLabels`. State the private `subgraph_externalFields_at` with right-hand side `g.fieldsOn attach E(K) {Set.inclusion hK.vertexSet_mono v}`, proved from `map_univ_subgraphTaggedLegLabels` and `fieldsOn_eq_map`; this absorbs `hBoundary` in `incidentFields_subgraph`.",
+   "issue": "`subgraphLegLabels` is a third public boundary multiset, alongside `subgraphTaggedLegLabels` (of which it is just `.map Prod.snd`) and `boundaryFields`. `mem_subgraphLegLabels` is never used, and `subgraphLegLabels_eq_filter` is used only to prove it.",
+   "line": 54
+  },
+  {
+   "evidence": "Subgraph.lean:208-211 and Contraction.lean:249-252 both do `rw [\u2190 g.endFields_map_fst]`, then `exact Sym2.mem_map.mpr \u27e8p, _, rfl\u27e9`, combined with `(G.mem_edgeEnds_iff e p.1).mp`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "Add one shared lemma in `GraphLabeling/Basic.lean`, e.g. `theorem inc_of_mem_endFields {e : E(G)} {p : V(G) \u00d7 F} (hp : p \u2208 g.endFields e) : G.Inc e p.1`, and use it both here and at Contraction.lean:249-252.",
+   "issue": "The private `endFields_mem_vertexSet` re-derives a step already inlined in `incidentFields_contract_of_notMem`: a labelled end `p \u2208 g.endFields e` is incident to `e`, and so lies in `V(K)` when `e \u2208 E(K)`.",
+   "line": 206
+  }
+ ],
+ "head_sha": "a8d641e44dcacabf50531030836617a030200aca",
+ "merge_base_sha": "ff41bfff7e0d5ea8d69730fa2cdf19542002522c",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 776,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "639a8bdf9a258eb2a5308d95897cb063c55151a0ed2c81949a37243cfd90ce96",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T014104Z-776-reuse-f76e8e",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T01:41:04Z",
+ "submitted_by": "wdconinc",
+ "summary": "The core construction is new and uses the Mathlib and TauCeti multiset, `Sym2` and graph-isomorphism API. However, `Subgraph.lean` wraps this PR's own `taggedLegLabelsOn` in a duplicate lemma set, adds a parallel boundary multiset, and re-derives an incidence step already in `Contraction.lean`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Isomorphism.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Contraction.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Multiset/Fintype.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Data/Multiset/Fintype.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/EdgeEnds.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Data/Multiset/Bind.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Data/Sym/Sym2.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Isomorphism/Subgraph.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/LoopNumber.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/SimpleGraph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Component.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Sym/Sym2.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Combinatorics/Graph/Connectivity/Whitney.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 5,
+   "Grep": 16,
+   "Read": 13
+  },
+  "total_calls": 34,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3ef349333e6d40b9bf4afaa3db92bc64b6322634bc0c0c6522aba1a81c5ed677",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 235514,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 235514,
+  "cache_read_input_tokens": 672676,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11114,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 11114,
+    "cache_read_input_tokens": 227709,
+    "input_tokens": 2,
+    "output_tokens": 2049,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 9294,
+  "output_tokens_details": {
+   "thinking_tokens": 3026
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
