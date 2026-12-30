@@ -1,0 +1,237 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0176516,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 57.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 100923,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 100923,
+    "cache_read_input_tokens": 319698,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 562,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 562,
+      "cache_read_input_tokens": 103670,
+      "input_tokens": 2,
+      "output_tokens": 2257,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7314,
+    "output_tokens_details": {
+     "thinking_tokens": 2714
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ff41bfff7e0d5ea8d69730fa2cdf19542002522c",
+ "cost_usd": 1.017652,
+ "dedupe_key": "eic/EpsilonEridani|776|9a9a7a76cb260469e26a56ebf199cc6075ab3a2d|naming|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "017882bdd846f6e9fb9b45688a5a117e540d30a6fb0e977b1497fe79b6729b86",
+ "diff_sha256": "017882bdd846f6e9fb9b45688a5a117e540d30a6fb0e977b1497fe79b6729b86",
+ "duration_s": 57.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib Combinatorics/Graph/Subgraph.lean:93 states `IsSubgraph.edgeSet_mono (h : H \u2264 G)` in root `Graph`. Both edited files already open `namespace Graph` (Subgraph.lean:37, Component.lean:131). GraphLabeling/Subgraph.lean:402, 447 and 877 must write `Graph.IsSubgraph.\u2026 hK` in prefix form.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Move all three into the root `Graph` namespace (`Graph.IsSubgraph.\u2026`, `Graph.\u2026`), drop the `EpsilonEridani.Graph` blocks, and use dot notation at the call sites.",
+   "issue": "`EpsilonEridani.Graph.IsSubgraph.map_univ_edgeInclusion` and `EpsilonEridani.Graph.IsSubgraph.omittedEdges_partition` take `K \u2264 G` as first explicit argument, which is Mathlib's `Graph.IsSubgraph`. In this shadow namespace `hK.map_univ_edgeInclusion` does not resolve. `EpsilonEridani.Graph.finite_vertices` (Component.lean:114), a statement purely about a Mathlib `Graph`, has the same misplacement.",
+   "line": 253
+  },
+  {
+   "evidence": "The statement at lines 270-272 is a sum of two `Finset.filter \u2026 .val` multisets. Grep finds `omittedEdges` only in this lemma's name and its one use.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Name the additive identity, e.g. `Graph.IsSubgraph.filter_notMem_edgeSet_add`.",
+   "issue": "`omittedEdges_partition` does not describe its conclusion, which is an equality `filter.val + filter.val = filter.val`. No `omittedEdges` declaration or partition object exists.",
+   "line": 269
+  },
+  {
+   "evidence": "Grep for `edgeInclusion` in `code/EpsilonEridani` hits only this lemma and its uses.",
+   "file": "EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "fix": "Use the real terms, e.g. `Graph.IsSubgraph.map_univ_inclusion_edgeSet`.",
+   "issue": "`map_univ_edgeInclusion` refers to an `edgeInclusion` that does not exist; the mapped function is `Set.inclusion hK.edgeSet_mono`.",
+   "line": 261
+  },
+  {
+   "evidence": "`IsForest.finite_edgeSet` (Mathematics/Graph/Bridge.lean:84) is the in-repo counterpart for edges. Mathlib uses `vertexSet` throughout, e.g. `IsSubgraph.vertexSet_mono`.",
+   "file": "EpsilonEridani/Mathematics/Graph/Component.lean",
+   "fix": "Rename to `Graph.finite_vertexSet`, and the private helper at line 101 to `finite_vertexSet_of_preconnected`.",
+   "issue": "`finite_vertices` concludes `Finite V(K)`, but the `Graph` API calls this set `vertexSet`.",
+   "line": 114
+  },
+  {
+   "evidence": "`subgraphLegSources : Multiset ((L \u2295 E(G)) \u00d7 (V(G) \u00d7 F))`, while `SubgraphLeg.source : L \u2295 E(G)` (line 149). The docstring itself says \"Boundary labels tagged by their ambient leg or omitted internal line\".",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "Rename to say what the elements are, e.g. `taggedLegLabelsOn` and `subgraphTaggedLegLabels`, and update the derived lemma names.",
+   "issue": "`subgraphLegSources` and `legSourcesOn` (Basic.lean:120) are named as multisets of sources but return source-label pairs. This conflicts with `SubgraphLeg.source`, which is only the first component, and with `subgraphLegLabels`, which really is the multiset of `.label`s.",
+   "line": 48
+  },
+  {
+   "evidence": "This PR's `map_univ_subgraphLegSources` and the existing `incidentFields_contractEdges` and `externalFields_contract` (Contraction.lean:101, 157) follow head-first order.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "Put `map` first: `map_subgraphLegSources_subgraph` and `Iso.map_subgraphLegSources`, adjusted for any rename of `subgraphLegSources`.",
+   "issue": "`subgraphLegSources_nested` and `Iso.subgraphLegSources_map` (line 675) do not read from the conclusion outward. Both conclude `(\u2026.subgraphLegSources \u2026).map _ = \u2026.subgraphLegSources \u2026`, so `map` is the head, and `nested` names no term in the statement.",
+   "line": 389
+  },
+  {
+   "evidence": "The conclusion is `(e : \u03b2) \u2209 E(K) \u2227 (\u2026, \u2026) \u2208 g.endFields e`, while the `_of_leg` sibling concludes `(\u2026, \u2026) = (attach a, g.legField a)`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "Name the conclusion, e.g. `notMem_edgeSet_and_mem_endFields_of_source_eq_inr`, or split it into `\u2026_notMem_edgeSet` and `\u2026_mem_endFields`.",
+   "issue": "`subgraphAttach_legField_of_edge` reads as the edge analogue of the equality `subgraphAttach_legField_of_leg`. It actually proves `e \u2209 E(K)` together with membership in `g.endFields e`, and the name shows neither.",
+   "line": 299
+  }
+ ],
+ "head_sha": "9a9a7a76cb260469e26a56ebf199cc6075ab3a2d",
+ "merge_base_sha": "ff41bfff7e0d5ea8d69730fa2cdf19542002522c",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 776,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "73ac7a821a0fbf65ce441c216bb1eaa51f716fd805be14b7f30f937ce40e422e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "naming",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T005825Z-776-naming-74d930",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T00:58:25Z",
+ "submitted_by": "wdconinc",
+ "summary": "Three general `Graph` lemmas sit in `EpsilonEridani.Graph`, a shadow of Mathlib's `Graph` namespace, so dot notation fails. Several other names use nonstandard terms or do not describe the conclusion.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Combinatorics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Subgraph.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/Component.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Isomorphism.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Contraction.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 11,
+   "Read": 2
+  },
+  "total_calls": 13,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d7fc9a3ddee78793e4061e31a44ad3b9d4b224461ec0ea3f41c755cca2399940",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 100923,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 100923,
+  "cache_read_input_tokens": 319698,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 562,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 562,
+    "cache_read_input_tokens": 103670,
+    "input_tokens": 2,
+    "output_tokens": 2257,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7314,
+  "output_tokens_details": {
+   "thinking_tokens": 2714
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

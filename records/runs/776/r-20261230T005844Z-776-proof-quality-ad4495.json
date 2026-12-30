@@ -1,0 +1,174 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6908673999999999,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 40.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 71722,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 71722,
+    "cache_read_input_tokens": 118397,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4307,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4307,
+      "cache_read_input_tokens": 70724,
+      "input_tokens": 2,
+      "output_tokens": 1623,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4669,
+    "output_tokens_details": {
+     "thinking_tokens": 1886
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ff41bfff7e0d5ea8d69730fa2cdf19542002522c",
+ "cost_usd": 0.690867,
+ "dedupe_key": "eic/EpsilonEridani|776|9a9a7a76cb260469e26a56ebf199cc6075ab3a2d|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "017882bdd846f6e9fb9b45688a5a117e540d30a6fb0e977b1497fe79b6729b86",
+ "diff_sha256": "017882bdd846f6e9fb9b45688a5a117e540d30a6fb0e977b1497fe79b6729b86",
+ "duration_s": 40.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib `Data/Multiset/Fintype.lean:46-48` defines `ToType` as a separate def specifically to keep it apart from other sigma types. The PR's own `SubgraphLeg.*_mkToType` simp lemmas (lines 191-211) state exactly the needed projections but are not used at 592 or 724.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "At 592, rewrite with `Equiv.ofBijective_apply`, `subgraphSubgraphLegMap` and the `source_mkToType`/`label_mkToType`/`index_mkToType` lemmas. At 722-724, build the forward map with `mkToType` and use the same lemmas, or factor out a general `ToType` equivalence for an injective map with explicit apply lemmas; otherwise add a comment justifying the defeq.",
+   "issue": "`Iso.subgraphLegEquiv` ascribes an `Equiv.sigmaCongr` (line 722) to `SubgraphLeg \u2243 SubgraphLeg`, seeing through the `Multiset.ToType` wrapper, then proves its source/label/index specification with `\u27e8rfl, rfl\u27e9`. `subgraphSubgraphLegEquiv` (line 592) likewise proves its specification with `\u27e8rfl, rfl\u27e9`, unfolding `Equiv.ofBijective` and the private leg map. Neither has a comment.",
+   "line": 724
+  },
+  {
+   "evidence": "`subgraph_legField` (line 277) and `inclusion_subgraphAttach` (line 271) already state these equalities. The neighbouring attachment goals at 630 and 767 do rewrite with `inclusion_subgraphAttach`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "Rewrite with the existing `subgraph_legField` before applying `e.property` at 351, 626 and 763. At 512, use `inclusion_subgraphAttach`, or a small lemma `(l.label.1 : \u03b1) \u2208 V(K)`, instead of the defeq ascription.",
+   "issue": "The `legField` goals of the isomorphisms are closed by `exact fun l => congrArg (Prod.snd \u2218 Prod.snd) (e.property l)\u2026`, which works only by silently unfolding `subgraph` so that `legField l` becomes `l.label.2`. The same pattern is at lines 351 and 763. Line 512 similarly uses `(k.subgraphAttach a J l).property` as a fact about `(label l.label).1` by unfolding `subgraphAttach`.",
+   "line": 626
+  },
+  {
+   "evidence": "`hImage` (396-404) mentions only `G`, `K`, `J` and no labelling, so it is a reusable graph fact. `hFilter` (430-433) says that filtering the boundary of `K` to `V(J)` absorbs the `V(K)` filter, which is independent of the nested labelling.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "fix": "Extract `hImage` as a lemma beside `IsSubgraph.map_univ_edgeInclusion` in `Mathematics/Graph/Subgraph.lean`, and extract `hEnds` and `hFilter` as private lemmas. Replace the final `rfl` with `simp only [tag, legs, p]` or equivalent, and comment the remaining steps.",
+   "issue": "`subgraphLegSources_nested` has a 54-line tactic proof (lines 395-448) with no comments. It combines an edge-set image computation, two label transports, a filter absorption and the final partition argument, and ends in a bare `rfl` that unfolds the local `tag`, `legs` and `p`.",
+   "line": 389
+  }
+ ],
+ "head_sha": "9a9a7a76cb260469e26a56ebf199cc6075ab3a2d",
+ "merge_base_sha": "ff41bfff7e0d5ea8d69730fa2cdf19542002522c",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 776,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "ee3162f3bcb1627f519aac4cee60f5510d6540036c7f9bc953a63c6ea709a006",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T005844Z-776-proof-quality-ad4495",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T00:58:44Z",
+ "submitted_by": "wdconinc",
+ "summary": "The leg equivalences and isomorphism fields rest on undocumented definitional unfolding across `Multiset.ToType`, `subgraph` and `subgraphAttach`, although the PR supplies explicit lemmas for most of these steps. The central nested-boundary proof is also over 50 lines with no factoring or comments.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Multiset",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Renormalization/GraphLabeling/Subgraph.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Multiset/Fintype.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 3,
+   "Read": 3
+  },
+  "total_calls": 6,
+  "trace_truncated": false
+ },
+ "transcript_blob": "81e4b77fff9da05a5121d3bda36378ebf37c310ea3c104332285dd8f9c5332c4",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 71722,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 71722,
+  "cache_read_input_tokens": 118397,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4307,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4307,
+    "cache_read_input_tokens": 70724,
+    "input_tokens": 2,
+    "output_tokens": 1623,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4669,
+  "output_tokens_details": {
+   "thinking_tokens": 1886
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
