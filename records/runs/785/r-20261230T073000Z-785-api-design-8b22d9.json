@@ -1,0 +1,162 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.4325878,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 41.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 41245,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 41245,
+    "cache_read_input_tokens": 59739,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 9008,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 9008,
+      "cache_read_input_tokens": 35546,
+      "input_tokens": 4,
+      "output_tokens": 3729,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4532,
+    "output_tokens_details": {
+     "thinking_tokens": 2652
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a4b8875baf176d17f48957f1ce48ac065da011d1",
+ "cost_usd": 0.432588,
+ "dedupe_key": "eic/EpsilonEridani|785|8c9de2565eab1695029b8260f171febeb15101c3|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|2",
+ "diff_blob": "c4d07110c41c86248327848e181bd4557283d727e3bef187ffd33e8245a4de2e",
+ "diff_sha256": "c4d07110c41c86248327848e181bd4557283d727e3bef187ffd33e8245a4de2e",
+ "duration_s": 41.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Every field is either a lower bound or quantified over `Qmin \u2264 Q2` and `muMin < mu2`, so the predicate is monotone in both thresholds. The `IsMomentExpansion` namespace has no such lemma, and `momentF_eq` has to carry two threshold pairs and take a `max` by hand.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Inclusive/OperatorProductExpansion.lean",
+   "fix": "Add `theorem IsMomentExpansion.mono (h : D.IsMomentExpansion n F w Qmin muMin) (hQ : Qmin \u2264 Qmin') (hmu : muMin \u2264 muMin') : D.IsMomentExpansion n F w Qmin' muMin'`.",
+   "issue": "`IsMomentExpansion` is parameterised by the lower bounds `Qmin` and `muMin`, but no lemma raises them. A consumer combining expansions at different spins or channels must rebuild all five fields to reach common thresholds.",
+   "line": 104
+  },
+  {
+   "evidence": "The only evaluation lemmas are `wilson_partonModelF2_zero`, `reduced_partonModelF2_zero`, `excessTwistTerm_partonModelF2_of_ne_zero` and `leadingTwistMoment_partonModelF2`. The file's own `scale_independent` proof has to unfold with `simp [contraction_def, partonModelF2]`, which importers cannot do because the body is not exposed.",
+   "file": "EpsilonEridani/QFT/Scattering/DIS/Inclusive/OperatorProductExpansion.lean",
+   "fix": "Add `@[simp] contraction_partonModelF2 : (partonModelF2 e q Qref).contraction n k Q2 mu2 = if k = 0 then \u2211 i, e i ^ 2 * mellinMoment q (n - 1) i Qref else 0`. Also add `@[simp]` lemmas `wilson_partonModelF2_of_ne_zero` and `reduced_partonModelF2_of_ne_zero`, each stating the value is `0` for `k \u2260 0`. Derive the existing `excessTwistTerm` and `leadingTwistMoment` lemmas from the contraction lemma.",
+   "issue": "`partonModelF2` has an unexposed body, but its `wilson` and `reduced` lemmas cover only `k = 0`, and no lemma evaluates `contraction`. Downstream code cannot show that the higher-twist coefficients or matrix elements vanish. It also cannot simplify `contraction n k`, the quantity used in `scale_independent` and `excessTwistTerm_two`.",
+   "line": 189
+  }
+ ],
+ "head_sha": "8c9de2565eab1695029b8260f171febeb15101c3",
+ "merge_base_sha": "a4b8875baf176d17f48957f1ce48ac065da011d1",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 785,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "8b385ae068aebc28c3e1239305069e2d04d2ab5b4b55a117086c4426a782ff4f",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T073000Z-785-api-design-8b22d9",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T07:30:00Z",
+ "submitted_by": "wdconinc",
+ "summary": "Bodies are hidden and no compatibility surface remains, but the characteristic API has two gaps. `IsMomentExpansion` has no threshold monotonicity, and `partonModelF2` has no contraction or coefficient lemmas above twist two.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/InclusiveStructureFunctions",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/Moment.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/InclusiveStructureFunctions/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 3,
+   "Read": 2
+  },
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "f122d66100e179eaea232ef181d0281d7f6cbbc08e57947e3004c4b6d1010b7e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 41245,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 41245,
+  "cache_read_input_tokens": 59739,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 9008,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 9008,
+    "cache_read_input_tokens": 35546,
+    "input_tokens": 4,
+    "output_tokens": 3729,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4532,
+  "output_tokens_details": {
+   "thinking_tokens": 2652
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
