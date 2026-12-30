@@ -1,0 +1,239 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.963273,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 55.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 96553,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 96553,
+    "cache_read_input_tokens": 274405,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 7336,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 7336,
+      "cache_read_input_tokens": 92526,
+      "input_tokens": 2,
+      "output_tokens": 1618,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6796,
+    "output_tokens_details": {
+     "thinking_tokens": 2199
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ea41d63fb8f0271cf82c0b7cd262998d5656a588",
+ "cost_usd": 0.963273,
+ "dedupe_key": "eic/EpsilonEridani|790|64b75284b7f001121675345d0b02e6ebe91f4c4c|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|2",
+ "diff_blob": "164e44b8c2d253e6fe3729deae4eef4ac7d088bedb3f8172b8f2305b87d3d8a0",
+ "diff_sha256": "164e44b8c2d253e6fe3729deae4eef4ac7d088bedb3f8172b8f2305b87d3d8a0",
+ "duration_s": 55.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "upstream/mathlib/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean:687 `lemma integral_mono_of_nonneg (hf : 0 \u2264\u1d50[\u03bc] f) (hgi : Integrable g \u03bc) (h : f \u2264\u1d50[\u03bc] g) : \u222b a, f a \u2202\u03bc \u2264 \u222b a, g a \u2202\u03bc`. It is already used this way at EpsilonEridani/QFT/Scattering/Photoproduction/Survival.lean:252. `integral_fun_norm_addHaar` (HaarToSphere.lean:304) has no integrability hypothesis, so `hrad` has no other use.",
+   "file": "EpsilonEridani/Particles/Nuclei/Density/SharpSurface.lean",
+   "fix": "At line 201 use `integral_mono_of_nonneg (ae_of_all _ fun _ => abs_nonneg _) hdom.integrableOn ((ae_restrict_mem measurableSet_Ioi).mono hle)` and delete `hf`. At line 66 use the same lemma with `(hdom.const_mul _).integrableOn`, then drop the `hrad` hypothesis and the `hf`, `hg` and `hrad` steps in `integral_abs_woodsSaxonDensity_sub_indicator_closedBall_le`.",
+   "issue": "`hf : IntegrableOn f (Ioi 0)` (lines 182-193) proves measurability and domination by hand only to feed `setIntegral_mono_on`. The same unneeded integrability appears as the `hrad` hypothesis of `integral_radial_shell_error_le` (lines 58-59, used at 66) and its derivation at lines 88-89 and 93-97. Mathlib's `integral_mono_of_nonneg` needs only a nonnegative left side and an integrable right side.",
+   "line": 182
+  },
+  {
+   "evidence": "EpsilonEridani/QFT/Scattering/Photoproduction/Survival.lean:247-249 `h\u2081 : Integrable ((closedBall (0 : Space 2) R).indicator fun _ => exp (-(\u03c3NN * \u03c4))) := (integrable_indicator_iff measurableSet_closedBall).2 (integrableOn_const measure_closedBall_lt_top.ne)`; the import is at line 9.",
+   "file": "EpsilonEridani/SpaceAndTime/Space/Integrals/BasicExtensions.lean",
+   "fix": "In Survival.lean replace the body of `h\u2081` (lines 248-249) with `Space.integrable_indicator_closedBall_const 0 R _`. The module is already imported there.",
+   "issue": "The new `Space.integrable_indicator_closedBall_const` factors out a proof that still has an inline clone in Survival.lean, so the library keeps both.",
+   "line": 38
+  },
+  {
+   "evidence": "EpsilonEridani/Nuclear/Medium/Geometry/PathLength/HardSphere.lean:187-189 `hmiss (z : \u211d) : (Space.slice 2).symm (z, b) \u2209 closedBall (0 : Space) R`, proved by `hb.trans_le (Space.norm_left_le_norm_slice_symm 2 z b)`. That file already imports SliceExtensions (line 12).",
+   "file": "EpsilonEridani/SpaceAndTime/Space/SliceExtensions.lean",
+   "fix": "Make `Space.slice_symm_notMem_closedBall` public and replace `hmiss` in HardSphere.lean with `Space.slice_symm_notMem_closedBall 2 hb`.",
+   "issue": "The new private `slice_symm_notMem_closedBall` states the same fact, with the same proof, as the inline `hmiss` in the path-length file. Being private, it cannot be reused there.",
+   "line": 64
+  }
+ ],
+ "head_sha": "64b75284b7f001121675345d0b02e6ebe91f4c4c",
+ "merge_base_sha": "d210caa6346dfaab45a32eec1b063a7294d67b3e",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 790,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "0c57be6e6f36f4d53ca4081c03ad7141f67a32c071dd1f41031dd00e4a5e5a50",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T113919Z-790-reuse-d0a70e",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T11:39:19Z",
+ "submitted_by": "wdconinc",
+ "summary": "No new declaration is directly replaced by an existing one, and the prior findings are resolved. Integrability scaffolding in two proofs is made unnecessary by a Mathlib lemma, and two facts the PR factors out still have inline clones elsewhere in the library.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Density/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Density/Thickness.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Density/SharpSurface.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Nuclear/Medium/Geometry/PathLength/HardSphere.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Photoproduction/Survival.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Photoproduction/Survival.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/SpecialFunctions/Sigmoid.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Density/SharpSurface.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Nuclear/Medium/Geometry/PathLength",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 12,
+   "Read": 7
+  },
+  "total_calls": 19,
+  "trace_truncated": false
+ },
+ "transcript_blob": "b4ef0f9feca45b865c8ae645fd5a723912d0c3929d3513c1b2f4b97b5089aa39",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 96553,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 96553,
+  "cache_read_input_tokens": 274405,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7336,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 7336,
+    "cache_read_input_tokens": 92526,
+    "input_tokens": 2,
+    "output_tokens": 1618,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6796,
+  "output_tokens_details": {
+   "thinking_tokens": 2199
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
