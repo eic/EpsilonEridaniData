@@ -1,0 +1,277 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.6455842,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 81.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 167318,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 167318,
+    "cache_read_input_tokens": 510321,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 12844,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 12844,
+      "cache_read_input_tokens": 157783,
+      "input_tokens": 2,
+      "output_tokens": 2666,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 10246,
+    "output_tokens_details": {
+     "thinking_tokens": 3963
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "7acb661a9109f56cdb394430372531419ee4c260",
+ "cost_usd": 1.645584,
+ "dedupe_key": "eic/EpsilonEridani|792|5b66bc0988b30ea132cb0658d47acc8f5e5146e9|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "97082a5e2f3d2669a7786cdf91e15396206389b90f02dcd7a65c243228349ace",
+ "diff_sha256": "97082a5e2f3d2669a7786cdf91e15396206389b90f02dcd7a65c243228349ace",
+ "duration_s": 81.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib/Algebra/BigOperators/Group/Multiset/Defs.lean:112-114: `@[to_additive] theorem prod_induction_nonempty (p : M \u2192 Prop) (p_mul : \u2200 a b, p a \u2192 p b \u2192 p (a * b)) (hs : s \u2260 \u2205) (p_s : \u2200 a \u2208 s, p a) : p s.prod`. The private proof has the same `by_cases` on the empty tail.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Bundles.lean",
+   "fix": "Delete the private theorem. In `Frame.jets_comap_genKtMeasure_add` use `Multiset.sum_induction_nonempty (\u00b7 \u2208 ray a) (fun x y hx hy => hadd a x hx y hy) hu0 hu`, and the same with `b`, `hv0`, `hv`.",
+   "issue": "The private theorem `exists_pos_smul_eq_snd_sum` re-proves by hand the nonempty-multiset induction that Mathlib provides as `Multiset.sum_induction_nonempty`. Its closure step also duplicates `hadd` in `Frame.jets_comap_genKtMeasure_add`.",
+   "line": 233
+  },
+  {
+   "evidence": "Both proofs are `(jets_eq_of_isPairTieFree hsep (<history lemma>) (ClusterState.isTerminal_def.2 rfl)).symm`. Grepping `map_jets_comap_of_isPairTieFree` in EpsilonEridani/ hits only Map.lean:25 (docstring) and Map.lean:162 (the declaration).",
+   "file": "EpsilonEridani/QFT/Jets/Flavour/PostHoc.lean",
+   "fix": "Derive it from the general lemma with `f := Prod.snd`, `R' := (eScheme (Flavor \u2192 \u2124)).prod R` and `s := s.map (Prod.map Species.netFlavor id)`, simplifying with `postHocFlavorJets_def`, `Multiset.map_map` and `Function.comp_def`.",
+   "issue": "`map_snd_postHocFlavorJets_of_isPairTieFree` repeats the proof of `map_jets_comap_of_isPairTieFree`, which this PR adds in Map.lean, instead of applying it. The general lemma is left with no consumer.",
+   "line": 109
+  },
+  {
+   "evidence": "The same `map_eq_cons`, `map_eq_cons`, `cons_erase`, `cons_erase` sequence is at Map.lean:117-119, Bundles.lean:62-64 and Partition.lean:76-79.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Map.lean",
+   "fix": "Add one lemma to `EpsilonEridani/Mathematics/Data/Multiset/AddSub.lean`, next to `Multiset.exists_cons_cons_eq_iff`: from `c ::\u2098 d ::\u2098 r = P.map f` obtain `a b r'` with `a ::\u2098 b ::\u2098 r' = P`, `f a = c`, `f b = d` and `r'.map f = r`. Use it at all three sites.",
+   "issue": "The argument that lifts two positions of `P.map f` to two positions of `P` (two `Multiset.map_eq_cons` steps, then two `Multiset.cons_erase` rewrites) is written out in `forall_cons_cons_eq_map` here and again in `exists_cons_cons_eq_of_not_nodup` (Bundles.lean:56). Both clone the existing code in `ClusterStep.exists_evalTree`.",
+   "line": 112
+  },
+  {
+   "evidence": "`map_multiset_sum` is already used this way in the Jets code, e.g. Algorithm/MomentumDefect.lean:135 and :216, and Observable/Basic.lean:506 and :545.",
+   "file": "EpsilonEridani/QFT/Jets/Flavour/PostHoc.lean",
+   "fix": "Replace the induction by `Prod.ext` of `map_multiset_sum (AddMonoidHom.fst _ _) _` and `map_multiset_sum (AddMonoidHom.snd _ _) _`, simplified with `Multiset.map_map` and `netFlavor_def`.",
+   "issue": "The `hsum` induction in `Frame.postHocFlavorJets_genKtMeasure_add` re-derives that the projections of a multiset sum are the sums of the projections, which is `map_multiset_sum` for `AddMonoidHom.fst` and `AddMonoidHom.snd`.",
+   "line": 167
+  },
+  {
+   "evidence": "Mathlib/Algebra/Order/Ring/Basic.lean:229 `alias \u27e8_, sq_pos_of_ne_zero\u27e9 := sq_pos_iff`; Mathlib/Algebra/Order/Ring/Abs.lean:116 `lemma sq_lt_sq : a ^ 2 < b ^ 2 \u2194 |a| < |b|`. `sq_pos_of_ne_zero` is already used across EpsilonEridani, e.g. Particles/Catalogue/BreitWigner.lean:326.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Distance.lean",
+   "fix": "Use `Real.rpow_pos_of_pos (sq_pos_of_ne_zero ha) p` at line 167 and `(one_lt_div (sq_pos_of_ne_zero hR)).2` at line 283. Close the final goal with `sq_lt_sq.2 (by rwa [abs_of_nonneg (F.angle_nonneg a b)])`.",
+   "issue": "The new lemmas rebuild positivity of a square by hand as `pow_pos (abs_pos.2 h) 2 |>.trans_eq (sq_abs _)`, at line 167 and again at line 283. Lines 285-286 likewise rebuild `sq_lt_sq` from `sq_abs` and `pow_lt_pow_left\u2080`.",
+   "line": 167
+  }
+ ],
+ "head_sha": "5b66bc0988b30ea132cb0658d47acc8f5e5146e9",
+ "merge_base_sha": "7acb661a9109f56cdb394430372531419ee4c260",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 792,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "625635efd878d27316f5d94f9b6467eaa91b0b7aec2139bd87291bdba74d598e",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T123609Z-792-reuse-e67948",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T12:36:09Z",
+ "submitted_by": "wdconinc",
+ "summary": "No existing declaration replaces the new public API, but several proofs re-derive located Mathlib lemmas or a lemma this PR itself adds. The two-position lifting argument through `Multiset.map` is also cloned and should be factored out.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Data/Multiset",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/Partition.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/Distance.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/CollinearSafety.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/Clustering.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Observable/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/DoubleParton/SumRules.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Symmetries.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/BigOperators/Group/Multiset/Defs.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 2,
+   "Grep": 14,
+   "Read": 8
+  },
+  "total_calls": 24,
+  "trace_truncated": false
+ },
+ "transcript_blob": "25590aece416b3b91e2e0b1d4f5ce329de11cb1751b9f8658a25529d957932fd",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 167318,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 167318,
+  "cache_read_input_tokens": 510321,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12844,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 12844,
+    "cache_read_input_tokens": 157783,
+    "input_tokens": 2,
+    "output_tokens": 2666,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 10246,
+  "output_tokens_details": {
+   "thinking_tokens": 3963
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

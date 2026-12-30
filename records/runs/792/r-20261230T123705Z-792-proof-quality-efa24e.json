@@ -1,0 +1,221 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7990025999999999,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 56.2,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 78456,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 78456,
+    "cache_read_input_tokens": 165973,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 12762,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 12762,
+      "cache_read_input_tokens": 69003,
+      "input_tokens": 4,
+      "output_tokens": 2534,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6906,
+    "output_tokens_details": {
+     "thinking_tokens": 2761
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "7acb661a9109f56cdb394430372531419ee4c260",
+ "cost_usd": 0.799003,
+ "dedupe_key": "eic/EpsilonEridani|792|5b66bc0988b30ea132cb0658d47acc8f5e5146e9|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "97082a5e2f3d2669a7786cdf91e15396206389b90f02dcd7a65c243228349ace",
+ "diff_sha256": "97082a5e2f3d2669a7786cdf91e15396206389b90f02dcd7a65c243228349ace",
+ "duration_s": 56.2,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Instances in this PR: Map.lean:117-119 (`forall_cons_cons_eq_map`), Bundles.lean:62-64 (`exists_cons_cons_eq_of_not_nodup`), Bundles.lean:111-112 (`hno` in `BundleInvariant.step`). The existing Partition.lean:76-79 has the same steps. AddSub.lean already hosts the `cons_cons` pair lemmas `exists_cons_cons_eq_iff` and `forall_cons_cons_eq_of_le`.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Map.lean",
+   "fix": "Add a public lemma to `EpsilonEridani/Mathematics/Data/Multiset/AddSub.lean`, e.g. `c ::\u2098 d ::\u2098 r = P.map f \u2192 \u2203 a b r', a ::\u2098 b ::\u2098 r' = P \u2227 f a = c \u2227 f b = d \u2227 r'.map f = r`. Use it at every instance listed.",
+   "issue": "The decomposition of a pair at two distinct positions of `P.map f` is re-derived by hand each time it is needed (two `Multiset.map_eq_cons` calls, usually followed by two `cons_erase` rewrites). The reusable multiset fact stays hidden inside private lemmas and proof bodies.",
+   "line": 112
+  },
+  {
+   "evidence": "upstream/mathlib/Mathlib/Algebra/BigOperators/Group/Multiset/Defs.lean:113 has `@[to_additive] theorem prod_induction_nonempty (p) (p_mul) (hs : s \u2260 \u2205) (p_s) : p s.prod`. The lemma is used only at Bundles.lean:280-281, and both proofs build `\u27e8c + d, add_pos hc hd, by simp [..., add_smul]\u27e9`.",
+   "file": "EpsilonEridani/QFT/Jets/Algorithm/Bundles.lean",
+   "fix": "Delete the private lemma. In `Frame.jets_comap_genKtMeasure_add`, obtain the two sums from `Multiset.sum_induction_nonempty (\u00b7 \u2208 ray a)` and `(\u00b7 \u2208 ray b)`, using `hadd` for the additive step.",
+   "issue": "`exists_pos_smul_eq_snd_sum` re-proves Mathlib's nonempty-sum induction by hand. Its inductive step is also the closure of a ray under addition, which `hadd` proves again at line 264 in the only theorem that uses it.",
+   "line": 233
+  },
+  {
+   "evidence": "Both proofs are `(jets_eq_of_isPairTieFree hsep (<history lemma>) (ClusterState.isTerminal_def.2 rfl)).symm` (Map.lean:167). Grep finds `map_jets_comap_of_isPairTieFree` only at its declaration and in the Map.lean module docstring.",
+   "file": "EpsilonEridani/QFT/Jets/Flavour/PostHoc.lean",
+   "fix": "Derive it from `map_jets_comap_of_isPairTieFree` with `f := Prod.snd` and `R' := (eScheme _).prod R`, simplifying with `postHocFlavorJets_def` and `Multiset.map_map` as the preceding history lemma does.",
+   "issue": "`map_snd_postHocFlavorJets_of_isPairTieFree` repeats the proof of the general `map_jets_comap_of_isPairTieFree` instead of applying it. The general theorem added in this PR is therefore never used.",
+   "line": 109
+  },
+  {
+   "evidence": "PostHoc.lean:260-262 is `rw [\u2190 F.angle_spatialPart_left, \u2190 F.angle_spatialPart_right, hav, hbv, F.angle_spatialPart_left, F.angle_spatialPart_right, F.angle_neg_right, F.angle_self hv, sub_zero]`. The `spatialNorm` round trip also occurs at Algorithm/Cone/Basic.lean:425. Grep for `spatialNorm_congr` and `angle_congr` under QFT/Jets has no hits.",
+   "file": "EpsilonEridani/QFT/Jets/Flavour/PostHoc.lean",
+   "fix": "Add congruence lemmas to `Frame/Basic.lean`, e.g. `F.spatialPart a = F.spatialPart b \u2192 F.spatialNorm a = F.spatialNorm b` and the two-argument analogue for `angle`. Then `hab` becomes the `angle` lemma followed by `simp [F.angle_neg_right, F.angle_self hv]`, and lines 264-265 use the `spatialNorm` lemma.",
+   "issue": "`hab` is a chain of eight named rewrites that goes into `spatialPart` and back out. Lines 264 and 265 make the same round trip for `spatialNorm`. The fact being used, that `angle` and `spatialNorm` depend only on the spatial part, is never stated, and the chain breaks on any rename.",
+   "line": 259
+  }
+ ],
+ "head_sha": "5b66bc0988b30ea132cb0658d47acc8f5e5146e9",
+ "merge_base_sha": "7acb661a9109f56cdb394430372531419ee4c260",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 792,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "60cc0d0ac270bf8355cd4dc1b7cdbb3a21c86d38a96bd1fc2f84890a073d25f6",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T123705Z-792-proof-quality-efa24e",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T12:37:05Z",
+ "submitted_by": "wdconinc",
+ "summary": "No undocumented defeq manipulation, but several proofs re-derive available facts or bury reusable ones. The fixes are local: one shared multiset lemma, one Mathlib induction principle, one reuse of the PR's own general theorem, and congruence lemmas replacing a long `rw` chain.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/Distance.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/BigOperators",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Data/Multiset/AddSub.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/Partition.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/BigOperators/Group/Multiset/Defs.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Algorithm/Bundles.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 11,
+   "Read": 3
+  },
+  "total_calls": 14,
+  "trace_truncated": false
+ },
+ "transcript_blob": "653cef5452c37eecb8d6b9751903b28440f3414e558a6e5d6e8638d4e081a92e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 78456,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 78456,
+  "cache_read_input_tokens": 165973,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 12762,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 12762,
+    "cache_read_input_tokens": 69003,
+    "input_tokens": 4,
+    "output_tokens": 2534,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6906,
+  "output_tokens_details": {
+   "thinking_tokens": 2761
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
