@@ -1,0 +1,179 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7961814,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 44.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 83032,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 83032,
+    "cache_read_input_tokens": 125467,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 6323,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 6323,
+      "cache_read_input_tokens": 80018,
+      "input_tokens": 2,
+      "output_tokens": 1960,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5340,
+    "output_tokens_details": {
+     "thinking_tokens": 2194
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "23fc27c61e46ef3854ec7c6011628fc674ad0deb",
+ "cost_usd": 0.796181,
+ "dedupe_key": "eic/EpsilonEridani|787|a54424feb109c2087d5f7d94dff327cd72fff578|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "5cf3f1a11d490c77cf2ebe3d2b2ab8c146214f34514c1a476405b1102e807647",
+ "diff_sha256": "5cf3f1a11d490c77cf2ebe3d2b2ab8c146214f34514c1a476405b1102e807647",
+ "duration_s": 44.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib `Integrable.prod_left_ae` (MeasureTheory/Integral/Prod.lean:247) turns `h` into `\u2200\u1d50 z, Integrable (fun a => K z * (\u03c6 a z - \u03c6 a 1)) \u03bd`, needing only the `[SFinite \u03bd]` already in scope. `h\u03c6` is used only at line 151, to rewrite `K z * \u222b (\u03c6 a z - \u03c6 a 1)`, which is trivial when `K z = 0`.",
+   "file": "EpsilonEridani/QFT/Factorization/Convolution/CommutesWithIntegral.lean",
+   "fix": "Drop `h\u03c6`. In `apply_integral`, use `h.prod_left_ae` in place of `h\u03c6` and split on `K z = 0`: if zero, both sides vanish by `simp`; otherwise cancel the constant with `integrable_const_mul_iff`, add `h1` to get integrability of `\u03c6 \u00b7 z`, and finish with the existing `integral_sub` step. Then delete the first bullet of the Lipschitz corollary and the matching docstring clause.",
+   "issue": "Hypothesis `h\u03c6` of `commutesWithIntegral_plusFunctional` (integrability of `\u03c6 \u00b7 z` for a.e. `z`) is redundant: it is only needed where `K z \u2260 0`, and there it follows from `h` and `h1`. Every caller must discharge it, and `commutesWithIntegral_plusFunctional_of_abs_sub_le` spends its first bullet (lines 168-172) doing so.",
+   "line": 141
+  },
+  {
+   "evidence": "Lines 383-402 contain no factorisation content. A grep for `SoftHadronVertex.(of_|eval|congr|comp|mono)` finds only `mono` (in the power `N`), so no norm-comparison lemma exists. The SoftHadronVertex module docstring advertises the finite second moment, but it is available only in the `rpow`/log form with `m = 0`, which line 396 has to unpack.",
+   "file": "EpsilonEridani/QFT/Factorization/Theorems/Framework/Hadronic.lean",
+   "fix": "Add to `SoftHadronVertex.lean` (1) a lemma that a vertex whose norm is pointwise bounded by that of a soft vertex is soft, giving `SoftHadronVertex (fun k2 kT => V j k2 kT x) \u039b N`, and (2) a second-moment lemma `Integrable (fun k => offShellScale k.1 \u2016k.2\u2016 ^ 2 * \u2016V k.1 k.2\u2016 ^ 2)` for `2 \u2264 N`. Then `hsq` is `integrable_prod_sq` and `hmom` is (2), both applied to the evaluated vertex. Also move the partonic remainder bound (lines 423-438) into a private lemma.",
+   "issue": "The proof of `SoftHadronVertex.factorizesToAllOrders_born` runs over 80 lines (378-459) and hides general facts about soft vertices in local `have`s. `hle`/`hm`/`hsq` re-prove by domination that a bounded-continuous-function-valued vertex evaluated at a fixed `x` has integrable square. `hmom` derives the plain second moment by stripping `\u039b`, the `rpow` and the zeroth log power from the logarithmic moment lemma.",
+   "line": 378
+  },
+  {
+   "evidence": "These `have`s use only `hCQ`, not `hb`, `hmom`, `h\u03bc` or `h\u039b`. A grep for `orderConvolution_integral` in the repo returns nothing. The single-functional analogue `CommutesWithIntegral.convolve_integral` is already a public lemma, so the order-`n` version is the natural next API step.",
+   "file": "EpsilonEridani/QFT/Factorization/Theorems/Framework/Hadronic.lean",
+   "fix": "Extract two lemmas for fixed `n`, `x`, `Q`, assuming `CommutesWithIntegral (C kl.1 i Q) \u03bd \u2026` for all `kl \u2208 antidiagonal n` and `i`: integrability of `fun a => orderConvolution C (f a) n x Q`, and `orderConvolution C (fun l i x Q => \u222b a, f a l i x Q \u2202\u03bd) n x Q = \u222b a, orderConvolution C (f a) n x Q \u2202\u03bd`. Use them in `integral`, leaving only the gauge bound there.",
+   "issue": "`FactorizesUniformly.integral` proves inline that the collinear sum commutes with an integral over densities (`hint`, `hsum`, `hOC`, lines 204-215). This is a standalone fact about `orderConvolution`, independent of the remainder estimate, and it is buried in a 48-line proof that also carries a nested `calc`.",
+   "line": 204
+  }
+ ],
+ "head_sha": "a54424feb109c2087d5f7d94dff327cd72fff578",
+ "merge_base_sha": "23fc27c61e46ef3854ec7c6011628fc674ad0deb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 787,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "ad19a80cc9af49c1c8cb074e5014726d68a8ee41c8b31f991da43fa4b5d661ea",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T054723Z-787-proof-quality-2f21a3",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T05:47:23Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are mostly robust and contain no undocumented `change`/`show` tactics. However, the general plus-distribution exchange lemma carries a redundant hypothesis, and the two longest proofs in `Hadronic.lean` keep reusable facts inline.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework/Hadronic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework/SoftHadronVertex.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Convolution/CommutesWithIntegral.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 4,
+   "Read": 3
+  },
+  "total_calls": 7,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e86fbd73cddb56a285c2fa89937e449498d5a440f8b1bfaa0a106311ae4ef8eb",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 83032,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 83032,
+  "cache_read_input_tokens": 125467,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 6323,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 6323,
+    "cache_read_input_tokens": 80018,
+    "input_tokens": 2,
+    "output_tokens": 1960,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5340,
+  "output_tokens_details": {
+   "thinking_tokens": 2194
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

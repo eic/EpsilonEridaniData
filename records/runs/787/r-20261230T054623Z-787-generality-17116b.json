@@ -1,0 +1,229 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0894716,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 59.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 110564,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 110564,
+    "cache_read_input_tokens": 321718,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4976,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4976,
+      "cache_read_input_tokens": 108897,
+      "input_tokens": 2,
+      "output_tokens": 2100,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7028,
+    "output_tokens_details": {
+     "thinking_tokens": 2395
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "23fc27c61e46ef3854ec7c6011628fc674ad0deb",
+ "cost_usd": 1.089472,
+ "dedupe_key": "eic/EpsilonEridani|787|a54424feb109c2087d5f7d94dff327cd72fff578|generality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "5cf3f1a11d490c77cf2ebe3d2b2ab8c146214f34514c1a476405b1102e807647",
+ "diff_sha256": "5cf3f1a11d490c77cf2ebe3d2b2ab8c146214f34514c1a476405b1102e807647",
+ "duration_s": 59.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`AllOrders.lean:60` defines `ApproximatesToAllOrders (s : Set \u03b1) (F G : \u2115 \u2192 \u03b1 \u2192 \u211d \u2192 E)`. `FactorizesToAllOrders` (`Collinear.lean:213`) and `DoubleFactorizesToAllOrders` (`DoubleCollinear.lean:240`) are both abbreviations of it. Roadmap \u00a70.4 asks that \"every partonic theorem of Layers 1 to 6 implies its hadronic counterpart ... one lemma used by all of them\". In the proof of `integral`, `orderConvolution` is unfolded only in `hsum` and `hOC`.",
+   "file": "EpsilonEridani/QFT/Factorization/Theorems/Framework/Hadronic.lean",
+   "fix": "Define a uniform version of the existing general predicate, e.g. `ApproximatesUniformly (s : Set \u03b1) (F G : \u03ba \u2192 \u2115 \u2192 \u03b1 \u2192 \u211d \u2192 E) (\u03bc w : \u03ba \u2192 \u211d) (p : \u211d)`. Prove `comp`, `mono_weight` and `integral` there, with `integral` assuming eventual integrability of `F a n x Q` and `G a n x Q` and concluding `ApproximatesToAllOrders s (\u222b F) (\u222b G) \u039b p`. Make `FactorizesUniformly` its instance at `G a = orderConvolution C (f a)`, and keep only the `CommutesWithIntegral` rewriting (`hsum`, `hOC`) in the collinear corollary.",
+   "issue": "`FactorizesUniformly`, with its `mono_weight`, `comp`, `factorizesToAllOrders` and `integral`, is hard-wired to `orderConvolution` and `x \u2208 Ioo 0 1`. The remainder estimate in `FactorizesUniformly.integral` (`gauge_le`, the moment bound) never uses the convolution structure, so the double-collinear, transverse and complex exclusive cases would each have to repeat it.",
+   "line": 98
+  },
+  {
+   "evidence": "The proof uses `hdm` only through `.aestronglyMeasurable` on the product and on sections at a.e. `z`. The product version follows from `h\u03c6m.sub h1.aestronglyMeasurable.comp_fst`. The sections follow from `AEStronglyMeasurable.prodMk_right` (`Mathlib/MeasureTheory/Integral/Prod.lean:156`), and the target `h\u03c6` in `commutesWithIntegral_plusFunctional` is already a.e. in `z`. The bound is consumed only by `Integrable.mono'`, which takes an a.e. bound.",
+   "file": "EpsilonEridani/QFT/Factorization/Convolution/CommutesWithIntegral.lean",
+   "fix": "Assume `h\u03c6m : AEStronglyMeasurable (fun p : \u03ba \u00d7 \u211d => \u03c6 p.1 p.2) (\u03bd.prod (volume.restrict (Ioc 0 1)))` and `h\u03c6 : \u2200\u1d50 a \u2202\u03bd, \u2200 z \u2208 Ioc (0 : \u211d) 1, |\u03c6 a z - \u03c6 a 1| \u2264 L a * (1 - z)`.",
+   "issue": "`commutesWithIntegral_plusFunctional_of_abs_sub_le` assumes everywhere joint `Measurable` for `\u03c6` and the Lipschitz bound for every `a`. Both are stronger than the Mathlib a.e. convention. They also exclude families built from vertices that are only a.e. strongly measurable, which is the hypothesis `hVm` used in `SoftHadronVertex.factorizesToAllOrders_born`.",
+   "line": 158
+  },
+  {
+   "evidence": "`integrable_rpow_neg_norm_sq_add_iff` (line 103) gives the criterion for `(\u2016k\u2016 ^ 2 + M ^ 2) ^ (-(r / 2))` on `V`. Since `\u2016x\u2016\u00b2 + M\u00b2 \u2264 (M + \u2016x\u2016)\u00b2 \u2264 2 (\u2016x\u2016\u00b2 + M\u00b2)`, the two integrands are comparable up to constants for every real `r`, so both directions transfer without the `not_integrableOn_Ioi_inv` argument. The sufficient direction already uses the `V`-general Mathlib lemma `integrable_one_add_norm`.",
+   "file": "EpsilonEridani/Mathematics/Analysis/SpecialFunctions/JapaneseBracket.lean",
+   "fix": "In the `Integrability` section state `theorem integrable_rpow_neg_const_add_norm_iff [Nontrivial V] {M r : \u211d} (hM : 0 < M) : Integrable (fun x : V => (M + \u2016x\u2016) ^ (-r)) \u03bc \u2194 (finrank \u211d V : \u211d) < r`. Then use it at `V = \u211d` in `integrable_prod_hadronVertexCutoff_rpow_iff`, dropping the one-dimensional lemma.",
+   "issue": "`integrable_rpow_neg_const_add_abs_iff` is proved only on `\u211d` with Lebesgue measure, by a separate argument. The file's setting is a finite-dimensional normed space with any additive Haar measure, and the general statement follows from a theorem already in the file.",
+   "line": 178
+  }
+ ],
+ "head_sha": "a54424feb109c2087d5f7d94dff327cd72fff578",
+ "merge_base_sha": "23fc27c61e46ef3854ec7c6011628fc674ad0deb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 787,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "dbe908c26b235a55fc1a267d4ca9b8211bfb5cd267168ee3f31c930dbad05df6",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T054623Z-787-generality-17116b",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T05:46:23Z",
+ "submitted_by": "wdconinc",
+ "summary": "The core step (integrating a uniform power-suppressed remainder over targets) is tied to the single collinear convolution, although the framework already has the general `ApproximatesToAllOrders` and the roadmap wants one lemma for all layers. Two supporting lemmas are also stated more narrowly than their proofs or neighbouring theorems support.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/SpecialFunctions/JapaneseBracket.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework/SoftHadronVertex.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/FactorizationTheorems/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework/PowerSuppressed.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/FactorizationTheorems/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework/AllOrders.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework/DoubleCollinear.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 10,
+   "Read": 6
+  },
+  "total_calls": 17,
+  "trace_truncated": false
+ },
+ "transcript_blob": "7350b908e14964b745aa6889a1d6f9c1955cd4ffbf345b162ad3f2878318555c",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 110564,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 110564,
+  "cache_read_input_tokens": 321718,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4976,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4976,
+    "cache_read_input_tokens": 108897,
+    "input_tokens": 2,
+    "output_tokens": 2100,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7028,
+  "output_tokens_details": {
+   "thinking_tokens": 2395
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

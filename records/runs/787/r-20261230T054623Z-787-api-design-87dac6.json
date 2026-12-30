@@ -1,0 +1,228 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.9525317999999999,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 58.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 96279,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 96279,
+    "cache_read_input_tokens": 179799,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 23557,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 23557,
+      "cache_read_input_tokens": 76031,
+      "input_tokens": 4,
+      "output_tokens": 2263,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7315,
+    "output_tokens_details": {
+     "thinking_tokens": 2748
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "23fc27c61e46ef3854ec7c6011628fc674ad0deb",
+ "cost_usd": 0.952532,
+ "dedupe_key": "eic/EpsilonEridani|787|a54424feb109c2087d5f7d94dff327cd72fff578|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "5cf3f1a11d490c77cf2ebe3d2b2ab8c146214f34514c1a476405b1102e807647",
+ "diff_sha256": "5cf3f1a11d490c77cf2ebe3d2b2ab8c146214f34514c1a476405b1102e807647",
+ "duration_s": 58.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The statement is `(Measure.count : Measure \u03b9).prod \u03bd = \u2211 i, \u03bd.map (Prod.mk i)`. Grepping `upstream` for `count.prod` and `count_prod` found no public equivalent; Mathlib has only the ingredients `prod_sum_left` and `dirac_prod`.",
+   "file": "EpsilonEridani/Mathematics/MeasureTheory/Integral/ProdExtensions.lean",
+   "fix": "Make it public in this file, e.g. as `MeasureTheory.Measure.count_prod_eq_sum_map`, and list it under Main results.",
+   "issue": "`count_prod_eq_sum_map` is `private`, but its statement mentions only Mathlib measures and it is the structural identity behind both public results of this file. Consumers needing the `lintegral`, a.e. or measurability versions would have to reprove it.",
+   "line": 35
+  },
+  {
+   "evidence": "Its statement involves only `Real.rpow`, `Real.log` and real variables. `PowerSuppressed.lean:180` (`powerSuppressed_scale_iff`) requires both scales positive and fixed, so it cannot supply a bound uniform over a family of targets.",
+   "file": "EpsilonEridani/QFT/Factorization/Theorems/Framework/Hadronic.lean",
+   "fix": "Move it to `Framework/PowerSuppressed.lean` as a public lemma with a descriptive name (e.g. `rpow_mul_one_add_abs_log_pow_le_mul`) and use it from there.",
+   "issue": "`FactorizesUniformly.gauge_le` is `private`, but it is a pure real inequality that does not mention `FactorizesUniformly`. It is the pointwise change-of-scale bound, uniform in `\u03bc \u2265 0`, for the gauge of `PowerSuppressed`; the public `powerSuppressed_scale_iff` gives only the asymptotic version at fixed scales.",
+   "line": 157
+  },
+  {
+   "evidence": "Line 366 has `simp only [offShellScale_def, hadronVertexCutoff_def]` and line 389 has `simp only [offShellScale_def]`, each only to run `fun_prop`. `factorizesToAllOrders_born` in `Hadronic.lean` likewise rewrites with `offShellScale_sq` before `fun_prop`. The repo precedent is `@[fun_prop] measurable_mellinTestFunction` in `Convolution/Functional.lean:281`.",
+   "file": "EpsilonEridani/QFT/Factorization/Theorems/Framework/SoftHadronVertex.lean",
+   "fix": "Add `@[fun_prop]` lemmas `Continuous fun p : \u211d \u00d7 \u211d => offShellScale p.1 p.2` (or the `Measurable` form) and `Measurable fun p : \u211d \u00d7 \u211d => hadronVertexCutoff \u039b p.1 p.2`, then drop the unfolding.",
+   "issue": "`offShellScale` has no continuity or measurability lemma, so integrability proofs must unfold it. `hadronVertexCutoff` has the same gap, and the new proof at line 366 unfolds it for the same reason.",
+   "line": 150
+  },
+  {
+   "evidence": "The namespace contains only `of_eq`, `factorizesToAllOrders`, `comp`, `mono_weight`, `integral` and `of_partonicOrderConvolution`. The non-uniform predicate has `zero`, `add`, `smul`, `neg` and `sub` (`Collinear.lean:231-257`) and `ApproximatesToAllOrders.congr` (`AllOrders.lean:86`).",
+   "file": "EpsilonEridani/QFT/Factorization/Theorems/Framework/Hadronic.lean",
+   "fix": "Add `FactorizesUniformly.congr`, `.smul`, `.neg`, and `.add`/`.sub` (the last two for nonnegative `\u03bc` and `w`, same densities), mirroring the existing `FactorizesToAllOrders` API.",
+   "issue": "`FactorizesUniformly` has no `congr` and no closure under sums, scalar multiples or negation. Uniform partonic statements for separate contributions therefore cannot be combined into the `hpart` hypothesis of `SoftHadronVertex.factorizesToAllOrders` without unpacking the `\u2203 c Q\u2080 m` bounds by hand.",
+   "line": 99
+  },
+  {
+   "evidence": "`convolve` has `@[simp]` `convolve_zero`, `_add`, `_smul`, `_neg`, `_sub` and `_sum` in `Convolution/Functional.lean:503-551`. The PR's own proofs unfold with `hadronicConvolution_def` at lines 343, 354 and 453, the last to evaluate the delta-function density.",
+   "file": "EpsilonEridani/QFT/Factorization/Theorems/Framework/Hadronic.lean",
+   "fix": "Add `@[simp] hadronicConvolution_zero`, `hadronicConvolution_smul` and `hadronicConvolution_neg` (all unconditional), `hadronicConvolution_add` under integrability, and an evaluation lemma for `A a = deltaAtOne (c a)` at `x \u2264 1`.",
+   "issue": "`hadronicConvolution` defines both the hadronic observable and the hadronic density, yet has only `_def` and `_eq_sum`. It has no lemmas for the operations on the functional `A` that `convolve` supports, so consumers must unfold to the integral.",
+   "line": 286
+  }
+ ],
+ "head_sha": "a54424feb109c2087d5f7d94dff327cd72fff578",
+ "merge_base_sha": "23fc27c61e46ef3854ec7c6011628fc674ad0deb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 787,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "228e9830fb3bc785c4720a671b2ffa5fb265726ac1d49c5fe38beb3e68394a55",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T054623Z-787-api-design-87dac6",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T05:46:23Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two general lemmas are hidden as `private`, and three new definitions (`offShellScale`, `FactorizesUniformly`, `hadronicConvolution`) lack characteristic lemmas, so proofs have to unfold them. There is no compatibility surface and no exposed body.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework/SoftHadronVertex.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Convolution/Functional.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework/Collinear.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework/AllOrders.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Theorems/Framework/PowerSuppressed.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/MeasureTheory/Integral/Bochner/SumMeasure.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 12,
+   "Read": 2
+  },
+  "total_calls": 14,
+  "trace_truncated": false
+ },
+ "transcript_blob": "5558f17be0b78805dd2d9a618787acccd84fd49e87b02660cbd0e5130b6d67b2",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 96279,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 96279,
+  "cache_read_input_tokens": 179799,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 23557,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 23557,
+    "cache_read_input_tokens": 76031,
+    "input_tokens": 4,
+    "output_tokens": 2263,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7315,
+  "output_tokens_details": {
+   "thinking_tokens": 2748
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
