@@ -1,0 +1,221 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.9065629999999999,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 49.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 92610,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 92610,
+    "cache_read_input_tokens": 234875,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 8458,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 8458,
+      "cache_read_input_tokens": 87461,
+      "input_tokens": 2,
+      "output_tokens": 2347,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5933,
+    "output_tokens_details": {
+     "thinking_tokens": 1681
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "a05fd4f439f4ecd981c9676cd398ae870cea8586",
+ "cost_usd": 0.906563,
+ "dedupe_key": "eic/EpsilonEridani|803|853313940074d631d9cd6d14a6ed3c949f8844da|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "94e720fd9d6b6e218762940117149311ae62ee9677a9b4714cfe3183e0e26f0a",
+ "diff_sha256": "94e720fd9d6b6e218762940117149311ae62ee9677a9b4714cfe3183e0e26f0a",
+ "duration_s": 49.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`upstream/TauCeti/TauCeti/Analysis/Fourier/Continuous.lean:181`: `theorem fourier_sub (hf : Integrable f) (hg : Integrable g) : \ud835\udcd5 (f - g) = \ud835\udcd5 f - \ud835\udcd5 g`. It is already used this way in `Particles/Parton/GPD/ImpactParameter.lean:196` and `QFT/Lattice/Quasi/Basic.lean:174`.",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/OpticalLimit.lean",
+   "fix": "Import `TauCeti.Analysis.Fourier.Continuous` and derive it from `h.fourier_sub h'` evaluated at `(2 * \u03c0)\u207b\u00b9 \u2022 q`, after rewriting with `profileAmplitude_def`.",
+   "issue": "`profileAmplitude_sub` unfolds to the exponential integral and re-proves integrability of phase times profile by rewriting the phase norm by hand. This is additivity of `\ud835\udcd5` on integrable functions, which already exists.",
+   "line": 120
+  },
+  {
+   "evidence": "`EpsilonEridani/Mathematics/Analysis/Fourier/FourierTransformExtensions.lean:32` proves `\ud835\udcd5 (fun t => \u222b y, F t y \u2202\u03bd) w = \u222b y, \ud835\udcd5 (fun t => F t y) w \u2202\u03bd` from joint integrability. It is already used at `QFT/Lattice/Quasi/Positivity.lean:203`.",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/OpticalLimit.lean",
+   "fix": "Keep `profileAmplitude` in its `\ud835\udcd5` form and apply `MeasureTheory.Integrable.fourier_integral_comm` to `(integrable_eikonal h\u0393 h\u0393\u2081 _).swap`. With the `profileAmplitude_sub` fix, both copies of the phase-norm argument disappear.",
+   "issue": "`coherentCrossSection_profileAmplitude` redoes Fubini for a Fourier transform under a parameter integral. It repeats the phase-norm rewrite `\u2190 neg_mul, \u2190 Complex.ofReal_neg, Complex.norm_exp_ofReal_mul_I` from line 123, which hides that the step is just `\ud835\udcd5` commuting with the configuration average.",
+   "line": 372
+  },
+  {
+   "evidence": "`GoodWalker/IndependentScatterers.lean:275-279` has the same `Integrable.fintype_prod_dep` / `integral_fintype_prod_eq_prod` / `integral_const_sub_of_isProbabilityMeasure` argument. Lines 302-307 have the same `.of_bound_const_sub ... 1 1` step and the same `norm_integral_le_of_norm_le_const` then `rwa [..., probReal_univ, mul_one]` proof.",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/OpticalLimit.lean",
+   "fix": "Extract general lemmas for the integral identity, the `\u20161 - \u222b a\u2016 \u2264 1` bound and integrability under `\u20161 - a\u2016 \u2264 1`. Use them both here and in `coherentCrossSection_pi_one_sub_prod` and `coherentCrossSection_pi_one_sub_prod_le_sum`.",
+   "issue": "The averaged-eikonal reasoning is copied from `IndependentScatterers.lean` instead of factored. `glauberProfile_eq_one_sub_pow` (263-268) re-proves `\u222b (1 - \u220f\u1d62 (1 - a\u1d62)) = 1 - \u220f\u1d62 (1 - \u222b a\u1d62)`. `norm_one_sub_impulseProfile_div_le` (273-275) re-proves `\u20161 - \u222b a\u2016 \u2264 1`, and `integrable_nucleon` (251-253) re-proves integrability from the unitarity bound.",
+   "line": 263
+  },
+  {
+   "evidence": "Both proofs run `have hA`, `norm_one_sub_pow_sub_sum_le ... nuc.massNumber _`, `rw [glauberProfile_eq_one_sub_pow h\u0393m h\u0393\u2081, \u2190 norm_neg]`, `refine (congrArg norm ?_).trans_le (h.trans_eq ?_)`, `simp [sum_range_succ]; field_simp; ring`, `rw [norm_div, Complex.norm_natCast]; ring`.",
+   "file": "EpsilonEridani/QFT/Scattering/Photoproduction/OpticalLimit.lean",
+   "fix": "State one lemma for arbitrary `m`: `glauberProfile \u03c1 \u0393 b` differs from `1 - \u2211 k \u2208 range m, (-1)^k * A.choose k * (\u03c7 b / A)^k` by at most `A.choose m / A^m * \u2016\u03c7 b\u2016^m`. Obtain both results by specialising to `m = 2` and `m = 3`.",
+   "issue": "`norm_glauberProfile_sub_impulseProfile_le` (281-290) and `norm_glauberProfile_sub_impulseProfile_sub_le` (298-307) have identical proof scripts except for the truncation order 2 versus 3. The reusable fact, the order-`m` truncation bound for the Glauber profile, is never stated.",
+   "line": 281
+  }
+ ],
+ "head_sha": "853313940074d631d9cd6d14a6ed3c949f8844da",
+ "merge_base_sha": "1a463178b99f701cc554a6dd07bba90ed651512d",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 803,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "fdb94eae0b37e3e30259e9968feb29f719bdb136618a6764211ad9a57fcb0544",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261230T225209Z-803-proof-quality-324755",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-30T22:52:09Z",
+ "submitted_by": "wdconinc",
+ "summary": "Two Fourier proofs unfold to explicit exponentials and re-derive integrability that existing lemmas already supply. The averaged-eikonal argument and the truncated-expansion argument are each copied instead of factored into a reusable lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Fourier/FourierTransform.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Diffractive/GoodWalker/IndependentScatterers.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/Fourier/FourierTransformExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Nuclei/Density/Thickness.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/Photoproduction/OpticalLimit.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Lattice/Quasi/Basic.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 9,
+   "Read": 5
+  },
+  "total_calls": 14,
+  "trace_truncated": false
+ },
+ "transcript_blob": "f7b3ef050014a662257c076de28d43351fe433885a551b4494124c7ae8f2cbfb",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 92610,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 92610,
+  "cache_read_input_tokens": 234875,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 8458,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 8458,
+    "cache_read_input_tokens": 87461,
+    "input_tokens": 2,
+    "output_tokens": 2347,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5933,
+  "output_tokens_details": {
+   "thinking_tokens": 1681
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
