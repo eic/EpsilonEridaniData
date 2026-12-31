@@ -1,0 +1,165 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5040990000000001,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 38.7,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 74202
+    },
+    "cache_creation_input_tokens": 74202,
+    "cache_read_input_tokens": 211645,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 2113
+      },
+      "cache_creation_input_tokens": 2113,
+      "cache_read_input_tokens": 75399,
+      "input_tokens": 2,
+      "output_tokens": 2094,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4536,
+    "output_tokens_details": {
+     "thinking_tokens": 1905
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "api",
+ "base_ref_oid": "95c3d0b796a3dd009b1d192b2426d320a5377d23",
+ "ci": true,
+ "cost_usd": 0.504099,
+ "dedupe_key": "eic/EpsilonEridani|820|47850ce62e5cdc2d3bb04d0f85ce2d3b19096fe3|placement|claude-opus-5-5|30e3cfe49d22c07d|production|3",
+ "diff_blob": "0206dfb4c53261c4897582895311f8dbd39cfa7268ab02a07f0ac8c64faf25ff",
+ "diff_sha256": "0206dfb4c53261c4897582895311f8dbd39cfa7268ab02a07f0ac8c64faf25ff",
+ "duration_s": 38.7,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`Kinematics/Basic.lean:13` imports `EpsilonEridani.Relativity.Causality.TimeLikeExtensions`, which provides `exists_minkowskiProduct_self_eq_neg_one_forall_minkowskiProduct_eq_zero`. `Tensor/Decomposition.lean:118-120` repeats the body of `ChiralEven.lean:108-110`.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/ChiralEven.lean",
+   "fix": "Move it to `Kinematics/Basic.lean` next to `exists_eq_smul_of_orthogonal`. Then use it in `Tensor/Decomposition.lean:118` in place of the inline construction.",
+   "issue": "`exists_minkowskiProduct_self_eq_neg_one_orthogonal` is a fact about `OffForwardKinematics` alone (a unit normal to p, p' and n\u0302) and uses no gamma matrices or parity, yet it sits in the chiral-even parity file. Because of that, the lower-level `Tensor/Decomposition.lean:118-120` cannot use it and builds the same normal inline.",
+   "line": 105
+  },
+  {
+   "evidence": "Grep: the private lemma is used at `Tensor/InvariantFunctions.lean:127,182,223`, always on the output of `exists_minkowskiProduct_self_eq_neg_one_orthogonal`. The same proof appears inline at `Transversity.lean:246-247`.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Tensor/InvariantFunctions.lean",
+   "fix": "Have the moved kinematics lemma also return `e \u2260 0`, or state it once publicly in `Kinematics/Basic.lean`. Delete the private lemma and the inline copy.",
+   "issue": "The private `ne_zero_of_minkowskiProduct_self_eq_neg_one` exists only to get `e \u2260 0` from that normal, and `Transversity.lean:247` repeats it inline (`have he : e \u2260 0 := by rintro rfl; simp at hee`). Marking it `private` does not give it a proper home.",
+   "line": 114
+  },
+  {
+   "evidence": "`Tensor/InvariantFunctions.lean` imports `EpsilonEridani.Particles.Parton.GPD.Transversity`, and `Transversity.lean` imports `GPD.Tensor.Decomposition`.",
+   "file": "EpsilonEridani/Particles/Parton/GPD/Transversity.lean",
+   "fix": "`git mv` it to `GPD/Tensor/Transversity.lean` and update its imports (mechanical; no renames).",
+   "issue": "The PR creates `GPD/Tensor/` for the tensor material but adds `onShellTensorGpdDecomposition`, `tensorGpdPair` and the tensor-form vanishing lemmas to `Transversity.lean`, which stays at the top level of `GPD/`. In the import chain it sits between `Tensor/Decomposition.lean` and `Tensor/InvariantFunctions.lean`, so a reader looking in `Tensor/` misses it.",
+   "line": 220
+  }
+ ],
+ "head_sha": "47850ce62e5cdc2d3bb04d0f85ce2d3b19096fe3",
+ "merge_base_sha": "cfd8bfeea1ab8d80a822c16b5b026b5f680543da",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 820,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "dc8aa5283f4189b798b8360b8ab6027d941bdd37b34584631f1de57ce90d0d20",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 3,
+ "rubric": "placement",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261231T151815Z-820-placement-26bb2a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-31T15:18:15Z",
+ "summary": "The new `GPD/Tensor/` directory leaves out `Transversity.lean`, which now carries the new tensor decomposition API. The kinematics lemma `exists_minkowskiProduct_self_eq_neg_one_orthogonal` still sits in the parity file `ChiralEven.lean`, with private and inline copies of its consequences elsewhere.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/Kinematics/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/Tensor/Decomposition.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GPD/Transversity.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "fccb1635f08bfdc002bac02bd5b76daf5d678e2a4948c892f8255821c35b3ed3",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 74202
+  },
+  "cache_creation_input_tokens": 74202,
+  "cache_read_input_tokens": 211645,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 2113
+    },
+    "cache_creation_input_tokens": 2113,
+    "cache_read_input_tokens": 75399,
+    "input_tokens": 2,
+    "output_tokens": 2094,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4536,
+  "output_tokens_details": {
+   "thinking_tokens": 1905
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
