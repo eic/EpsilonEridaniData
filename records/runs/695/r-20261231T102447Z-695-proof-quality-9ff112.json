@@ -1,0 +1,219 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.9804459999999999,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 63.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 93817,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 93817,
+    "cache_read_input_tokens": 357970,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 14,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2302,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2302,
+      "cache_read_input_tokens": 94824,
+      "input_tokens": 2,
+      "output_tokens": 1685,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7913,
+    "output_tokens_details": {
+     "thinking_tokens": 3022
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "8585d948cd9d62cf2e9242fc4674235bb313487b",
+ "cost_usd": 0.980446,
+ "dedupe_key": "eic/EpsilonEridani|695|06293066a96abb39fc7c4eb8d485a9c938e89866|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "4289198f03d99c0d6a5829ccc635a02c8295d54f06987d7c56f0405e9fff57c2",
+ "diff_sha256": "4289198f03d99c0d6a5829ccc635a02c8295d54f06987d7c56f0405e9fff57c2",
+ "duration_s": 63.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The only instantiation is `have hzero := hstate 0 0` (line 264) in `integrable_transverseStateWeight`. Every other occurrence (lines 280, 301, 313, 333, 356, 360, 374, 409, 416) just passes `hstate` along to reach that lemma.",
+   "file": "EpsilonEridani/Particles/Fragmentation/TransverseReduction.lean",
+   "fix": "Assume only integrability at the origin, e.g. `Integrable (fun x => \u2016\u03c8 K 0 (u x)\u2016 ^ 2) \u03bc`, and update the docstrings. If the stronger form is a deliberate guard against junk values of the Bochner integral, say so and state that the proofs use only the origin.",
+   "issue": "`hstate` assumes integrability of the state pairing at every `(s, b)`, but the proofs only use it at `(0, 0)`. The same redundant strength appears in `transverseIntegratedDensity_eq_mul_charFunDensity`, `_nonneg`, `_eq_zero_of_notMem_Icc`, `_ae_eq_collinearDensity` and `assumptions_transverseIntegratedDensity` (line 387), and the `transverseProfile` docstring says the reduction theorems require it.",
+   "line": 258
+  },
+  {
+   "evidence": "Lines 361-368 use only `hchar`, `Measure.eq_withDensity_charFunDensity`, `withDensity_absolutelyContinuous` and `Measure.rnDeriv_withDensity`. A grep for `charFunDensity` in the code repo and TauCeti finds no existing `rnDeriv` or absolute-continuity lemma for it.",
+   "file": "EpsilonEridani/Particles/Fragmentation/TransverseReduction.lean",
+   "fix": "Move both to the new `Mathematics/Analysis/Bochner/CharFun/Inversion.lean` as lemmas for `[IsFiniteMeasure \u03bd] (h : Integrable (charFun \u03bd))`, e.g. `absolutelyContinuous_of_integrable_charFun` and `rnDeriv_ae_eq_charFunDensity`, and use them here.",
+   "issue": "The main theorem proves two general facts inline: a finite measure on `\u211d` with integrable characteristic function is absolutely continuous (`hac`), and its Radon\u2013Nikodym derivative is a.e. `ENNReal.ofReal (\u03bd.charFunDensity \u03c9)` (`hrn`). Neither mentions fragmentation, so the reusable content is hidden.",
+   "line": 361
+  },
+  {
+   "evidence": "`exists_linearEquiv_inner_eq_of_posDef` gives `\u27ea\u03c6 x, \u03c6 y\u27eb_\u211d = B x y` with `B := -(minkowskiProduct.toBilinForm.restrict L.transverse)`, while the goal is stated with `\u27ea\u00b7,\u00b7\u27eb\u2098`. Elsewhere the repo does this step by lemma, e.g. `simpa only [ContinuousLinearMap.toBilinForm_apply]` in `QFT/Lattice/Ioffe/Spacelike.lean:157`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/TransverseReduction.lean",
+   "fix": "Rewrite explicitly before closing: `simp only [B, LinearMap.BilinForm.neg_apply, LinearMap.BilinForm.restrict_apply, ContinuousLinearMap.toBilinForm_apply] at h`. Add `ContinuousLinearMap.toBilinForm_apply` to the `simp only` at line 139, and use `simpa only [ContinuousLinearMap.toBilinForm_apply] using` for `hnP`.",
+   "issue": "`exact neg_eq_iff_eq_neg.mp h.symm` closes the frame identity by unfolding the local `let B`, `BilinForm.neg`, `BilinForm.restrict` and `toBilinForm` definitionally, with no comment. Line 141 (`exact neg_pos.mpr ...`) and line 130 (`hnP`) likewise identify `toBilinForm` with `\u27ea\u00b7,\u00b7\u27eb\u2098` by defeq.",
+   "line": 156
+  }
+ ],
+ "head_sha": "06293066a96abb39fc7c4eb8d485a9c938e89866",
+ "merge_base_sha": "8585d948cd9d62cf2e9242fc4674235bb313487b",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 695,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "347e8cb534b8c650b0810deceb8ad838d519b6edd836785a896899f6a8148b08",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261231T102447Z-695-proof-quality-9ff112",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-31T10:24:47Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs are mostly short and readable. However, the all-separations hypothesis `hstate` is only ever used at the origin, a general Radon\u2013Nikodym fact is buried in the main theorem, and `transverseFrame` closes goals by undocumented definitional unfolding.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Collinear.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/TransverseReduction.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 14,
+   "Read": 1
+  },
+  "total_calls": 15,
+  "trace_truncated": false
+ },
+ "transcript_blob": "17257b94c3fa13f77a06ad7833cfcd76aa99333f7bd04779fba4aedc61564a15",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 93817,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 93817,
+  "cache_read_input_tokens": 357970,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 14,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2302,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2302,
+    "cache_read_input_tokens": 94824,
+    "input_tokens": 2,
+    "output_tokens": 1685,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7913,
+  "output_tokens_details": {
+   "thinking_tokens": 3022
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
