@@ -1,0 +1,157 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6522898,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 33.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 69889,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 69889,
+    "cache_read_input_tokens": 45769,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 30738,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 30738,
+      "cache_read_input_tokens": 42460,
+      "input_tokens": 4,
+      "output_tokens": 2886,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4200,
+    "output_tokens_details": {
+     "thinking_tokens": 2256
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "d1573cc7aebcc5ff83a43b7ef0a58dda1da50a2c",
+ "cost_usd": 0.65229,
+ "dedupe_key": "eic/EpsilonEridani|818|54100bb4a621abb47eeb3f1d7af26c8bd8b19a06|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "06d7f124ea98c38d7c8669b6f1cb0215363080384f14fd07c51b2efeae0bf9e7",
+ "diff_sha256": "06d7f124ea98c38d7c8669b6f1cb0215363080384f14fd07c51b2efeae0bf9e7",
+ "duration_s": 33.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Grepping `linearizedMomentumTensor` over `code/**/*.lean` finds its rank only in the hypothesis at Tensor.lean:127. The API in `MomentumTensor.lean` covers `_apply`, zero, cons, smul, `PosSemidef`, collinear safety and traces, but not rank.",
+   "file": "EpsilonEridani/QFT/Jets/EventShape/CParameter/Tensor.lean",
+   "fix": "Add a rank lemma in `MomentumTensor.lean`, e.g. `(F.linearizedMomentumTensor x s).rank \u2264 finrank \u211d (Submodule.span \u211d (x '' {p | p \u2208 s}))`. Then state the corollary bounding `C` by `3 / 2 * (1 - (d : \u211d)\u207b\u00b9)` when that span, or the span of the spatial parts, has finrank at most `d`.",
+   "issue": "`cParameter_le_of_rank_le` assumes `(F.linearizedMomentumTensor x s).rank \u2264 d`, but no lemma bounds that rank by the geometry of the event. The docstring's claim that a planar event has rank at most two is unproved, so a consumer must unfold the tensor with `linearizedMomentumTensor_def` and bound the rank of a sum of outer products to get `C \u2264 3/4`.",
+   "line": 126
+  },
+  {
+   "evidence": "Basic.lean:509-515 derive both one-sided bounds from `abs_cosAngle_le_one (hg.restrict _)`, and `cos_angle` (line 548) uses `hg` only through them. Lines 464 and 476 likewise use `hg.restrict _`; the only other use, `hg.eq (F.spatialPart b) (F.spatialPart a)` at line 479, is on spatial parts.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Basic.lean",
+   "fix": "State all eight with `hg : (g.restrict (LinearMap.range F.spatialPart)).IsSymm`, pass `hg.restrict _` at callers that hold global symmetry, and remove the module-docstring exception for `cos_angle`.",
+   "issue": "`abs_apply_spatialPart_le` and `abs_cosAngle_le_one` now need symmetry only on `range F.spatialPart`, but their consequences still demand global `g.IsSymm`: `cosAngle_le_one`, `neg_one_le_cosAngle`, `cos_angle`, `cosAngle_mul_spatialNorm_mul_spatialNorm`, `spatialNorm_add_le`, `spatialNorm_sum_le`, `exists_mem_spatialNorm_ne_zero_of_spatialNorm_sum_ne_zero` and `angle_eq_zero_iff_cosAngle_eq_one`. A caller with only the hypotheses of `cParameter_le_one` gets `|cos \u03b8| \u2264 1` but not `cos \u03b8 \u2264 1` or `cos (angle a b) = cosAngle a b`.",
+   "line": 509
+  }
+ ],
+ "head_sha": "54100bb4a621abb47eeb3f1d7af26c8bd8b19a06",
+ "merge_base_sha": "d1573cc7aebcc5ff83a43b7ef0a58dda1da50a2c",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 818,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "9157f70bc0d47eb7ce40e83849be84e21de443a5bde4341760d7258a6cc64086",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261231T140645Z-818-api-design-df7178",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-31T14:06:45Z",
+ "submitted_by": "wdconinc",
+ "summary": "The advertised planar bound `C \u2264 3/4` cannot be reached from the exposed API, because nothing bounds the rank of the tensor. The weakened symmetry hypothesis was also applied to only part of the `cosAngle`/`spatialNorm` family, leaving direct corollaries with a stronger assumption.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 3,
+   "Read": 1
+  },
+  "total_calls": 4,
+  "trace_truncated": false
+ },
+ "transcript_blob": "dc457b4a30b2c7585ce5652c12f41f8efd90840de6501589833cbaa6b2bc6f75",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 69889,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 69889,
+  "cache_read_input_tokens": 45769,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 6,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 30738,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 30738,
+    "cache_read_input_tokens": 42460,
+    "input_tokens": 4,
+    "output_tokens": 2886,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4200,
+  "output_tokens_details": {
+   "thinking_tokens": 2256
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
