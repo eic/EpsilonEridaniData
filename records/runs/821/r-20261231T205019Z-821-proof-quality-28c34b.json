@@ -1,0 +1,222 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0160456,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 56.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 102310,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 102310,
+    "cache_read_input_tokens": 330108,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 9157,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 9157,
+      "cache_read_input_tokens": 96462,
+      "input_tokens": 2,
+      "output_tokens": 2090,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6574,
+    "output_tokens_details": {
+     "thinking_tokens": 2006
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "480f3bf4f667244c8ce54e5b55bbe66138e99708",
+ "cost_usd": 1.016046,
+ "dedupe_key": "eic/EpsilonEridani|821|8e995c127d6206623896c3a65f6d0354475f46a4|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "c89fc6f3d2ec04d04e12e5a6fe6396904aa1f7f7927c396e35fc20d9b8379707",
+ "diff_sha256": "c89fc6f3d2ec04d04e12e5a6fe6396904aa1f7f7927c396e35fc20d9b8379707",
+ "duration_s": 56.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`h` is applied twice in the final `rw` (`h _ hs, h _ (by rw [neg_dotProduct_neg, hs])`). `BasicExtensions.lean:174` has only `det_vectorMatrix`, and a grep for charpoly/eigenvalue statements about `vectorMatrix` hits only this proof.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/VectorSpinInsertion.lean",
+   "fix": "Extract lemmas next to `det_vectorMatrix` in `Relativity/PauliMatrices/BasicExtensions.lean`: `det ((t : \u2102) \u2022 1 + vectorMatrix a) = t ^ 2 - a \u2b1d\u1d65 a`, and the charpoly factorisation `(X - C (t + r)) * (X - C (t - r))` for real `t`, `r` with `a \u2b1d\u1d65 a = r ^ 2`. The theorem then only needs the block decomposition and two applications.",
+   "issue": "The core of `charpoly_toMatrix_vectorSpinInsertion` is a local `have h` (with a nested `hdet`) computing the characteristic polynomial and determinant of `t \u2022 1 + vectorMatrix a`. This is a general Pauli-matrix fact, used here for both blocks, but it is stated through `v` and cannot be reused.",
+   "line": 59
+  },
+  {
+   "evidence": "`Module.End.hasEigenvalue_iff_isRoot_charpoly` with `LinearMap.charpoly_toMatrix` appears in `hasEigenvalue_vectorSpinInsertion_iff`, `hroots` and `hvec`. The spectrum criterion is at `Mathlib/Analysis/Matrix/Order.lean:171`; `mem_spectrum_iff_isRoot_charpoly` is used this way at `TauCeti/Analysis/Fourier/ZMod/Matrix.lean:184`.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/VectorSpinInsertion.lean",
+   "fix": "State one lemma `(mat (vectorSpinInsertion v)).charpoly.IsRoot c \u2194 c = \u2191(v\u2070 + |\ud835\udc2f|) \u2228 c = \u2191(v\u2070 - |\ud835\udc2f|)` and derive `hasEigenvalue_vectorSpinInsertion_iff` from it. Prove positivity with `Matrix.posSemidef_iff_isHermitian_and_spectrum_nonneg` and `Matrix.mem_spectrum_iff_isRoot_charpoly`, dropping `hroots` and the indexed `eigenvalues`. In `hvec`, apply `isRoot_charpoly_iff_exists_mulVec_eq_smul` to the root lemma directly.",
+   "issue": "`hroots` rewrites backwards through `hasEigenvalue_vectorSpinInsertion_iff` to `HasEigenvalue`, then forwards again to the matrix charpoly, undoing the rewriting that lemma's proof just did. The same `HasEigenvalue` \u2194 matrix-charpoly-root bridge is repeated in `hvec` (line 153), which obscures that all three proofs only need the roots of one polynomial.",
+   "line": 112
+  }
+ ],
+ "head_sha": "8e995c127d6206623896c3a65f6d0354475f46a4",
+ "merge_base_sha": "480f3bf4f667244c8ce54e5b55bbe66138e99708",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 821,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "b60a91566ecb56b109aab30fcfc61a92625307822205d142a5f9dcf4382d36df",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261231T205019Z-821-proof-quality-28c34b",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-31T20:50:19Z",
+ "submitted_by": "wdconinc",
+ "summary": "The proofs avoid `change`/`show` and undocumented defeq. However, the 2\u00d72 Pauli spectral fact is buried in a local `have`, and the matrix-eigenvalue bridge is unrolled three times in `VectorSpinInsertion.lean`.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/PositiveDefinite.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/PhyslibFrontier/PhyslibFrontier/Relativity/PauliMatrices",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Matrix/Eigenvalues/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/PauliMatrices/BasicExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/lake-manifest.json",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/PauliMatrices/SelfAdjointExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 13,
+   "Read": 4
+  },
+  "total_calls": 17,
+  "trace_truncated": false
+ },
+ "transcript_blob": "fdc86da4f00c811c1ae3b522d2f5d1042d8bc1ca1a8f85d6e5bfefd2d7c61231",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 102310,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 102310,
+  "cache_read_input_tokens": 330108,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 9157,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 9157,
+    "cache_read_input_tokens": 96462,
+    "input_tokens": 2,
+    "output_tokens": 2090,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6574,
+  "output_tokens_details": {
+   "thinking_tokens": 2006
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
