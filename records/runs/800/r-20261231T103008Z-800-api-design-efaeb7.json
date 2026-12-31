@@ -1,0 +1,230 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8826828,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 78.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 81151,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 81151,
+    "cache_read_input_tokens": 194434,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 5329,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 5329,
+      "cache_read_input_tokens": 79131,
+      "input_tokens": 2,
+      "output_tokens": 2517,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 9727,
+    "output_tokens_details": {
+     "thinking_tokens": 4913
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "f2a6ac584ca6d481392dc2c6c2fb4b4ca61dbb72",
+ "cost_usd": 0.882683,
+ "dedupe_key": "eic/EpsilonEridani|800|a08dcbefca7bde688d9b029e93905f91438cb9a2|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|2",
+ "diff_blob": "a3e41d73f55a27f4357e7445cf15a456cf9e83d3639c061f7552f8a885336e08",
+ "diff_sha256": "a3e41d73f55a27f4357e7445cf15a456cf9e83d3639c061f7552f8a885336e08",
+ "duration_s": 78.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Grep finds `outgoingSector` only at its own field and equation (lines 86-89). For `fixes_tagged`: a tagged `outState s` lies in the closed span, which `range_eq` equates with the range of `representation (insertion H).val`, and an idempotent fixes its range.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/MatrixElements.lean",
+   "fix": "Drop `outgoingSector` and `outgoingSector_eq` from the structure; if the sector is wanted, define it as a derived accessor with a `_def` lemma. Turn `fixes_tagged` into a theorem.",
+   "issue": "`TaggedHadronProjection` has redundant fields. `outgoingSector` is fixed by `outgoingSector_eq` and no other law uses it, and `fixes_tagged` (97) already follows from `range_eq` and idempotence. Every constructor must supply and prove them anyway.",
+   "line": 86
+  },
+  {
+   "evidence": "The proof begins `let f := out.vacuumExpectation p` and then uses only linearity and `StarPositiveFunctional.ofPositiveLinearMap f`. It uses nothing about the vacuum, hadron tag or fields.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/MatrixElements.lean",
+   "fix": "State it publicly for an arbitrary `f : A \u2192\u209a[\u2102] \u2102`, as `f (selfAdjointPart \u211d a) = ((f a).re : \u2102)`, in a general star-algebra module. Use it directly in `vacuumExpectation_hermitianPart` and delete the specialized version.",
+   "issue": "`NRQCDProductionRepresentation.vacuumExpectation_selfAdjointPart` is a general fact about positive functionals on a star-ordered algebra, but it is exposed only for `out.vacuumExpectation p`. Users of the file's generic `vev : A \u2192\u209a[\u2102] \u2102` API cannot apply it.",
+   "line": 220
+  },
+  {
+   "evidence": "The only lemma about the predicate is `hasHardCouplingExpansion_iff` (413). `productionFactorization_iff_of_dual_evolution` (97) and `productionFactorization_iff_of_eq_constantRenormalizationGroup` (131) conclude only about `ProductionFactorization`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "Add `HasHardCouplingExpansion` lemmas for zero/constants, `add`, `const_mul` and finite sums. Add `LocalNRQCDProductionFactorization.iff_of_dual_evolution`, taking the equivalence of the coefficient expansions at `L` and `L\u2080` as an explicit hypothesis.",
+   "issue": "`HasHardCouplingExpansion` has only an `Iff.rfl` restatement and no closure lemmas. `LocalNRQCDProductionFactorization` also has no scale-transfer theorem, although its cutoff and parity results have local versions. The generic scale theorems cover only its second conjunct, so the roadmap \u00a72.3 scale-independence result cannot be applied to the local hypothesis directly.",
+   "line": 407
+  },
+  {
+   "evidence": "The predicate's lemmas are the `iff` restatement, the channel-subset comparison and two scale transfers, all at fixed `n k`. The weakening holds because `v^(n+1) \u2264 v^(n'+1)` and `\u03b1s^(k+1) \u2264 \u03b1s^(k'+1)` for parameters in `(0,1]`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "Add `ProductionFactorization.mono (h : ProductionFactorization \u03c3 C M channels p q H L n k) (hn : n' \u2264 n) (hk : k' \u2264 k) : ProductionFactorization \u03c3 C M channels p q H L n' k'`.",
+   "issue": "`ProductionFactorization` has no monotonicity lemma in its error orders. A consumer cannot weaken accuracy `(n, k)` to `(n', k')` without redoing the asymptotics on the positive quadrant.",
+   "line": 60
+  },
+  {
+   "evidence": "`ProductionBasis.truncation` (296-302) proves injectivity by hand with nested anonymous patterns, `injection` and `subst_vars`. The parent structure `PowerCounting` is already `@[ext]` (PowerCounting.lean:221).",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "Mark `ProductionChannel`, `ScalarProductionChannel` and `ProductionPowerCounting` `@[ext]`. Add an `@[ext]` theorem for `PairMultiplet` from equality of `toLinearMap`, which determines `momentumOrder` and `chargeOdd` because the map is injective on a nonzero module.",
+   "issue": "The new data structures have no extensionality lemmas: `ScalarProductionChannel`, `ProductionChannel` (172), `ProductionPowerCounting` (164), and `PairMultiplet` (PairMultiplet.lean:53). Channel equality is needed for basis and truncation arguments, and must currently be proved by destructuring.",
+   "line": 237
+  },
+  {
+   "evidence": "The file contains no `@[simp]` attribute. The analogous `kernelBilinear_single` (PairKernel.lean:122) and `monomialKernel_apply` (64) are both `@[simp]`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/PairMultiplet.lean",
+   "fix": "Tag it `@[simp]` and inline `S` in the statement so that it rewrites to a plain normal form.",
+   "issue": "`PairKernel.angularMomentum_single` is the evaluation rule for the generator on basis kernels but is not `@[simp]`. Checking `PairMultiplet.intertwines` for a concrete kernel therefore needs manual rewriting. Its right-hand side is also wrapped in a `let`.",
+   "line": 42
+  }
+ ],
+ "head_sha": "a08dcbefca7bde688d9b029e93905f91438cb9a2",
+ "merge_base_sha": "f2a6ac584ca6d481392dc2c6c2fb4b4ca61dbb72",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 800,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "da5ac909cdfb28328daf02ca1ccaf4d733aa7779d323a8e9acf8b7946dd33ed3",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261231T103008Z-800-api-design-efaeb7",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-31T10:30:08Z",
+ "submitted_by": "wdconinc",
+ "summary": "The basic restatement lemmas now exist, but `TaggedHadronProjection` carries fields already determined by its other laws, and the new asymptotic predicates lack the lemmas needed to change orders or scales. A general positive-functional lemma is stated only for the NRQCD structure, and `ext`/`simp` automation is missing.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/QuarkoniaAndExotics/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/NRQCD/PowerCounting.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/NRQCD/PairKernel.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/QuarkoniaAndExotics/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/PhyslibAlpha/QuantumMechanics/AngularMomentum/NormalizedBasis.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/Production/MatrixElements.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QuantumMechanics",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/NRQCD/PairMultiplet.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 9,
+   "Read": 4
+  },
+  "total_calls": 13,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d56742afe6462f07bb8f8f9ae133d790fbaa7541bae2a59d29a33185c61bd75a",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 81151,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 81151,
+  "cache_read_input_tokens": 194434,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 5329,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 5329,
+    "cache_read_input_tokens": 79131,
+    "input_tokens": 2,
+    "output_tokens": 2517,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 9727,
+  "output_tokens_details": {
+   "thinking_tokens": 4913
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
