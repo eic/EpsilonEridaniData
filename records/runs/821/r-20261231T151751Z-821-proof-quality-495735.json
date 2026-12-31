@@ -1,0 +1,158 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.2874852,
+   "model": "claude-opus-5-5",
+   "returncode": 0,
+   "secs": 52.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 32336
+    },
+    "cache_creation_input_tokens": 32336,
+    "cache_read_input_tokens": 88566,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 0,
+       "ephemeral_5m_input_tokens": 1510
+      },
+      "cache_creation_input_tokens": 1510,
+      "cache_read_input_tokens": 34136,
+      "input_tokens": 2,
+      "output_tokens": 2885,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5403,
+    "output_tokens_details": {
+     "thinking_tokens": 3242
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "api",
+ "base_ref_oid": "480f3bf4f667244c8ce54e5b55bbe66138e99708",
+ "ci": true,
+ "cost_usd": 0.287485,
+ "dedupe_key": "eic/EpsilonEridani|821|9f6cac699c25585587dad216b11467e0959500ea|proof-quality|claude-opus-5-5|30e3cfe49d22c07d|production|1",
+ "diff_blob": "b4dc84fa84d1659727511f023fb4cf78552736a5c2550732863d5c115dd537e9",
+ "diff_sha256": "b4dc84fa84d1659727511f023fb4cf78552736a5c2550732863d5c115dd537e9",
+ "duration_s": 52.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "upstream/Physlib/Physlib/Relativity/Tensors/RealTensor/Vector/Basic.lean:374 `lemma spatialPart_apply_eq_toCoord \u2026 spatialPart v i = v (Sum.inr i) := rfl`; the Physlib proofs at lines 495 and 501 use it rather than relying on defeq.",
+   "file": "EpsilonEridani/Relativity/Fermions/Dirac/VectorSpinInsertion.lean",
+   "fix": "Rewrite with `Lorentz.Vector.spatialPart_apply_eq_toCoord`, e.g. `simp only [spatialPart_apply_eq_toCoord]` before `push_cast`, so the proof is closed by a named lemma rather than `rfl`.",
+   "issue": "`norm_spatialPart_sq` ends with `push_cast; rfl`. The `rfl` silently unfolds the `abbrev spatialPart` (`WithLp.toLp 2 fun i => v (Sum.inr i)`) to match `v.spatialPart i` with `v (Sum.inr i)`. This relies on definitional equality through the `WithLp` wrapper with no comment.",
+   "line": 73
+  },
+  {
+   "evidence": "PR lines 298\u2013304. The target is the sum form from `tendsto_regularQuarkCorrelator` (PositiveDefinite.lean:247\u2013249), and the matrix is `Matrix.of fun a b => lightFrontFourier \u2026` (PositiveDefinite.lean:227). No `trace_mul_nonneg` for positive-semidefinite matrices exists in EpsilonEridani or TauCeti (grep finds none), so the inline step is the only copy.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Correlator/PositiveDefinite.lean",
+   "fix": "Factor out a lemma such as `trace_mul_nonneg_of_posSemidef : A.PosSemidef \u2192 B.PosSemidef \u2192 0 \u2264 (A * B).trace` (proved once from `Matrix.posSemidef_iff_eq_conjTranspose_mul_self`). Separately state the identity `\u2211 i, \u2211 j, M' i j * N (\u03b1,i) (\u03b1,j) = (M' * (N.submatrix (Prod.mk \u03b1) (Prod.mk \u03b1))\u1d40).trace`, then close by rewriting with these two lemmas instead of `simpa` unfolding.",
+   "issue": "Lines 298\u2013304 inline the fact that `Tr(A\u00b7B) \u2265 0` for positive-semidefinite `A` and `B`: the Gram factorization, then `rw [trace_mul_comm, \u2190 mul_assoc, \u2190 hB, trace_mul_comm] at htr`. The final `simpa [Matrix.trace, Matrix.mul_apply]` then matches `trace (mat A * (M.submatrix (Prod.mk \u03b1) (Prod.mk \u03b1))\u1d40)` against the double sum of `tendsto_regularQuarkCorrelator` by unfolding `trace`, `mul_apply`, `transpose`, `submatrix` and `of`. The reusable fact is hidden, and the step that closes the goal is fragile.",
+   "line": 298
+  }
+ ],
+ "head_sha": "9f6cac699c25585587dad216b11467e0959500ea",
+ "merge_base_sha": "480f3bf4f667244c8ce54e5b55bbe66138e99708",
+ "mode": "commit",
+ "model": "claude-opus-5-5",
+ "pr": 821,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "3d4b3193e207788f6e1cc9779516cf30fe1d30392008d8f156831941dd962909",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "9cd55c2e889e72c75bd8c8f89b663779241bf52e",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261231T151751Z-821-proof-quality-495735",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-31T15:17:51Z",
+ "summary": "Two proof-quality problems: `norm_spatialPart_sq` ends on an undocumented definitional-equality `rfl`, and `nonneg_of_tendsto_regularQuarkCorrelator` buries the reusable fact 'the trace of a product of positive-semidefinite matrices is non-negative' inline, behind an opaque `rw \u2026 at htr` chain and a `simpa` that closes its goal by unfolding definitions.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/Physlib/Relativity/Tensors/RealTensor/Vector",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/PositiveDefinite.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "total_calls": 5,
+  "trace_truncated": false
+ },
+ "transcript_blob": "cd8a034a2db94fb7cb9dc6c4a01e72ecac07ba119f31d78d952841dc3474a541",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 32336
+  },
+  "cache_creation_input_tokens": 32336,
+  "cache_read_input_tokens": 88566,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 1510
+    },
+    "cache_creation_input_tokens": 1510,
+    "cache_read_input_tokens": 34136,
+    "input_tokens": 2,
+    "output_tokens": 2885,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5403,
+  "output_tokens_details": {
+   "thinking_tokens": 3242
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
