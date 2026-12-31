@@ -1,0 +1,319 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 2.3062834,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 99.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 234613,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 234613,
+    "cache_read_input_tokens": 926277,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 16,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 13664,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 13664,
+      "cache_read_input_tokens": 224258,
+      "input_tokens": 2,
+      "output_tokens": 3446,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 12203,
+    "output_tokens_details": {
+     "thinking_tokens": 4557
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "aa029a56c4fa369e10967612e209f19a5f448c5c",
+ "cost_usd": 2.306283,
+ "dedupe_key": "eic/EpsilonEridani|812|f7fe2ab10742302174bb57a824963f7f3c023485|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "a8ca12f05be088ea07adf4d039c524480bfab25f58b113095ec5b3c9d0442e48",
+ "diff_sha256": "a8ca12f05be088ea07adf4d039c524480bfab25f58b113095ec5b3c9d0442e48",
+ "duration_s": 99.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Kernel/NormalForm.lean:347 `theorem convolve_pairing_congr_of_eqOn_Ico (P : KernelForm) ... (hx : x \u2208 Ioo (0 : \u211d) 1) (hfg : EqOn f g (Ico x 1))`. Both callers, `dglapGenerator_momentumDefect` and `hasDerivAt_momentumDefect_of_source_eq_zero` in Fracture/MomentumSumRule.lean, have `hx : x \u2208 Ioo 0 1`.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Generator.lean",
+   "fix": "State it for `x \u2208 Ioo 0 1` and `EqOn f g (Ico x 1)`. Prove it by `flavorBlindMatrix_induction` with `p C := convolve C f x = convolve C g x`, using `KernelForm.convolve_pairing_congr_of_eqOn_Ico _ hx hfg` in all four channels. The `y = 1` case split in `hasDerivAt_momentumDefect_of_source_eq_zero` then goes away.",
+   "issue": "`convolve_loKernelMatrix_congr_of_eqOn_Icc` repeats the `mellinTestFunction` case split of the existing `KernelForm.convolve_pairing_congr_of_eqOn_Ico`. At `0 < x < 1`, the only range where it is used, it is also weaker, since it needs agreement at `y = 1`.",
+   "line": 415
+  },
+  {
+   "evidence": "Generator.lean:363 `theorem loKernelMatrix_apply_mellinTestFunction_sub`, whose docstring says \"the remaining integrals then converge as well\". Its proof calls `intervalIntegrable_mellinTestFunction_div` and `intervalIntegrable_of_plusOneMinus_integrand`, the same steps repeated here.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/RealEmission.lean",
+   "fix": "Rewrite with `loKernelMatrix_apply_mellinTestFunction_sub c s t (Ioo_subset_Ioc_self hx)` at the densities `fun y => (1 - x) * f y` and `fun y => (y - x) * f y`. Supply only the two plus-integrand hypotheses, from `hf.const_mul (1 - x)` and `h\u03c8\u2081`, and drop the trailing `\u03c6 z / z` bullets.",
+   "issue": "`one_sub_mul_convolve_loKernelMatrix_sub` applies the raw `loKernelMatrix_apply_sub` and then proves its `\u03c6 z / z` and plus-integrand side conditions by hand. The existing density-level lemma `loKernelMatrix_apply_mellinTestFunction_sub` already derives the `\u03c6 z / z` conditions from the plus-integrand ones.",
+   "line": 246
+  },
+  {
+   "evidence": "TailIntegral.lean:48 `private theorem hasDerivWithinAt_div_Icc` has the same derivative `-x / u ^ 2`. TailIntegral.lean:55 `private theorem injOn_div_Icc` has the same `div_div_cancel\u2080` / `congrArg (x / \u00b7)` proof as line 113.",
+   "file": "EpsilonEridani/Mathematics/TailIntegral.lean",
+   "fix": "Delete both. For `0 \u2264 \u03b6`, `Icc x (x / (x + \u03b6)) \u2286 Icc x 1` (call it `hsub`). Use `((hasDerivWithinAt_div_Icc hx z (hsub hz)).mono hsub).sub_const x` for the derivative, and `(injOn_div_Icc hx).mono hsub` with `sub_left_inj` for injectivity.",
+   "issue": "The private lemmas `hasDerivWithinAt_div_sub` (line 106) and `injOn_div_sub` (line 111) re-prove the derivative and injectivity of `z \u21a6 x / z`, already in this file as `hasDerivWithinAt_div_Icc` and `injOn_div_Icc`. The only difference is the constant shift `- x`.",
+   "line": 106
+  }
+ ],
+ "head_sha": "f7fe2ab10742302174bb57a824963f7f3c023485",
+ "merge_base_sha": "aa029a56c4fa369e10967612e209f19a5f448c5c",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 812,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "5b6a48ce3d6e7595388400839e1005ed67f416a2b193ab40ea8508bd26a85837",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261231T034831Z-812-reuse-48e0a9",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-31T03:48:31Z",
+ "submitted_by": "wdconinc",
+ "summary": "The definitions and main theorems are new: no equivalents were found in EpsilonEridani, Mathlib, Physlib, PhyslibFrontier or TauCeti. Three proofs or helper sets re-derive what located lemmas already provide.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/LeadingOrder.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Convolution/Functional.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Generator.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/TailIntegral.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/Species.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Convolution/Functional.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Generator.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/CollinearForm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Convolution",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/Consistency.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/PhyslibFrontier",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Timelike.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/MeasureTheory",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 23,
+   "Read": 11
+  },
+  "total_calls": 35,
+  "trace_truncated": false
+ },
+ "transcript_blob": "21c6473b5aae557f806841a06ce92dbad78558d768fca83b69fbdbfacd3665cc",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 234613,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 234613,
+  "cache_read_input_tokens": 926277,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 16,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13664,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 13664,
+    "cache_read_input_tokens": 224258,
+    "input_tokens": 2,
+    "output_tokens": 3446,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 12203,
+  "output_tokens_details": {
+   "thinking_tokens": 4557
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}

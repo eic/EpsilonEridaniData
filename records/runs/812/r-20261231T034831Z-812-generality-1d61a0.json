@@ -1,0 +1,226 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.562,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 62.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 167741,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 167741,
+    "cache_read_input_tokens": 313260,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 16424,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 16424,
+      "cache_read_input_tokens": 154626,
+      "input_tokens": 2,
+      "output_tokens": 2439,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7869,
+    "output_tokens_details": {
+     "thinking_tokens": 3114
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "aa029a56c4fa369e10967612e209f19a5f448c5c",
+ "cost_usd": 1.562,
+ "dedupe_key": "eic/EpsilonEridani|812|f7fe2ab10742302174bb57a824963f7f3c023485|generality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "a8ca12f05be088ea07adf4d039c524480bfab25f58b113095ec5b3c9d0442e48",
+ "diff_sha256": "a8ca12f05be088ea07adf4d039c524480bfab25f58b113095ec5b3c9d0442e48",
+ "duration_s": 62.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The proof uses `hpos` only as `hpos.ne'`, and `hasDerivAt_momentumDefect_of_source_eq_zero` already takes arbitrary `i`. `flavorBlindMatrix_antiquark_antiquark` (SingletDecomposition.lean:412) gives the same `qq` entry, and `IsCollinearSplitting.antiquark` exists (Species.lean:370).",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Fracture/MomentumSumRule.lean",
+   "fix": "First prove it for any `i : Species Flavor` with hypothesis `splittingMomentum c (fun j y => f j y (Real.exp \u03c4)) i x \u2260 0`, dropping `hF hA hTF hf0 hq`. Then derive the quark case as a corollary via `splittingMomentum_quark_pos`, and extend that lemma to antiquarks, whose diagonal kernel is the same.",
+   "issue": "`eventually_momentumDefect_ne_zero_of_source_eq_zero` is stated only for `.quark q`, with colour-factor signs and density positivity that serve only to give `splittingMomentum \u2260 0`. Antiquarks and gluons are excluded, although the module doc says the sum rule fails \"wherever partons are emitted\".",
+   "line": 422
+  },
+  {
+   "evidence": "The only leading-order step is the `mellinDis_dglapGenerator_loKernelMatrix` argument at line 114. It is passed to `hasDerivAt_momentVector` (Generator.lean:1199), which already takes general `C`, `\u03b3` and `hC`. The timelike counterpart `mellinDis_dglapGenerator_loTimelikeKernelMatrix` is at Timelike.lean:167.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Uniqueness.lean",
+   "fix": "State the regularity structure for `C : Matrix \u03b9 \u03b9 CoefficientFunctional`. Prove `IsDGLAPGeneratorLogScaleEquation.ae_eq_zero` for general `C` and `\u03b3 : \u2115 \u2192 Matrix \u03b9 \u03b9 \u2102`, with the intertwining at `n + 1` for `n \u2265 1` and `\u03c4 \u2208 T` as a hypothesis. Derive the `loKernelMatrix` case from `mellinDis_dglapGenerator_loKernelMatrix`.",
+   "issue": "`ae_eq_zero_of_loKernelMatrix` and `IsLOMomentRegular` (line 56) hard-code `loKernelMatrix c`, but the argument works for any generator whose Mellin transform is intertwined with a matrix at every `n \u2265 1`. As stated, it cannot be applied to the existing timelike equation, so the proof would have to be repeated there.",
+   "line": 74
+  },
+  {
+   "evidence": "`key` at lines 453-479 uses nothing about `c`, `s`, `t` or the leading-order kernels. They enter only in the final `flavorBlindMatrix_induction` at line 482.",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Generator.lean",
+   "fix": "Extract `key` as a public lemma, e.g. `KernelForm.commutesWithIntegral_pairing (P : KernelForm) (hP : ContinuousOn P.regular (Ioc 0 1)) (hx) (h1) (h) : CommutesWithIntegral P.pairing \u03bd fun a => mellinTestFunction (g a) x`. Keep the `loKernelMatrix` lemma as its `flavorBlindMatrix_induction` corollary.",
+   "issue": "`commutesWithIntegral_loKernelMatrix` proves a general theorem about kernels in normal form inside a local `have key (P : KernelForm) (hP : ContinuousOn P.regular (Ioc 0 1))`, and exposes only the four-channel leading-order instance.",
+   "line": 444
+  },
+  {
+   "evidence": "The first proof's only kernel input is `dependsOn_loKernelMatrix c s t` (line 420). The second uses only `KernelForm.convolve_pairing_one` in each channel (lines 436-439). The file already follows this pattern with `dependsOn_flavorBlindMatrix_pairing` (line 277) and `dependsOn_loKernelMatrix` (line 325).",
+   "file": "EpsilonEridani/QFT/Factorization/Evolution/Generator.lean",
+   "fix": "State the first as `CoefficientFunctional.convolve_congr_of_eqOn_Icc {C} (hC : DependsOn C (Ioc 0 1)) (hx : 0 < x) (hfg : EqOn f g (Icc x 1)) : convolve C f x = convolve C g x`, and apply it with `dependsOn_loKernelMatrix`. State the second for `flavorBlindMatrix Pqq.pairing Pqg.pairing Pgq.pairing Pgg.pairing` and specialise.",
+   "issue": "`convolve_loKernelMatrix_congr_of_eqOn_Icc` and `dglapGenerator_loKernelMatrix_apply_one_eq_zero` (line 428) are stated only for the leading-order matrix, but neither proof uses a leading-order property. The first needs only dependence on `(0, 1]`, and the second only the normal form.",
+   "line": 415
+  }
+ ],
+ "head_sha": "f7fe2ab10742302174bb57a824963f7f3c023485",
+ "merge_base_sha": "aa029a56c4fa369e10967612e209f19a5f448c5c",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 812,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "d4af12709e680cdf8035ecc6210faa6d3112c15ec8248f93f1ba5ca749cecd11",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261231T034831Z-812-generality-1d61a0",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-31T03:48:31Z",
+ "submitted_by": "wdconinc",
+ "summary": "The failure theorem and the uniqueness theorem are stated only for a quark and for the leading-order spacelike matrix, although their proofs give general statements. Three new `loKernelMatrix` lemmas also hide general functional or `KernelForm` results.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": false,
+   "target": "<not-found>",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Generator.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Kernel/NormalForm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Timelike.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Generator.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Hadronization/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Fracture/MomentumSumRule.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Uniqueness.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Factorization/Evolution/Generator.lean",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 9,
+   "Read": 6
+  },
+  "total_calls": 15,
+  "trace_truncated": false
+ },
+ "transcript_blob": "e0a88bb05b3a07471065cf24744b62dee3567a64821390b44a9a87c2ee4d64fc",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 167741,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 167741,
+  "cache_read_input_tokens": 313260,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 16424,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 16424,
+    "cache_read_input_tokens": 154626,
+    "input_tokens": 2,
+    "output_tokens": 2439,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7869,
+  "output_tokens_details": {
+   "thinking_tokens": 3114
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
