@@ -1,0 +1,251 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8518434,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 57.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 84514,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 84514,
+    "cache_read_input_tokens": 158757,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 7212,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 7212,
+      "cache_read_input_tokens": 80611,
+      "input_tokens": 2,
+      "output_tokens": 3000,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7197,
+    "output_tokens_details": {
+     "thinking_tokens": 2462
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "f2a6ac584ca6d481392dc2c6c2fb4b4ca61dbb72",
+ "cost_usd": 0.851843,
+ "dedupe_key": "eic/EpsilonEridani|800|a6a482efd833e997116a3de11605149b991eaf37|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "a425c6fb265b9e321d84090ffa727af6c36f7a54906ea8caeea0622f86d24240",
+ "diff_sha256": "a425c6fb265b9e321d84090ffa727af6c36f7a54906ea8caeea0622f86d24240",
+ "duration_s": 57.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "None of the three defs is `@[expose]`. The only public facts are `sum_spinMatrix_singleton`, `matrixElement_eq_sum_spinMatrix` and `matrixElementRe_nonneg`, and none of them mentions `longDistanceMatrixElement`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "Add a public `spinMatrix_apply` giving entry `m n` as `longDistanceMatrixElement (\u03ba := Unit) \u2026`, plus `matrixElement_def` and `matrixElementRe_def`, each proved by `(rfl)`.",
+   "issue": "`ProductionChannel.spinMatrix`, `ScalarProductionChannel.matrixElement` (525) and `matrixElementRe` (556) have no public lemma relating them to `longDistanceMatrixElement`. The only entry formula, `pairSpinMatrix_apply` (484), is `private`, so the colour-singlet reduction and universality consumers cannot evaluate them.",
+   "line": 494
+  },
+  {
+   "evidence": "Grep for `angularMomentum_single` in `code/EpsilonEridani` has no hits, and every `magneticBasis` hit is a use inside this file with no lemma about its value.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "Add `angularMomentum_single` (action on `Finsupp.single w S`), `magneticBasis_apply` (the scaled standard basis vector) and `PairMultiplet.kernel_apply`.",
+   "issue": "`PairKernel.angularMomentum` and `magneticBasis` (168) have no apply lemmas. `PairMultiplet`'s fields `intertwines`, `homogeneous` and `chargeConjugation` are stated through them, so no downstream file can construct a multiplet, e.g. from `tripletP0Kernel`. `PairMultiplet.kernel` (197) also lacks a `kernel_apply`.",
+   "line": 159
+  },
+  {
+   "evidence": "In-file proofs unfold these directly, e.g. `simp only [ProductionChannel.spinMatrix, ProductionChannel.swap]` and `simp [ProductionChannel.magneticIdentity, \u2026]`. Importing modules cannot do that because the bodies are not exposed.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "Add `@[simp]` lemmas `swap_left`, `swap_right`, `swap_swap`, `compositeDeg_word : compositeDeg P.deg c.word = P.deg c.left + P.deg c.right` and `magneticIdentity_apply`, plus `phase_def` and `hermitianCoefficients_apply`.",
+   "issue": "The channel operations lack characteristic lemmas. `swap` has no projection lemmas although it appears in the public hypothesis `hMatch`. `word` (352) has none, so `mem_truncation` for both channels and bases leaves an opaque `c.word`. `phase` (385), `hermitianCoefficients` (390) and `magneticIdentity` (583) have none either.",
+   "line": 342
+  },
+  {
+   "evidence": "`hconj` derives `z c.swap = starRingEnd \u2102 (z c)` from `conj_longDistanceMatrixElement` and self-adjointness of the insertion. Both hold for every entry and every `H.2`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "State it publicly as `c.swap.spinMatrix \u2026 = (c.spinMatrix \u2026)\u1d34` for any polarization selection, and use it in `sum_polarizations`.",
+   "issue": "Hermiticity of the spin blocks under channel exchange is the basic law connecting `swap` and `spinMatrix`, but it is proved only inline, for the `0 0` entry, as `hconj` inside `sum_polarizations`.",
+   "line": 635
+  },
+  {
+   "evidence": "`insertion_univ` is the only lemma about it. `sum_spinMatrix_singleton` has to unfold `HadronOutProjectors.insertion` in its own proof.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "Add `coe_insertion : (out.insertion H pol : A) = \u2211 a \u2208 pol, out.projector H a` and a `@[simp] insertion_singleton`.",
+   "issue": "`HadronOutProjectors.insertion` is characterized only at `Finset.univ`. Consumers cannot evaluate a singleton or general selection, which is the purpose of the polarized hypothesis.",
+   "line": 455
+  },
+  {
+   "evidence": "The statement uses only `StandardSl2Module`, `IsIntertwiner`, `LinearMap.toMatrix` and `magneticBasis`. The proof uses only `IsIntertwiner.eq_smul_id` and `eq_zero_of_ne` from PhyslibAlpha's `Sl2/Schur.lean`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "Move `magneticBasis` and this theorem to a module under `EpsilonEridani/QuantumMechanics/AngularMomentum/`, and make the theorem public.",
+   "issue": "`toMatrix_eq_smul_magneticIdentity` is Schur's lemma for `StandardSl2Module` intertwiners in the normalized magnetic basis. It does not mention quarkonium, yet it is `private` here. `magneticBasis` (168), which it is stated in, is likewise general angular-momentum infrastructure.",
+   "line": 587
+  },
+  {
+   "evidence": "`PairKernel.lean` has only `kernelBilinear_single`. The private lemma holds for arbitrary `C` and `K`, uses no production-specific notion, and is needed by both symmetry sections here.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "Move it next to `kernelBilinear_single` in `NRQCD/PairKernel.lean` as a public `kernelBilinear_apply`.",
+   "issue": "`kernelBilinear_eq_sum` is the general evaluation formula for the existing public def `kernelBilinear`, but it is `private` in this downstream file.",
+   "line": 201
+  },
+  {
+   "evidence": "These are the only two `@[expose]` attributes in the file. The generic `ProductionFactorisation` is unexposed and has `productionFactorisation_iff`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "Drop `@[expose]` from both and add `_iff` lemmas that restate each as the underlying `ProductionFactorisation` on its truncation.",
+   "issue": "`LocalNRQCDPolarizedProductionFactorisation` and `LocalNRQCDProductionFactorisation` (612) are `@[expose]`d with no restatement lemma, so consumers must unfold them.",
+   "line": 515
+  },
+  {
+   "evidence": "`ProductionBasis.truncation_mono` (433) and `LocalNRQCDProductionFactorisation.iff_isBigO_sum_sdiff` (620) have no polarized counterparts.",
+   "file": "EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "fix": "Add `ProductionChannel.truncation_mono` and `LocalNRQCDPolarizedProductionFactorisation.iff_isBigO_sum_sdiff`, both direct analogues of the scalar versions.",
+   "issue": "The file develops scalar and polarized hypotheses in parallel, but the cutoff API exists only on the scalar side. `ProductionChannel.truncation` has no `truncation_mono`, and the polarized predicate has no cutoff-change theorem.",
+   "line": 365
+  }
+ ],
+ "head_sha": "a6a482efd833e997116a3de11605149b991eaf37",
+ "merge_base_sha": "f2a6ac584ca6d481392dc2c6c2fb4b4ca61dbb72",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 800,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "fd9923581b60903140ee08235bd76dca599864c0747e13a0b7f7ab785f27b105",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20261231T060404Z-800-api-design-69792a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2026-12-31T06:04:04Z",
+ "submitted_by": "wdconinc",
+ "summary": "Most new definitions have unexposed bodies and no characteristic lemma, so later milestones cannot build a `PairMultiplet`, compute a channel's degree, or relate `spinMatrix` to `longDistanceMatrixElement`. General results are hidden as `private`, and two predicates are `@[expose]`d in place of a restatement lemma.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/PhyslibAlpha/QuantumMechanics/AngularMomentum",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/QuarkoniaAndExotics/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/NRQCD/PairKernel.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/Production/MatrixElements.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/QuarkoniaAndExotics/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/NRQCD/PowerCounting.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/PhyslibAlpha/QuantumMechanics/AngularMomentum",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/Physlib/PhyslibAlpha",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/Production/Factorization.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 8,
+   "Read": 4
+  },
+  "total_calls": 13,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d7d426b9a538c14101137e430698f21d109cf88e9fab7507de6891371a24697e",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 84514,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 84514,
+  "cache_read_input_tokens": 158757,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7212,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 7212,
+    "cache_read_input_tokens": 80611,
+    "input_tokens": 2,
+    "output_tokens": 3000,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7197,
+  "output_tokens_details": {
+   "thinking_tokens": 2462
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
