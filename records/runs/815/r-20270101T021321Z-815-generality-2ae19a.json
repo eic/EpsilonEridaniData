@@ -1,0 +1,209 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0418178,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 61.7,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 108205,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 108205,
+    "cache_read_input_tokens": 133629,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 22395,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 22395,
+      "cache_read_input_tokens": 89119,
+      "input_tokens": 2,
+      "output_tokens": 3124,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7471,
+    "output_tokens_details": {
+     "thinking_tokens": 3643
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "03c049cac78a88ce7631f466da61cfb5fc8f3286",
+ "cost_usd": 1.041818,
+ "dedupe_key": "eic/EpsilonEridani|815|0016aa2ee491c691a22219a0c8d2aae76f6811ec|generality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "cc640551d620e81687b2933724dedcf24aae88fd911e32bee43833c0ac737a38",
+ "diff_sha256": "cc640551d620e81687b2933724dedcf24aae88fd911e32bee43833c0ac737a38",
+ "duration_s": 61.7,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`FirstSymanzik/Determinant.lean:46` has `loopMatrix (C : Matrix \u03b9 E(G) \u2124) (x : E(G) \u2192 R)`, with change of basis in `loopMatrix_mul` at line 84. The proof of `eval_cyclePairingPolynomial` uses only base-change, tensor and `aeval` lemmas, and nothing about `hT`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/CyclePairing/Basic.lean",
+   "fix": "Use `cyclePairingPolynomial (A : Matrix \u03b9 E(G) \u2124) (B : LinearMap.BilinForm R M) (q : E(G) \u2192 M) (i j : \u03b9) : MvPolynomial \u03b2 R`, replacing `fundamentalCycleMatrix o hT i e` by `A i e`. Restate the `_def` and `eval_` lemmas the same way, and pass `fundamentalCycleMatrix o hT` in `SecondSymanzik/QuadraticForm.lean` and `SecondSymanzik/Stationary.lean`.",
+   "issue": "`cyclePairingPolynomial`, `cyclePairingPolynomial_def` and `eval_cyclePairingPolynomial` take `hT : G.IsSpanningForest T`, `o` and `[DecidableEq V(G)]` only to form one integer matrix. The companion `loopMatrix` takes an arbitrary `Matrix \u03b9 E(G) \u2124`, so the pairing cannot be used with the other cycle bases that `loopMatrix` supports.",
+   "line": 34
+  },
+  {
+   "evidence": "The proof sets `v k e := (fundamentalCycleMatrix o hT k e : R) \u2022 q e`, then uses only `hloop`, bilinearity and `TrivSqZeroExt.inr_mul_inr`. No fundamental-cycle lemma is cited.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/CyclePairing/FirstJet.lean",
+   "fix": "State it for `A : Matrix \u03b9 E(G) \u2124` with `hloop : \u2200 i, \u2211 e, (A i e * x e : R) \u2022 q e = 0` and conclusion `TauCeti.jetAlgebra x (cyclePairingPolynomial A B q i j) = 0`. Drop `hT`, `o` and `[DecidableEq V(G)]`.",
+   "issue": "`jetAlgebra_cyclePairingPolynomial_eq_zero` has the same restriction. Its only real input is that the weighted sums vanish; the spanning forest plays no role.",
+   "line": 32
+  },
+  {
+   "evidence": "The proof uses only `QuadraticMap.Ring.polar_pi`, `polar_smul`, linearity and `QuadraticMap.hasLineDerivAt`. `IsLandauSolution.sum_smul_eq_zero` (`Landau/MomentumForm.lean:119`) quantifies over `c : E(G) \u2192 \u211d` in `cycleSpace \u211d o`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/Stationary.lean",
+   "fix": "State it for `c : E(G) \u2192 \ud835\udd5c`: `HasLineDerivAt \ud835\udd5c (fun k => \u2211 e, x e * Q (k e)) (Q.polarBilin (\u2211 e, (c e * x e) \u2022 q e) v) q (fun e => c e \u2022 v)`, without `hT`. Specialize to `fundamentalCycleMatrix o hT i` in `forall_lineDeriv_loop_eq_zero_iff_sum_smul_eq_zero` using `Int.cast_smul_eq_zsmul`.",
+   "issue": "`hasLineDerivAt_weightedMomentumQuadratic` is stated only for a row of the fundamental cycle matrix, but the formula holds for any edge coefficients. As stated it does not apply directly to an arbitrary `c \u2208 cycleSpace`, which is how `IsLandauSolution` states its loop equations.",
+   "line": 38
+  }
+ ],
+ "head_sha": "0016aa2ee491c691a22219a0c8d2aae76f6811ec",
+ "merge_base_sha": "cded19107220c8173892cc0f16c961d41599e4cb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 815,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "c272bc08d7c1e6b93583200f8c9aa928267d0da6a9fe634fe27723fc881a31bd",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270101T021321Z-815-generality-2ae19a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-01T02:13:21Z",
+ "submitted_by": "wdconinc",
+ "summary": "The cycle-pairing polynomial, its first-jet theorem and the line-derivative lemma are stated only for `fundamentalCycleMatrix o hT`, though their proofs use no fact about spanning forests or fundamental cycles. State them for arbitrary coefficients, as `loopMatrix` already is, and specialize at the uses.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/SecondSymanzik/QuadraticForm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Infrared/Landau/MomentumForm.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/SecondSymanzik/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/InfraredStructure/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Graph/CycleMatroid.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/FirstSymanzik/Determinant.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/FeynmanIntegrals/MomentumRouting/LoopMomentum.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Analysis/Calculus/LineDeriv/QuadraticMap.lean",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 9,
+   "Read": 4
+  },
+  "total_calls": 13,
+  "trace_truncated": false
+ },
+ "transcript_blob": "8b81264268f87b17550c4bcc9550dc606846e616f12ef0b998e0922452c46f79",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 108205,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 108205,
+  "cache_read_input_tokens": 133629,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 22395,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 22395,
+    "cache_read_input_tokens": 89119,
+    "input_tokens": 2,
+    "output_tokens": 3124,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7471,
+  "output_tokens_details": {
+   "thinking_tokens": 3643
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
