@@ -1,0 +1,231 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.9051558,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 42.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 95273,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 95273,
+    "cache_read_input_tokens": 207219,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 14002,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 14002,
+      "cache_read_input_tokens": 84580,
+      "input_tokens": 4,
+      "output_tokens": 2021,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 5074,
+    "output_tokens_details": {
+     "thinking_tokens": 822
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6efdabdbca2fbc2aee35d0feefea3b874a3900fb",
+ "cost_usd": 0.905156,
+ "dedupe_key": "eic/EpsilonEridani|828|bed49b92f1a324be3a5a86bd2ab564b1604db14c|naming|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "8e64051f54216d742c9b31075e26d34b8770419fd77dce6dcdbb4aa077dbfb2d",
+ "diff_sha256": "8e64051f54216d742c9b31075e26d34b8770419fd77dce6dcdbb4aa077dbfb2d",
+ "duration_s": 42.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`f2LO` (Scattering/DIS/CrossSection.lean:135), `f1LO` and `xf3NCLO` (NeutralCurrent.lean:91, 125), `f2CCMinusLO` and `f2CCPlusLO` (ChargedCurrent.lean:120, 135), `f3CCAverageLO` (GrossLlewellynSmith.lean:266). A grep for `born` in declaration names under `EpsilonEridani` shows no other structure-function definition with a `born` prefix.",
+   "file": "EpsilonEridani/QFT/Factorization/Diffractive/Born.lean",
+   "fix": "Rename to `f2D4LO` and carry it through the dependent names: `bornF2D4_eq_sum` \u2192 `f2D4LO_eq_sum`, plus `loCoefficientStructureFunction_eq_bornF2D4`, `bornF2D4_lightFlavor` and `bornF2D4_lightFlavor_charm` (see the other findings).",
+   "issue": "`bornF2D4` names a leading-order structure function with a `born` prefix, while the library uses an `LO` suffix for parton-model structure functions. It is defined directly as `f2LO \u2026 (D.slice \u03be t)`, so searching for the `LO` family misses it.",
+   "line": 52
+  },
+  {
+   "evidence": "Inclusive/Elastic.lean:60 `loCoefficientStructureFunction_spinHalfChannel_hardF2`, also :46 `\u2026_spinHalfChannel_hardF1` and :94 `\u2026_scalarChannel_hardF2`. `loCoefficientStructureFunction` takes an arbitrary `C` (Factorization/DIS/Coefficient.lean:32).",
+   "file": "EpsilonEridani/QFT/Factorization/Diffractive/Born.lean",
+   "fix": "Name the coefficient as the inclusive lemmas do, e.g. `loCoefficientStructureFunction_spinHalfChannel_hardF2_eq_f2D4LO`.",
+   "issue": "`loCoefficientStructureFunction_eq_bornF2D4` reads as an equality for a general coefficient `C`. It holds only for the spin-half elastic `hardF2Coefficient`, which the name omits.",
+   "line": 68
+  },
+  {
+   "evidence": "No declaration named `bornConvolution` exists under `EpsilonEridani`; `hBorn : F2D4 \u2026 = DIS.loCoefficientStructureFunction \u2026`. The naming conventions use `of` to introduce hypotheses, and `_`-separated strings should correspond to a definition name or connective. Existing `_of_eq_` precedent: `not_isShadow_of_eq_gpdOfDTerm` (Exclusive/Deconvolution/Uniqueness.lean:233).",
+   "file": "EpsilonEridani/QFT/Factorization/Diffractive/Born.lean",
+   "fix": "Name the hypothesis by its actual content, e.g. `F2D4_eq_sum_of_eq_loCoefficientStructureFunction`.",
+   "issue": "`F2D4_eq_sum_of_bornConvolution` refers to a `bornConvolution` that is not a declaration. The hypothesis is an equation with `loCoefficientStructureFunction`.",
+   "line": 95
+  },
+  {
+   "evidence": "`f2LO_lightFlavorCharge_sub_f2LO_lightFlavorCharge_isospinConj` (Scattering/DIS/Isospin.lean:167), `gottfriedSum_lightFlavorCharge_quarkAddAntiquark` (Inclusive/Gottfried.lean:273). Mathlib spells `Sum.elim` as `sumElim`: `prod_sumElim` (Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean:227), `star_sumElim` (Mathlib/Algebra/Star/Pi.lean:84).",
+   "file": "EpsilonEridani/QFT/Factorization/Diffractive/Born.lean",
+   "fix": "Rename to `f2D4LO_lightFlavorCharge` and `f2D4LO_sumElim_lightFlavorCharge`, and leave the charm interpretation in the docstring.",
+   "issue": "`bornF2D4_lightFlavor` names the flavour type, but the lemma specializes the charge argument to `LightFlavor.charge`. The library writes that specialization as `lightFlavorCharge`. The same problem affects `bornF2D4_lightFlavor_charm` (line 124), whose charge is `Sum.elim LightFlavor.charge fun _ => 2 / 3`; its `charm` suffix matches no term in the statement, where the fourth flavour is `Unit`.",
+   "line": 114
+  }
+ ],
+ "head_sha": "bed49b92f1a324be3a5a86bd2ab564b1604db14c",
+ "merge_base_sha": "6efdabdbca2fbc2aee35d0feefea3b874a3900fb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 828,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "d984576fd21165588f49b442de9083136b3e21444eab7569eb5aa8ce9f164a91",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "naming",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270101T085344Z-828-naming-4b321e",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-01T08:53:44Z",
+ "submitted_by": "wdconinc",
+ "summary": "`bornF2D4` departs from the library's `\u2026LO` suffix for leading-order structure functions. Three groups of theorem names omit or misname the operator, charge assignment or hypothesis they are about.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Diffraction/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/Diffractive/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "<outside-workspace>",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/Elastic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Isospin.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 12,
+   "Read": 3
+  },
+  "total_calls": 16,
+  "trace_truncated": false
+ },
+ "transcript_blob": "eced651f0791981a262ac8b6096e4d43811b015fe09f9935e43f8c274b8b2cb3",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 95273,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 95273,
+  "cache_read_input_tokens": 207219,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 14002,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 14002,
+    "cache_read_input_tokens": 84580,
+    "input_tokens": 4,
+    "output_tokens": 2021,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 5074,
+  "output_tokens_details": {
+   "thinking_tokens": 822
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
