@@ -1,0 +1,204 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.7240606,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 39.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 74653,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 74653,
+    "cache_read_input_tokens": 139543,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 14838,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 14838,
+      "cache_read_input_tokens": 63124,
+      "input_tokens": 4,
+      "output_tokens": 2176,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4944,
+    "output_tokens_details": {
+     "thinking_tokens": 898
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6efdabdbca2fbc2aee35d0feefea3b874a3900fb",
+ "cost_usd": 0.724061,
+ "dedupe_key": "eic/EpsilonEridani|825|9b28d4e166d48fad12b36bec10f978cd8a4c236b|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "a4acc7d72f71ad0dda0cdde827b76af7519e1e5515ab426070f914d911e1dcee",
+ "diff_sha256": "a4acc7d72f71ad0dda0cdde827b76af7519e1e5515ab426070f914d911e1dcee",
+ "duration_s": 39.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The proof spans lines 83-137. TauCeti's `mem_range_expand_of_forall_pderiv_eq_zero` (TauCeti/Algebra/MvPolynomial/PDeriv.lean:747-764) uses exactly this monomial argument, but only inline under a vanishing-derivative hypothesis. `IsHomogeneous.expand` (TauCeti/RingTheory/MvPolynomial/Homogeneous/Expand.lean:26) gives only the forward direction, and a grep for `IsHomogeneous` with `expand` found no converse.",
+   "file": "EpsilonEridani/QFT/Lattice/Moments/Hypercubic/Invariants.lean",
+   "fix": "Extract both as general `MvPolynomial` lemmas, e.g. `(\u2200 m \u2208 f.support, \u2200 i, p \u2223 m i) \u2192 f \u2208 (expand p).range` and, for `p \u2260 0`, `(expand p q).IsHomogeneous (p * n) \u2192 q.IsHomogeneous n`. Then assemble the theorem from them. Lemma (a) can be proved monomial by monomial with `f.as_sum`, `sum_mem`, `Finsupp.exists_pointwise_smul_eq_of_forall_dvd` and `expand_monomial`, which avoids the Cartier residue sum and its `Fin 2` case analysis.",
+   "issue": "`mem_invariants_iff_exists_expand` has a proof of about 55 lines with no structural comments. It inlines two general facts unrelated to the hypercubic group: (a) a polynomial whose exponents are all divisible by `p` lies in the range of `expand p` (lines 87-106), and (b) homogeneity descends along `expand` (lines 113-120).",
+   "line": 79
+  },
+  {
+   "evidence": "Mathlib defines `IsHomogeneous \u03c6 n` as `IsWeightedHomogeneous 1 \u03c6 n` (Homogeneous.lean:48-49). Mathlib's own proof bridges the two forms of the weight explicitly with `degree_eq_weight_one, Pi.one_def` (Homogeneous.lean:328).",
+   "file": "EpsilonEridani/QFT/Lattice/Moments/Hypercubic/Invariants.lean",
+   "fix": "At line 114, put the unfolding in the extracted homogeneity lemma and use `Pi.one_def` with `Finsupp.degree_eq_weight_one`. At line 46, pass a named fact such as `have hg : Multiplicative.toAdd g.val = signedPerm \u03c0 \u03b5 := toAdd_ofAdd _`, or comment why the `change` is needed.",
+   "issue": "The uncommented `change Finsupp.weight (fun _ : Fin d => (1 : \u2115)) m = n` unfolds `IsHomogeneous` and `IsWeightedHomogeneous` and replaces the weight `1` with a lambda, all by definitional equality. Line 46 has a second uncommented `change`, which sees through the `let g` and the subtype projection.",
+   "line": 114
+  },
+  {
+   "evidence": "The intertwiner's codomain is `harmonicRepresentation d (n - 4)` (Hypercubic/Basic.lean:202-203), so `p.property` has degree `4 - 4`. The `change`/`show` steps are at lines 139, 149 and 151, and none has a comment.",
+   "file": "EpsilonEridani/QFT/Lattice/Moments/Hypercubic/ScalarQuartic.lean",
+   "fix": "Drop `let p`. State the degree-zero fact with an explicit `Nat.sub_self 4` step, and obtain the sum formula as a named `have` from `fourthDerivativeIntertwiner_apply (scalarHarmonicQuartic d)`, so the final `rw` needs no `change` or `show`.",
+   "issue": "`fourthDerivativeIntertwiner_scalarHarmonicQuartic_val` uses three uncommented definitional casts. `change p.val.IsHomogeneous 0 at hdeg` silently reduces the degree `4 - 4` to `0`, `change p.val = _` (line 149) folds the goal back into a `let`, and `show p.val = \u2211 i, ...` (line 151) unfolds it again.",
+   "line": 139
+  }
+ ],
+ "head_sha": "9b28d4e166d48fad12b36bec10f978cd8a4c236b",
+ "merge_base_sha": "6efdabdbca2fbc2aee35d0feefea3b874a3900fb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 825,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "e9183d3e90c62a8407bbbb0aa0f3961ae5695a77605bcc51b6d498dac51aa7fe",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270101T111855Z-825-proof-quality-a6257a",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-01T11:18:55Z",
+ "submitted_by": "wdconinc",
+ "summary": "The main reduction theorem is an uncommented proof of more than 50 lines that buries two reusable facts about `MvPolynomial.expand`. Several `change`/`show` steps also rely on undocumented definitional equality.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Lattice/Moments",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Lattice/Moments/Hypercubic/Invariants.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Lattice/Moments/Hypercubic/ScalarQuartic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/RingTheory/MvPolynomial",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/RingTheory/MvPolynomial",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/RingTheory/MvPolynomial/Cartier.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/MvPolynomial/Expand.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Algebra/MvPolynomial/PDeriv.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/RingTheory/MvPolynomial/Homogeneous/Expand.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 8,
+   "Read": 4
+  },
+  "total_calls": 12,
+  "trace_truncated": false
+ },
+ "transcript_blob": "865d2ec6a5da312f897ecae93becf071bb5a60da67d5d93357de1d6693def306",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 74653,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 74653,
+  "cache_read_input_tokens": 139543,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 14838,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 14838,
+    "cache_read_input_tokens": 63124,
+    "input_tokens": 4,
+    "output_tokens": 2176,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 4944,
+  "output_tokens_details": {
+   "thinking_tokens": 898
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
