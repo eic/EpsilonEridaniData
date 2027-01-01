@@ -1,0 +1,236 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.387866,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 53.9,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 151722,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 151722,
+    "cache_read_input_tokens": 206450,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 13076,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 13076,
+      "cache_read_input_tokens": 141955,
+      "input_tokens": 2,
+      "output_tokens": 3889,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6638,
+    "output_tokens_details": {
+     "thinking_tokens": 2268
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6efdabdbca2fbc2aee35d0feefea3b874a3900fb",
+ "cost_usd": 1.387866,
+ "dedupe_key": "eic/EpsilonEridani|827|bdcea3a368a9da969f2f617ddca382427c4486e6|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "0ae285986b74604f9c4aeb41c4e84fee590b0b0f87a9662f4e97723e0aade449",
+ "diff_sha256": "0ae285986b74604f9c4aeb41c4e84fee590b0b0f87a9662f4e97723e0aade449",
+ "duration_s": 53.9,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Legendre/Bound.lean:121: `theorem abs_eval_legendre_two_mul_sub_one_le_one (n : \u2115) {x : \u211d} (hx : x \u2208 Icc (0 : \u211d) 1) : |(legendre n).eval (2 * x - 1)| \u2264 1`. `perturbation x` is defined as `(legendre 3).eval (2 * x - 1)`. QFT/Lattice/Moments/Truncated.lean:126 already uses the lemma for the same kind of perturbation.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Nuclear/FourRegions.lean",
+   "fix": "Import `EpsilonEridani.Mathematics.SpecialFunctions.Legendre.Bound` and replace all three steps with `have hb : |perturbation x| \u2264 1 := abs_eval_legendre_two_mul_sub_one_le_one 3 (Ioc_subset_Icc_self hx)`. The closing `linarith` only needs a bound of this kind, and 1 is stronger than 4.",
+   "issue": "In `shape_pos`, the steps `hu`, `hc` and `hb` (about 12 lines) prove `|perturbation x| \u2264 4` by expanding the cubic. The library already has the sharper bound `\u2264 1` for exactly this expression.",
+   "line": 72
+  },
+  {
+   "evidence": "QFT/Lattice/Moments/Truncated.lean:77-85 has the same calc for general `N`: `legendre_eval_two_mul_sub_one_eq_neg_one_pow_mul_shiftedLegendre`, then `rw [integral_const_mul, setIntegral_Ioc_pow_mul_shiftedLegendre_of_lt h, mul_zero]`. `Legendre/Moments.lean` has only the `shiftedLegendre` form (line 95).",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Nuclear/FourRegions.lean",
+   "fix": "Add the real-integral statement once to `Legendre/Moments.lean`, e.g. `setIntegral_Ioc_pow_mul_legendre_two_mul_sub_one_of_lt (h : k < n) : \u222b x in Ioc (0 : \u211d) 1, x ^ k * (legendre n).eval (2 * x - 1) = 0`. Use it for `hp` and to replace the calc in `Truncated.lean`.",
+   "issue": "The `hp` block in `integral_pow_mul_shape` proves `\u222b x in Ioc 0 1, x ^ k * (legendre 3).eval (2 * x - 1) = 0`. It repeats the calc inside `mellinDis_legendre_two_mul_sub_one_of_lt`: same sign rewrite, same `integral_const_mul`, same vanishing-moment lemma.",
+   "line": 114
+  },
+  {
+   "evidence": "EMCDepletion.lean:145-168 (`emcModel_momentIntegrand`, `emcModel_integral_moment`) uses the same `\u2190 indicator_mul_right _ (fun y : \u211d => y ^ k)`, `integral_eq_integral_of_support_subset` and `integral_indicator measurableSet_Ioc` steps. EMCDepletion.lean:180-199 (`emcModel_numberSumRule`) has the same `valenceDensity_apply` funext, `numberSumRule_iff, valenceNumber_def` and `intervalIntegral.integral_sub` steps.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Nuclear/FourRegions.lean",
+   "fix": "Extract two shared lemmas into the `Nuclear` modules and use them in both files. One: for `1 \u2264 a`, `\u222b x in 0..a, x ^ k * (Ioc 0 1).indicator g x = \u222b x in Ioc 0 1, x ^ k * g x`. Two: `NumberSumRule i Q2 (q - qbar)` from interval integrability and the integrals `q`, `qbar` of the quark and antiquark densities.",
+   "issue": "`integral_regionDensity` and `carbonModel_numberSumRule` (line 161) clone the private sum-rule plumbing in `EMCDepletion.lean`. Both files push `x ^ k` through the `Ioc 0 1` indicator, cut `\u222b 0..A` down to the unit interval, then split the valence integral into quark minus antiquark.",
+   "line": 147
+  },
+  {
+   "evidence": "Regions.lean:294-313 (`modificationRatio_regionPdf`, `modificationRatio_regionPdf_lt_one_iff`, `one_lt_modificationRatio_regionPdf_iff`) and 338-348. The latter has the same `TauCeti.tendsto_inv_pow_sub_nhdsLT_iff`, `tendsto_atTop_add_const_left _ 1 (\u2026.pos_mul_atTop \u2026)`, `congr'` and `filter_upwards [Ioo_mem_nhdsLT (zero_lt_one' \u211d)]` sequence, with exponent 1 instead of 2.",
+   "file": "EpsilonEridani/Particles/Parton/PDF/Nuclear/FourRegions.lean",
+   "fix": "Factor the argument into shared lemmas in `Regions.lean` for a ratio `R x = 1 + p x / r x` on `Ioo 0 1` with `0 < r x`: `R x < 1 \u2194 p x < 0`, `1 < R x \u2194 0 < p x`, and `Tendsto R (\ud835\udcdd[<] 1) atTop` when `p` is continuous, `0 < p 1` and `r x = c * (1 - x) ^ n` with `0 < c`, `n \u2260 0`. Use them for both the existing witness and this one.",
+   "issue": "`tendsto_modificationRatio_carbonModel`, `modificationRatio_carbonModel` (line 215) and the `hsub`/`hadd` steps in the main theorem repeat the private ratio argument in `Regions.lean`. Both write the ratio as `1 + p x / r x`, read the region from the sign of `p`, and get the Fermi rise from `p 1 > 0` times an inverse power of `1 - x`.",
+   "line": 244
+  }
+ ],
+ "head_sha": "bdcea3a368a9da969f2f617ddca382427c4486e6",
+ "merge_base_sha": "6efdabdbca2fbc2aee35d0feefea3b874a3900fb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 827,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "0c2ed5201cf780af0bd1b431a36e31338f2e5ff520553e3febd97fb2bf411e17",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270101T075254Z-827-reuse-59a239",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-01T07:52:54Z",
+ "submitted_by": "wdconinc",
+ "summary": "The joint sum-rule and four-region witness is new, but `shape_pos` re-derives an existing public Legendre bound. Three further proof blocks are near-clones of proofs in `Truncated.lean`, `EMCDepletion.lean` and `Regions.lean` that should be shared.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Lattice/Moments/Truncated.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Nuclear/EMCDepletion.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Nuclear/Regions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Nuclear/MomentumSumRule.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Nuclear/FermiRise.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Model.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Nuclear/NumberSumRule.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/Nuclear/Ratio.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/Legendre/Moments.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/SpecialFunctions/Legendre/Bound.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 7,
+   "Read": 9
+  },
+  "total_calls": 17,
+  "trace_truncated": false
+ },
+ "transcript_blob": "0aeaff75ece3d61775110f543b41289d3361c18aee1f811c42018b881856f4fd",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 151722,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 151722,
+  "cache_read_input_tokens": 206450,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13076,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 13076,
+    "cache_read_input_tokens": 141955,
+    "input_tokens": 2,
+    "output_tokens": 3889,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6638,
+  "output_tokens_details": {
+   "thinking_tokens": 2268
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
