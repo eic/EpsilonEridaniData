@@ -1,0 +1,221 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.2962656,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 54.5,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 136544,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 136544,
+    "cache_read_input_tokens": 314668,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4367,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4367,
+      "cache_read_input_tokens": 135486,
+      "input_tokens": 2,
+      "output_tokens": 1853,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7047,
+    "output_tokens_details": {
+     "thinking_tokens": 2846
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "d1573cc7aebcc5ff83a43b7ef0a58dda1da50a2c",
+ "cost_usd": 1.296266,
+ "dedupe_key": "eic/EpsilonEridani|818|52f96ab3bc7689752ad082fe0a9ebb86915930fa|proof-quality|claude-opus-5-6|30e3cfe49d22c07d|production|2",
+ "diff_blob": "eaa42df2483d6e78cf73d9b0b53bd05855378ae92397984bb7cf45530041217a",
+ "diff_sha256": "eaa42df2483d6e78cf73d9b0b53bd05855378ae92397984bb7cf45530041217a",
+ "duration_s": 54.5,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "Mathlib has the simp lemma `coe_colLinearEquiv : \u21d1(colLinearEquiv m n R \u03b1) = col` (`Mathlib/Data/Matrix/Basic.lean:1188`). The last step of the same proof already uses `simpa [col_vecMulVec]` for this conversion.",
+   "file": "EpsilonEridani/QFT/Jets/EventShape/MomentumTensor.lean",
+   "fix": "Make the conversion explicit, e.g. `suffices h : F.linearizedMomentumTensor x s \u2208 S by simpa [S] using h`, or rewrite with `Submodule.mem_comap`, `LinearMap.comp_apply`, `LinearMap.proj_apply` and `Matrix.coe_colLinearEquiv`.",
+   "issue": "`suffices h : F.linearizedMomentumTensor x s \u2208 S from h` turns a goal about column `j` lying in the span into membership in a `comap`. It does this purely by unfolding `comap`, `\u2218\u2097`, `LinearMap.proj` and `colLinearEquiv`, and the comment does not mention it.",
+   "line": 178
+  },
+  {
+   "evidence": "`LinearMap.compl\u2081\u2082_apply` exists (`Mathlib/LinearAlgebra/BilinearMap.lean:341`), and `hBC` at line 59 of this proof already rewrites with it.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/PosSemidefExtensions.lean",
+   "fix": "State `have h\u03c0 (v : V) : \u03c0 (s (\u03c0 v)) = \u03c0 v := by simpa using LinearMap.congr_fun hs (\u03c0 v)` and convert to `Quotient.mk` with `Submodule.mkQ_apply`. In `hC`, rewrite with `LinearMap.compl\u2081\u2082_apply` before using `hB.isSymm.eq` and `hB.nonneg`.",
+   "issue": "`hs'` passes `LinearMap.congr_fun hs (\u03c0 v)`, an equation about `(\u03c0 \u2218\u2097 s) (\u03c0 v)` and `LinearMap.id (\u03c0 v)`, where `Submodule.Quotient.eq` expects an equation between `Quotient.mk` terms. `hC` (line 56) likewise supplies facts about `B (s v) (s w)` for goals about `B.compl\u2081\u2082 s s v w`. Both rely on uncommented defeq through wrappers.",
+   "line": 53
+  },
+  {
+   "evidence": "`isCollinearSafe_cParameter` (`CParameter/Basic.lean:328`) does `rw [show F.cParameter = _ from funext F.cParameter_def]`. A grep for lines starting with `delta` finds no other use of the tactic in `EpsilonEridani/`.",
+   "file": "EpsilonEridani/QFT/Jets/EventShape/MomentumTensor.lean",
+   "fix": "Use the sibling proof's pattern: `rw [show F.linearizedMomentumTensor x = _ from funext (F.linearizedMomentumTensor_def x)]`.",
+   "issue": "`delta linearizedMomentumTensor` exposes the raw definition body, although the file provides `linearizedMomentumTensor_def` for this purpose. The proof then depends on the exact form of the body.",
+   "line": 157
+  },
+  {
+   "evidence": "The TauCeti lemma takes `(hx : B x x \u2260 0)` (`LinearAlgebra/BilinearForm/Orthogonal.lean:988-989`), here with `B = g.flip`. `restrict` is `LinearMap.domRestrict\u2081\u2082 B W W` with `@[simps! apply]` (`Mathlib/LinearAlgebra/BilinearForm/Basic.lean:150-152`), and the `*_restrict` lemmas below line 801 already use `restrict_apply`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Basic.lean",
+   "fix": "Pass `(by simpa using F.timelike.ne')` at line 251. At line 801 use `timelike := by simpa [LinearMap.BilinForm.restrict_apply] using F.timelike`.",
+   "issue": "`g.flip.finrank_orthogonal_span_singleton_add_one F.timelike.ne'` needs `g.flip F.n F.n \u2260 0` but is given `g F.n F.n \u2260 0`, so it typechecks only by unfolding `flip`. `Frame.restrict` has the same problem at line 801: `timelike := F.timelike` proves a statement about `g.restrict U` on a subtype element.",
+   "line": 251
+  }
+ ],
+ "head_sha": "52f96ab3bc7689752ad082fe0a9ebb86915930fa",
+ "merge_base_sha": "d1573cc7aebcc5ff83a43b7ef0a58dda1da50a2c",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 818,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "1539275df55539eda1868feaa3d03b9578fb83b961c49cab6e8adcb21fb75dcc",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "proof-quality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270101T142540Z-818-proof-quality-168507",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-01T14:25:40Z",
+ "submitted_by": "wdconinc",
+ "summary": "The earlier Cauchy\u2013Schwarz and duplication findings are resolved. Several new proofs still close goals by uncommented definitional unfolding through wrappers, and one uses `delta` where a `_def` lemma exists.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/EventShape/MomentumTensor.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/BilinearForm/PosSemidefExtensions.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/LinearAlgebra/BilinearForm/Orthogonal.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/BilinearForm",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 12,
+   "Read": 2
+  },
+  "total_calls": 14,
+  "trace_truncated": false
+ },
+ "transcript_blob": "2ed7864772b1073d0c4eecbc121e08bd4c8c7cad6eafa0f9d9a911a226fe11c2",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 136544,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 136544,
+  "cache_read_input_tokens": 314668,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 4367,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 4367,
+    "cache_read_input_tokens": 135486,
+    "input_tokens": 2,
+    "output_tokens": 1853,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7047,
+  "output_tokens_details": {
+   "thinking_tokens": 2846
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
