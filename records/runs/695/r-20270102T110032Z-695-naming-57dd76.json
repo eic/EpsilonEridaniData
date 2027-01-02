@@ -1,0 +1,233 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.4768396,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 91.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 145115,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 145115,
+    "cache_read_input_tokens": 443858,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 10187,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 10187,
+      "cache_read_input_tokens": 138237,
+      "input_tokens": 2,
+      "output_tokens": 2574,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 11355,
+    "output_tokens_details": {
+     "thinking_tokens": 5642
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "844e1ff1c9bfb4ef4197f24bc5032b861a71af22",
+ "cost_usd": 1.47684,
+ "dedupe_key": "eic/EpsilonEridani|695|3a0a4a9822f28ed56662a3b8f81e32b1ded45d5b|naming|claude-opus-5-6|30e3cfe49d22c07d|production|7",
+ "diff_blob": "b61721398d41c8946eaea68bd60104c7d0bf47bc77bc2cd9bf17f3ea1e927373",
+ "diff_prompt_sha256": "c209a837219e5786ca869ed7c57a569e8d8a9f77775540bcd24d0a755ff3bee0",
+ "diff_prompt_truncated": true,
+ "diff_sha256": "b61721398d41c8946eaea68bd60104c7d0bf47bc77bc2cd9bf17f3ea1e927373",
+ "duration_s": 91.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "TauCeti's `Analysis/Bochner/CharFun/Inversion.lean:63` opens `namespace MeasureTheory.Measure` for every sibling, including those with implicit `\u03bc` (`charFunDensity_nonneg`, `continuous_charFunDensity`, `eq_withDensity_charFunDensity`). The maintainer ruling in this thread names `MeasureTheory.Measure` as the destination for this lemma family and rules out the `EpsilonEridani`-only constraint.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Bochner/CharFun/Inversion.lean",
+   "fix": "Replace `namespace EpsilonEridani` with `namespace MeasureTheory.Measure`. Make `\u03bd` explicit in the line 32 lemma, matching `charFunDensity_eq_re_fourierInv (\u03bc) (x)`. Update the uses in `Collinear/Fourier.lean:41` and `Collinear/TransverseReduction.lean:81,134`, and the module docstring.",
+   "issue": "All four public lemmas extend the upstream `MeasureTheory.Measure.charFunDensity` API but are in `EpsilonEridani`: `charFunDensity_eq_inv_two_pi_mul_re_fourier_charFun_comp_neg` (32), `rnDeriv_ae_eq_ofReal_charFunDensity` (47), `tsupport_charFunDensity` (56), `support_charFunDensity_subset` (63). Making `\u03bd` implicit does not change where they belong; it splits one API across two namespaces and would force a rename on upstreaming.",
+   "line": 32
+  },
+  {
+   "evidence": "This is the same signature shape as the earlier `map_inv_absolutelyContinuous (hac : \u03bd \u226a volume)`, whose move to this namespace the maintainer authorized. The PR relocates and generalizes both lemmas, so the rename belongs here.",
+   "file": "EpsilonEridani/Mathematics/MeasureTheory/Measure/Lebesgue/Reciprocal.lean",
+   "fix": "Rename to `MeasureTheory.Measure.AbsolutelyContinuous.map_inv_eq_withDensity` and `MeasureTheory.Measure.AbsolutelyContinuous.map_inv_eq_withDensity_of_ae_le`. Update the uses at `Reciprocal.lean:128` and `Collinear/Basic.lean:81`.",
+   "issue": "`map_inv_eq_withDensity` (51) and `map_inv_eq_withDensity_of_ae_le` (124) take `hac : \u03bd \u226a volume` as first explicit argument and mention no EpsilonEridani notion, but are in `EpsilonEridani`. `hac.map_inv_eq_withDensity` therefore does not resolve.",
+   "line": 51
+  },
+  {
+   "evidence": "Line 29 of the same file already uses the root name `ContinuousAt.tendsto_lintegral_closedBall_eNorm_sub_div`. The repo's `Haar/InnerProductSpaceExtensions.lean:38` likewise uses `_root_.LinearIsometryEquiv.integrable_comp_prodMap_id_iff` for the analogous isometry lemma.",
+   "file": "EpsilonEridani/Mathematics/MeasureTheory/Covering/DensityTheoremExtensions.lean",
+   "fix": "Rename to `ContinuousAt.isLebesguePoint` and `IsometryEquiv.isLebesguePoint_comp_iff` at the root. Update the uses at `LightFront/Inversion.lean:65` and `Correlator/Transverse.lean:105`, and the docstring at line 27.",
+   "issue": "`isLebesguePoint_of_continuousAt (hg : ContinuousAt g x)` (77) and `isLebesguePoint_comp_isometryEquiv_iff (e : A \u2243\u1d62 B)` (91) have upstream types as first explicit arguments but are in `EpsilonEridani`, so neither `hg.isLebesguePoint` nor `e.isLebesguePoint_comp_iff` resolves.",
+   "line": 77
+  },
+  {
+   "evidence": "`TransverseFrame.changeFrame` is a real declaration, and it does appear in the conclusions of `transverseProfile_eq_comp_changeFrame` (56) and `lightFrontFourier_transverseProfile_eq_comp_changeFrame` (71). Frame independence is already named `_eq_of_frame` at line 173 (`transverseIntegratedDensity_eq_of_frame`) and in `Fragmentation/Gluon.lean:166,277`.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator/Transverse.lean",
+   "fix": "Replace the suffix `_iff_changeFrame` with `_iff_of_frame` in all four names.",
+   "issue": "Four `_iff_changeFrame` names advertise a `changeFrame` term that appears only in the proofs. Each statement just says a property for frame `e'` is equivalent to the same property for `e`. Instances: `integrable_transverseProfile_iff_changeFrame` (64), `integrable_lightFrontFourier_transverseProfile_iff_changeFrame` (78), `continuousAt_lightFrontLongitudinalFourier_transverseProfile_iff_changeFrame` (88), `isLebesguePoint_lightFrontLongitudinalFourier_transverseProfile_iff_changeFrame` (99).",
+   "line": 64
+  }
+ ],
+ "head_sha": "3a0a4a9822f28ed56662a3b8f81e32b1ded45d5b",
+ "merge_base_sha": "844e1ff1c9bfb4ef4197f24bc5032b861a71af22",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 695,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "reactivation",
+ "prompt_sha256": "bc6129dace29ed8fdac34042277bb55b2e6fcf71325002beea24935f92437067",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 7,
+ "rubric": "naming",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270102T110032Z-695-naming-57dd76",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-02T11:00:32Z",
+ "submitted_by": "wdconinc",
+ "summary": "The three previously flagged declarations are gone, but their replacements and the new Lebesgue-point lemmas still sit under `EpsilonEridani` instead of the upstream type's namespace, contrary to the maintainer ruling. Four frame-independence lemmas are also named after `changeFrame`, which is used in their proofs but absent from their statements.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/AGENTS.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Bochner/CharFun/Inversion.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/TransverseFrame.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Correlator/Transverse.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/AGENTS.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/MeasureTheory",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 12,
+   "Read": 3
+  },
+  "total_calls": 16,
+  "trace_truncated": false
+ },
+ "transcript_blob": "a76a52e2e42a133bd7fc57ad83b7ed7b244472f0ed5de1b0352cb70e60ee06ef",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 145115,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 145115,
+  "cache_read_input_tokens": 443858,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10187,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 10187,
+    "cache_read_input_tokens": 138237,
+    "input_tokens": 2,
+    "output_tokens": 2574,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 11355,
+  "output_tokens_details": {
+   "thinking_tokens": 5642
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
