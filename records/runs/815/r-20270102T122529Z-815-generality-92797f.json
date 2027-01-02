@@ -1,0 +1,203 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.0226594,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 50.4,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 107083,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 107083,
+    "cache_read_input_tokens": 181077,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 7615,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 7615,
+      "cache_read_input_tokens": 102777,
+      "input_tokens": 4,
+      "output_tokens": 2105,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6487,
+    "output_tokens_details": {
+     "thinking_tokens": 2774
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6ad4aa9748f7918c14cc5b92cbf59f3117394bac",
+ "cost_usd": 1.022659,
+ "dedupe_key": "eic/EpsilonEridani|815|4f58a90b29127f58e900273ef35c381185f127ec|generality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "d60140195ccd7eaf26b5f448b62115b1c2b9aac9c7d45656956f0ef42832f81c",
+ "diff_prompt_sha256": "41dbc8a3c38004073825b74bd4b9c1b7bf30e6388ae2926dfd7a5ec6dc492a9a",
+ "diff_prompt_truncated": true,
+ "diff_sha256": "d60140195ccd7eaf26b5f448b62115b1c2b9aac9c7d45656956f0ef42832f81c",
+ "duration_s": 50.4,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The proofs of `weightedGram_apply`, `_smul`, `isSymm_weightedGram`, `weightedGram_mul` and `posDef_weightedGram` only carry the cast along; only the `Int.isUnit_iff` step in `det_weightedGram_mul_of_isUnit` uses \u2124. The sibling `Matrix.weightedRowPairingPolynomial` in this PR already takes `A : Matrix \u03b9 \u03ba R` and is applied to `(fundamentalCycleMatrix o hT).map (Int.castRingHom R)`.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/Matrix/WeightedGram.lean",
+   "fix": "Define `weightedGram (C : Matrix \u03b9 \u03ba R) (x : \u03ba \u2192 R) : Matrix \u03b9 \u03b9 R := C * diagonal x * C\u1d40` and pass `(fundamentalCycleMatrix o hT).map (Int.castRingHom R)` at the cycle-matrix uses. State `map_weightedGram` as `(C.weightedGram x).map f = (C.map f).weightedGram (f \u2218 x)`. Prove `det (weightedGram (U * C) x) = U.det ^ 2 * det (weightedGram C x)` and derive the integral unimodular case from it.",
+   "issue": "`Matrix.weightedGram` sits in the general `Matrix` namespace but only accepts `C : Matrix \u03b9 \u03ba \u2124`, with the cast to `R` built into the definition. It therefore cannot be used for an `R`-valued coefficient matrix.",
+   "line": 34
+  },
+  {
+   "evidence": "`hU` is used only in `hscaledU` (line 85), which proves only the last conjunct. Existence comes from `existsUnique_simplex_weights hx h.ne_zero`, and the uniqueness branch discards the `U` component.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Landau/Simplex.lean",
+   "fix": "Drop `hU` and the final `U \u2260 0` conjunct: `(h : IsParametricLandauSolution Q m a p x) (hx : 0 \u2264 x \u2218 Subtype.val) : \u2203! y, (\u2203 t, 0 < t \u2227 y = t \u2022 (x \u2218 Subtype.val)) \u2227 y \u2208 TauCeti.simplex E(G) \u2227 IsParametricLandauSolution Q m a p (Function.extend Subtype.val y 0)`. Obtain the first-type statement separately from `eval_symanzikU_smul_eq_zero_iff` and `eval_symanzikU_congr`.",
+   "issue": "`IsParametricLandauSolution.existsUnique_simplex_rescaling` assumes `hU : eval x (symanzikU \u211d G) \u2260 0`, but neither the unique rescaling nor preservation of the parametric equations needs it. This excludes second-type solutions, which roadmap \u00a71.3 also locates in the closed simplex.",
+   "line": 72
+  },
+  {
+   "evidence": "The only use of `hy` is `(TauCeti.mem_simplex_iff.mp hy).1`, the nonnegativity component. A grep finds no other use of the theorem in `EpsilonEridani`.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Landau/Simplex.lean",
+   "fix": "Replace `hy` by `0 \u2264 y` and drop `_of_mem_simplex` from the name, or delete the theorem, since it is `(isParametricLandauSolution_smul_iff ht.ne').trans (...)`.",
+   "issue": "`isParametricLandauSolution_smul_iff_existsUnique_isPhysicalLandauSolution_of_mem_simplex` assumes `y \u2208 TauCeti.simplex E(G)`, but the normalization `\u2211 y = 1` is never used. It is a needless special case of the physical equivalence composed with rescaling.",
+   "line": 38
+  },
+  {
+   "evidence": "The proof instantiates `isParametricLandauSolution_iff_existsUnique_isLandauSolution` at the extensions, rewrites them away with `Function.extend_comp`, and then uses only `hy : 0 \u2264 y`. The zero extension plays no other role.",
+   "file": "EpsilonEridani/QFT/PerturbationTheory/Infrared/Landau/Equivalence.lean",
+   "fix": "State it for `m x : \u03b2 \u2192 \u211d` with `(hx : 0 \u2264 x \u2218 (Subtype.val : E(G) \u2192 \u03b2)) (hU : eval x (symanzikU \u211d G) \u2260 0)`, concluding `IsParametricLandauSolution Q m a p x \u2194 \u2203! q, IsPhysicalLandauSolution o Q (m \u2218 Subtype.val) a p (x \u2218 Subtype.val) q`. The zero-extended form then follows by `Function.extend_comp`.",
+   "issue": "`isParametricLandauSolution_iff_existsUnique_isPhysicalLandauSolution` is stated only for masses and weights of the form `Function.extend Subtype.val _ 0`. The main equivalence just above it takes arbitrary `m x : \u03b2 \u2192 \u211d`, so the physical version does not apply directly to the same data.",
+   "line": 137
+  }
+ ],
+ "head_sha": "4f58a90b29127f58e900273ef35c381185f127ec",
+ "merge_base_sha": "6ad4aa9748f7918c14cc5b92cbf59f3117394bac",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 815,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "9e7dd8d1f366e50619fec8a1e69530cae6a232dd05450d498dbded310a37e9c3",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270102T122529Z-815-generality-92797f",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-02T12:25:29Z",
+ "submitted_by": "wdconinc",
+ "summary": "`Matrix.weightedGram` is restricted to integer matrices although almost nothing in its API uses integrality. Several Landau corollaries carry hypotheses stronger than their proofs use, or are stated only for zero-extended data.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Infrared/Landau/Simplex.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/Matrix/CompletingSquare.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/InfraredStructure/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/LinearAlgebra/Matrix/WeightedGram.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/PerturbationTheory/Infrared/Landau/Equivalence.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/InfraredStructure/README.md",
+   "tool": "Read"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 6,
+   "Read": 4
+  },
+  "total_calls": 10,
+  "trace_truncated": false
+ },
+ "transcript_blob": "d07aa40d28b406f01da50669808b9393f41ad6569c7c2468211d2d6f212b4b53",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 107083,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 107083,
+  "cache_read_input_tokens": 181077,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 7615,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 7615,
+    "cache_read_input_tokens": 102777,
+    "input_tokens": 4,
+    "output_tokens": 2105,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6487,
+  "output_tokens_details": {
+   "thinking_tokens": 2774
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
