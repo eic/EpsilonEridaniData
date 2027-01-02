@@ -1,0 +1,224 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.8842442,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 53.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 89042,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 89042,
+    "cache_read_input_tokens": 156041,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 11385,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 11385,
+      "cache_read_input_tokens": 80966,
+      "input_tokens": 2,
+      "output_tokens": 2395,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7033,
+    "output_tokens_details": {
+     "thinking_tokens": 2225
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6efdabdbca2fbc2aee35d0feefea3b874a3900fb",
+ "cost_usd": 0.884244,
+ "dedupe_key": "eic/EpsilonEridani|830|7db14c94e18bb698e6f78156f70e22dfe88f6286|reuse|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "7bf45242a491b95a77cb764f81e653ae05226cb236e99a28aeda9c4e380fbb85",
+ "diff_sha256": "7bf45242a491b95a77cb764f81e653ae05226cb236e99a28aeda9c4e380fbb85",
+ "duration_s": 53.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "`upstream/mathlib/Mathlib/LinearAlgebra/SModEq/Basic.lean`: `def SModEq` (34), `sub_mem : x \u2261 y [SMOD U] \u2194 x - y \u2208 U` (47), `bot` (54), `refl` (67), `symm` (74), `trans` (80), `add` (89), `neg` (139). The range is closed under negation (`X \u21a6 -X`), so the sign of the difference does not matter.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/FieldRedefinition.lean",
+   "fix": "Define the range as a named `Submodule \u2124 A` (the range of the additive map viewed as a \u2124-linear map) and state the relation as `P \u2261 Q [SMOD fieldRedefinitionSubmodule L]`. Delete the generic lemmas and use `SModEq.refl`/`symm`/`trans`/`add`/`neg`, with `SModEq.rfl.add h` and `h.add SModEq.rfl` for a common summand, `SModEq.sub_mem` for the cancellation iffs, and `SModEq.bot` once the submodule is shown to be `\u22a5` at `L = 0`. Keep the membership characterization and the lemmas specific to this range: `isSelfAdjoint_iff`, `map_eq`, `smul_coeff_eq`, star-hom `map`, star-fixed `smul`, and the dual-number and quadratic results.",
+   "issue": "`FieldRedefinitionEquivalent L P Q` says that `Q - P` lies in the range of the additive map `X \u21a6 star X * L + L * X`, which is Mathlib's `SModEq` for that range. `zero_leading_iff`, `refl`, `symm`, `trans`, `add`, `add_left`, `add_right`, `neg`, `add_left_iff`, `add_right_iff` and `neg_iff` rebuild generic congruence API by hand, mostly with explicit witnesses and `abel`.",
+   "line": 52
+  },
+  {
+   "evidence": "`upstream/mathlib/Mathlib/Data/Matrix/Basic.lean:213`: `def scalar (n : Type u) [DecidableEq n] [Fintype n] : \u03b1 \u2192+* Matrix n n \u03b1`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/Bilinear.lean",
+   "fix": "Delete `hpow` and replace `rw [hpow]` with `rw [\u2190 map_pow]`, i.e. `map_pow (Matrix.scalar (Fin 2)) (\u2211 j, D j ^ 2) 2` used right to left.",
+   "issue": "In `operator_kinetic_sq`, the `have hpow` block proves that `Matrix.scalar` commutes with squaring by detouring through `Matrix.scalarAlgHom` and `scalarAlgHom_apply`. `Matrix.scalar` is already a ring homomorphism, so this is just `map_pow`.",
+   "line": 198
+  },
+  {
+   "evidence": "`upstream/mathlib/Mathlib/Algebra/Star/SelfAdjoint.lean:187`: `theorem star_add_self (x : R) : IsSelfAdjoint (star x + x)`, whose proof is the same `simp only` with `add_comm, star_add, star_star`.",
+   "file": "EpsilonEridani/QFT/Quarkonium/NRQCD/FieldRedefinition.lean",
+   "fix": "Use `have h\u0394 : IsSelfAdjoint (star X * L + L * X) := by simpa only [star_mul, hL.star_eq] using IsSelfAdjoint.star_add_self (L * X)`.",
+   "issue": "In `isSelfAdjoint_iff`, `h\u0394` re-proves that `star Y + Y` is self-adjoint for `Y = L * X` by unfolding `IsSelfAdjoint` and using `star_add`, `star_star` and `add_comm`.",
+   "line": 145
+  }
+ ],
+ "head_sha": "7db14c94e18bb698e6f78156f70e22dfe88f6286",
+ "merge_base_sha": "6efdabdbca2fbc2aee35d0feefea3b874a3900fb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 830,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "cf4fdb4b7410981bb7a3fecc9b0be4efe4d8818b3781e79b346487e2d4e2d133",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "reuse",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270102T083104Z-830-reuse-e2884d",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-02T08:31:04Z",
+ "submitted_by": "wdconinc",
+ "summary": "`FieldRedefinitionEquivalent` is congruence modulo an additive subgroup, so its definition and roughly ten of its lemmas re-derive Mathlib's `SModEq` API. Two proof steps also re-derive named Mathlib lemmas.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Quarkonium/NRQCD/Bilinear.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/TrivSqZeroExt",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Algebra/DualNumber",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/LinearAlgebra/SModEq/Basic.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/Star/SelfAdjoint.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/HigherTwist",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 14,
+   "Read": 1
+  },
+  "total_calls": 16,
+  "trace_truncated": false
+ },
+ "transcript_blob": "b749ab44497afc2f8b0eaf0020288b3095825030ed0e793f6d0f92134760636f",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 89042,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 89042,
+  "cache_read_input_tokens": 156041,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11385,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 11385,
+    "cache_read_input_tokens": 80966,
+    "input_tokens": 2,
+    "output_tokens": 2395,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7033,
+  "output_tokens_details": {
+   "thinking_tokens": 2225
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
