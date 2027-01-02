@@ -1,0 +1,263 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.4573844,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 61.6,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 150704,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 150704,
+    "cache_read_input_tokens": 439222,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 12,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2775,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2775,
+      "cache_read_input_tokens": 151238,
+      "input_tokens": 2,
+      "output_tokens": 2044,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 8193,
+    "output_tokens_details": {
+     "thinking_tokens": 3441
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "8585d948cd9d62cf2e9242fc4674235bb313487b",
+ "cost_usd": 1.457384,
+ "dedupe_key": "eic/EpsilonEridani|695|6f8d09e4d33a9f73d3d44c735f944f30fe966290|documentation|claude-opus-5-6|30e3cfe49d22c07d|production|2",
+ "diff_blob": "96b25075d4421c70022d2a6a155e0767636dba59784ae175842f60fc49b666f0",
+ "diff_prompt_sha256": "c209a837219e5786ca869ed7c57a569e8d8a9f77775540bcd24d0a755ff3bee0",
+ "diff_prompt_truncated": true,
+ "diff_sha256": "96b25075d4421c70022d2a6a155e0767636dba59784ae175842f60fc49b666f0",
+ "duration_s": 61.6,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "GTMD/Correlator/Basic.lean:8 imports LightFront.Basic and applies `lightFrontFourier` at line 385. A glob of Parton/GTMD shows no Fourier module.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Fourier/LightFront/Basic.lean",
+   "fix": "State the mathematics: `lightFrontFourier` is the transform with phase exp(i(k\u207az\u207b - k_T\u00b7z_T)) on \u211d \u00d7 D, used by the GTMD and fragmentation correlators. `lightFrontLongitudinalFourier` transforms only z\u207b. Move the credit to the copyright/Authors header and drop the history.",
+   "issue": "The module docstring says the transform \"generalizes `EpsilonEridani.Particles.Parton.GTMD.Correlator.Basic`\", which is a module that now imports and uses this transform. It also narrates refactoring history (\"adapt the former GTMD Fourier module by witeg4 and wdconinc\"), pointing to a module that is no longer in the tree.",
+   "line": 20
+  },
+  {
+   "evidence": "`lightFrontFourier_eq_fourier` states `lightFrontFourier kPlus kT \u03c6 = \ud835\udcd5 (lightFrontLongitudinalFourier kPlus \u03c6) ((2\u03c0)\u207b\u00b9 \u2022 kT)`. Basic.lean:167 uses \"longitudinal slice\" for the untransformed function.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Fourier/LightFront/Inversion.lean",
+   "fix": "Replace \"the longitudinal slice\" with \"the longitudinal Fourier transform `lightFrontLongitudinalFourier`\".",
+   "issue": "The module docstring says the light-front transform is \"the transverse transform of the longitudinal slice\". It is the transverse transform of the longitudinal Fourier transform. In the companion file, \"longitudinal slice\" means the untransformed function s \u21a6 \u03c6(s, b).",
+   "line": 17
+  },
+  {
+   "evidence": "The theorem's conclusion is `(\u222b kT, lightFrontFourier kPlus kT \u03c6) = (2 * Real.pi) ^ Module.finrank \u211d D \u2022 lightFrontLongitudinalFourier kPlus \u03c6 0`, which the docstring does not mention.",
+   "file": "EpsilonEridani/Mathematics/Analysis/Fourier/LightFront/Inversion.lean",
+   "fix": "State the result: if the profile and its transverse Fourier slice are integrable and the longitudinal transform is continuous at zero, the integral over k_T equals (2\u03c0)^finrank \u211d D times the longitudinal transform at zero transverse separation.",
+   "issue": "The docstring of `integral_lightFrontFourier_of_continuousAt` describes the proof step (continuity \"supplies the Lebesgue-point hypothesis for transverse inversion\") and never states the conclusion. It reads as a duplicate of the preceding lemma `isLebesguePoint_lightFrontLongitudinalFourier_of_continuousAt`, which is the one that proves that fact.",
+   "line": 70
+  },
+  {
+   "evidence": "Docstring: \"The real part of the totalized transverse momentum integral at `1/z` times `z/(2\u03c0)\u00b3`.\" The module docstring mentions only the bilocal profile and changes of frame, yet lines 131-179 define this density and prove its API.",
+   "file": "EpsilonEridani/Particles/Fragmentation/Correlator/Transverse.lean",
+   "fix": "Say in the docstring that this is the bare k_T-integrated quark density, with quark weight z, longitudinal factor 1/(2\u03c0) and transverse measure d\u00b2k_T/(2\u03c0)\u00b2, and that it is zero when the integral diverges. Add the definition to the module docstring, point to `Collinear.TransverseReduction`, and cite arXiv:1607.02521 for the normalization.",
+   "issue": "`transverseIntegratedDensity` is the PR's central object, but its docstring only transcribes the formula. It does not say that this is the bare transverse-momentum-integrated quark fragmentation density, or where the factors z and (2\u03c0)\u207b\u00b3 come from. The module docstring (lines 15-20) omits the definition entirely and gives no reference for the normalization.",
+   "line": 131
+  },
+  {
+   "evidence": "The only `def lightFrontFourier` is in LightFront/Basic.lean. This file imports that module at line 8 and has no such definition.",
+   "file": "EpsilonEridani/Particles/Parton/GTMD/Correlator/Basic.lean",
+   "fix": "Remove the bullet from \"Main definitions\". In the prose, say that the correlator uses `EpsilonEridani.lightFrontFourier` from `EpsilonEridani.Mathematics.Analysis.Fourier.LightFront.Basic`.",
+   "issue": "The \"Main definitions\" list still includes `lightFrontFourier`, which this file does not define. It is defined in `Mathematics/Analysis/Fourier/LightFront/Basic.lean`, so the entry sends readers to the wrong file.",
+   "line": 56
+  }
+ ],
+ "head_sha": "6f8d09e4d33a9f73d3d44c735f944f30fe966290",
+ "merge_base_sha": "8585d948cd9d62cf2e9242fc4674235bb313487b",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 695,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "88d64b924d3177f5d4cdc63b1395eb7a3f619b525d5746b67fb68588c99a539a",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 2,
+ "rubric": "documentation",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270102T045901Z-695-documentation-910295",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-02T04:59:01Z",
+ "submitted_by": "wdconinc",
+ "summary": "Most new declarations are documented accurately, but the light-front module docstrings contain inaccurate and history-based text, and one theorem docstring states its proof step instead of its conclusion. The central definition `transverseIntegratedDensity` is never explained and is missing from its module docstring.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Correlator/Transverse.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Relativity/TransverseFrame.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Correlator/Kinematics.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Correlator/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/PositiveDefinite.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/MeasureTheory/WithDensity.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/Analysis/Bochner/CharFun/Inversion.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Fragmentation/Collinear/Basic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/GTMD/Correlator/Gluon/Reduction.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Analysis/Fourier/LightFront",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 3,
+   "Grep": 10,
+   "Read": 8
+  },
+  "total_calls": 21,
+  "trace_truncated": false
+ },
+ "transcript_blob": "1311d9f28c418dd339a8dc4832d38223966fe3f27f193d3f1592fb6ea5d3fe31",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 150704,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 150704,
+  "cache_read_input_tokens": 439222,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 12,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2775,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 2775,
+    "cache_read_input_tokens": 151238,
+    "input_tokens": 2,
+    "output_tokens": 2044,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 8193,
+  "output_tokens_details": {
+   "thinking_tokens": 3441
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
