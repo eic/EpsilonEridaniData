@@ -1,0 +1,226 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 1.245092,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 60.0,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 129265,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 129265,
+    "cache_read_input_tokens": 305060,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 11755,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 11755,
+      "cache_read_input_tokens": 120819,
+      "input_tokens": 2,
+      "output_tokens": 2194,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7496,
+    "output_tokens_details": {
+     "thinking_tokens": 2988
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "63cdc8a99570c1e0175d14033fcd78b46fa8a12b",
+ "cost_usd": 1.245092,
+ "dedupe_key": "eic/EpsilonEridani|818|cddb8441d0eaa38c2b6ad059345ecf5058659d23|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "a0cc590213ee585d54c8eec3699e9d064ef44931d411903a46e9b5c21da386f9",
+ "diff_prompt_sha256": "c76068e4fec277a3a065d48d89e4ca4104261b0e48870ce1f9cec0ad4a79587a",
+ "diff_prompt_truncated": true,
+ "diff_sha256": "a0cc590213ee585d54c8eec3699e9d064ef44931d411903a46e9b5c21da386f9",
+ "duration_s": 60.0,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The statement uses only `LinearMap.BilinForm` (`Bilin` is an abbrev for it, DIS/Kinematics/Basic.lean:36), `restrict` and `\u2192b\u1d62`. Grepping `\u2192b\u1d62` in Mathlib's and TauCeti's `LinearAlgebra` finds no inclusion isometry for `BilinForm.restrict`; TauCeti has only the lattice-specific `IntegralLattice.restrictIsometry`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Transport.lean",
+   "fix": "Move the isometry and its `@[simp]` apply lemma to a public bilinear-form extensions module, stated for a general `LinearMap.BilinForm R M` (e.g. `LinearMap.BilinForm.restrictIsometry`). Then make `(F.restrict S hn).map (restrictIsometry g S) = F` a public lemma.",
+   "issue": "`private def inclusion (g) (S) : g.restrict S \u2192b\u1d62 g` and its lemma `inclusion_apply` (line 183) are general bilinear-form infrastructure: nothing in them mentions frames. Hiding them also keeps `map_inclusion_restrict` (line 200), the characterising relation between `Frame.restrict` and `Frame.map`, private.",
+   "line": 179
+  },
+  {
+   "evidence": "Grepping `spatialPart ''`, `span_spatialPart`, `spatialPart_le_range` and `cParameter_mem` finds only the span-form statements and their proofs, with no bridge or combined bound. `isInfraredSafe_cParameter` converts the sign hypothesis inline at Basic.lean:372. Roadmap \u00a73.2 asks for `C \u2208 [0,1]`.",
+   "file": "EpsilonEridani/QFT/Jets/EventShape/CParameter/Basic.lean",
+   "fix": "Add public bridge lemmas: the span of the event's spatial parts lies in `range F.spatialPart`, and symmetry and sign on the range pass to that span. Then state `cParameter_mem_Icc : F.cParameter s \u2208 Set.Icc 0 1` under the hypotheses of `cParameter_le_one`.",
+   "issue": "`cParameter_nonneg` and `cParameter_eq_zero_iff` (line 325) require symmetry and sign on `span (F.spatialPart '' {p | p \u2208 s})`, while `cParameter_le_one`, `isInfraredSafe_cParameter` and the rest of the Frame API take them on `range F.spatialPart`. No lemma connects the two forms, so a consumer with the standard frame-wide hypotheses cannot apply the lower bound or the endpoint directly, and the roadmap's `C \u2208 [0,1]` is not available from one set of hypotheses. `cParameter_eq_zero_iff_finrank_span_spatialPart_le_one` (Tensor.lean:220) has the same problem.",
+   "line": 294
+  },
+  {
+   "evidence": "The only lemmas concluding `IsSpatialCoordinates` are `isSpatialCoordinates_iff`, the two existence theorems in Coordinates.lean (lines 131 and 146) and the witness `isSpatialCoordinates_restFrameFour`.",
+   "file": "EpsilonEridani/QFT/Jets/Frame/Coordinates.lean",
+   "fix": "Add `IsSpatialCoordinates.mulVecLin_comp`: if `Q\u1d40 * Q = 1` and `F.IsSpatialCoordinates x`, then `F.IsSpatialCoordinates (Q.mulVecLin \u2218\u2097 x)`.",
+   "issue": "`IsSpatialCoordinates` models a choice of axes but has no lemma for changing axes. `linearizedMomentumTensor_eq_mul_mul_transpose` (MomentumTensor.lean:148) transforms the tensor under `y = Q x`, but a user with orthogonal `Q` must unfold the predicate to show that `y` is again a system of spatial coordinates before using any `IsSpatialCoordinates` result on it.",
+   "line": 69
+  }
+ ],
+ "head_sha": "cddb8441d0eaa38c2b6ad059345ecf5058659d23",
+ "merge_base_sha": "63cdc8a99570c1e0175d14033fcd78b46fa8a12b",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 818,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "4248b0720eadd40978e34f16482604e269d1fe80f1e95ce38a733936023e6058",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270102T043457Z-818-api-design-ae18c5",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-02T04:34:57Z",
+ "submitted_by": "wdconinc",
+ "summary": "No compatibility surface remains, but a general bilinear-form isometry is hidden as `private` and the lower and upper bounds on `C` take incompatible hypotheses with no bridge. `IsSpatialCoordinates` also has no lemma for changing axes.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Transport.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/JetsAndEventShapes/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Witness.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets/Frame/Transport.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/TauCeti/TauCeti/LinearAlgebra",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": ".",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Jets",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 12,
+   "Read": 3
+  },
+  "total_calls": 16,
+  "trace_truncated": false
+ },
+ "transcript_blob": "7cf2f3236d70328ef25056e2bd199e0bbf775d0fd40f5c73f4519cad032c850a",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 129265,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 129265,
+  "cache_read_input_tokens": 305060,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 11755,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 11755,
+    "cache_read_input_tokens": 120819,
+    "input_tokens": 2,
+    "output_tokens": 2194,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7496,
+  "output_tokens_details": {
+   "thinking_tokens": 2988
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
