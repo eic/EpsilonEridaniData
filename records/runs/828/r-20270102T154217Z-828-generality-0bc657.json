@@ -1,0 +1,206 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.6963578,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 62.3,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 68554,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 68554,
+    "cache_read_input_tokens": 83529,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 18071,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 18071,
+      "cache_read_input_tokens": 53792,
+      "input_tokens": 4,
+      "output_tokens": 4448,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 6559,
+    "output_tokens_details": {
+     "thinking_tokens": 2777
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "6efdabdbca2fbc2aee35d0feefea3b874a3900fb",
+ "cost_usd": 0.696358,
+ "dedupe_key": "eic/EpsilonEridani|828|7ddb73aafd197be1e1a2998b516ef058720d81fe|generality|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "f6fd17f3d552c7f097af7ccc4ed9dd2cce777effda3db06cd17a26d6a1b09c1b",
+ "diff_sha256": "f6fd17f3d552c7f097af7ccc4ed9dd2cce777effda3db06cd17a26d6a1b09c1b",
+ "duration_s": 62.3,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "The proof starts with `rw [hBorn.2]`, and `hBorn.1` never appears. The remaining steps use only `h\u03be`, `hZ` and the support of `D`.",
+   "file": "EpsilonEridani/QFT/Factorization/DIS/Diffractive/StructureFunction.lean",
+   "fix": "Drop the a.e. conjunct and `targetState`, leaving `hBorn : F2D4 g K e w mY MYmax = loCoefficientStructureFunction \u2026`. If the matching is meant to be the condition for factorization, make it do work: take `hMatch : Matching \u2026` and `hFact : Matching \u2026 \u2192 F2D4 \u2026 = loCoefficientStructureFunction \u2026` as separate hypotheses.",
+   "issue": "The first conjunct of `hBorn` (the \u03bd-a.e. matching of `mY \u2264 MYmax` with `T.states`, the tag mass and `(\u03be, t)`) is an unused assumption, and `targetState` occurs only inside it. Packing it into a conjunction with the Born equality hides this from the unused-variable linter and suggests that the matching supports the result.",
+   "line": 93
+  },
+  {
+   "evidence": "`h\u03be` appears in the proof only in `simp only [\u2190 h\u03be, \u2026]`, which rewrites the slice argument of the premise. The support step is then run at `\u03be := lightConeFractionLost K.p n K.pPrime` for arbitrary `\u03b2`.",
+   "file": "EpsilonEridani/QFT/Factorization/DIS/Diffractive/StructureFunction.lean",
+   "fix": "State `hBorn`, `hZ` and the conclusion at one common slice and remove `h\u03be` and the `h\u03be \u25b8 hZ` transport. A user who has the light-cone/invariant equality can rewrite the slice before applying the theorem.",
+   "issue": "`h\u03be : lightConeFractionLost K.p n K.pPrime = xi g K` is needed only because the premise uses the slice at `xi g K` while `hZ` and the conclusion use the slice at `lightConeFractionLost \u2026`. The Born evaluation holds at any fixed `(\u03be, t)`, so this exact-equality idealization is stronger than the statement requires.",
+   "line": 89
+  },
+  {
+   "evidence": "`loCoefficientStructureFunction_bornF2Coefficient_slice` in `Diffractive/Born.lean` already gives the explicit sum for every bundled `D`, so the general proof is `hBorn.trans` of that lemma. `slice_ofFinalStates` and `val_ofFinalStates` in `Correlator.lean` give the specialization.",
+   "file": "EpsilonEridani/QFT/Factorization/DIS/Diffractive/StructureFunction.lean",
+   "fix": "Make the bundled theorem the main result, concluding `F2D4 g K e w mY MYmax = beta g K * \u2211 i, charge i ^ 2 * (D.val (.quark i) (beta g K) \u03bc2 (xi g K) (tMom g K) + D.val (.antiquark i) (beta g K) \u03bc2 (xi g K) (tMom g K))`. Obtain the final-state version by applying it to `ofFinalStates D Z hZ`, or keep the single-slice variant only if the weaker one-slice `hZ` is actually needed.",
+   "issue": "The theorem for an arbitrary `DiffractivePartonDistributions` stops at `f2LO`. The roadmap formula `\u03b2 \u03a3 e_i\u00b2 (D_i + D\u0304_i)` for `F2D4` is stated only for the special case of a scheme-transformed `DiffractiveDensityVersion`, with `n`, `T`, `A` and `Z` as extra parameters.",
+   "line": 55
+  },
+  {
+   "evidence": "Both proofs contain a `have hval \u2026 : D.slice \u03be t _ \u03b2 \u03bc2 = 0` proved by `rw [DiffractivePartonDistributions.slice_apply]; exact D.support \u2026`, followed by `sum_mul_quarkAddAntiquark_eq_zero (s := Finset.univ) (fun i _ => \u27e8hval (.quark i), hval (.antiquark i)\u27e9) (fun i => charge i ^ 2)`.",
+   "file": "EpsilonEridani/QFT/Factorization/DIS/Diffractive/Born.lean",
+   "fix": "Prove once, for any `c : Flavor \u2192 \u211d`, `(\u03b2, \u03be, t) \u2209 diffractiveRegion \u2192 \u2211 i, c i * quarkAddAntiquark (D.slice \u03be t) i \u03b2 \u03bc2 = 0`, and derive both theorems from it.",
+   "issue": "The same support argument is proved twice, in `f2LO_slice_eq_zero_of_notMem_diffractiveRegion` and inside `loCoefficientStructureFunction_bornF2Coefficient_slice_eq_f2LO`. Each rebuilds `hval` and applies `sum_mul_quarkAddAntiquark_eq_zero` with the weight `charge i ^ 2`, although the vanishing holds for any weight.",
+   "line": 38
+  }
+ ],
+ "head_sha": "7ddb73aafd197be1e1a2998b516ef058720d81fe",
+ "merge_base_sha": "6efdabdbca2fbc2aee35d0feefea3b874a3900fb",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 828,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "2cf49cb657192ff19c9d315d7f1f21cb90734ba03a1ba63fb2f2fbf9875a0a7d",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "generality",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270102T154217Z-828-generality-0bc657",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-02T15:42:17Z",
+ "submitted_by": "wdconinc",
+ "summary": "The main observable theorem carries a matching premise, a state map and a momentum-loss equality that its conclusion does not need, while the version for arbitrary bundled distributions stops short of the explicit charge-weighted sum. The slice-support argument is also proved twice instead of once in general form.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/Diffractive/Correlator.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "tool": "Glob"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Diffraction/README.md",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Diffractive/HadronicTensor.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Diffraction/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/Diffraction/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/PDF/ChargeConjugation.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/QFT/Scattering/DIS/Inclusive/Elastic.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Mathematics/Algebra/Order/GroupWithZero/Indicator.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Glob": 1,
+   "Grep": 4,
+   "Read": 6
+  },
+  "total_calls": 11,
+  "trace_truncated": false
+ },
+ "transcript_blob": "c745922892872dfcef1203405e4c83023200186f6332700f9d660e9c4540f9e5",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 68554,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 68554,
+  "cache_read_input_tokens": 83529,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 10,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 18071,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 18071,
+    "cache_read_input_tokens": 53792,
+    "input_tokens": 4,
+    "output_tokens": 4448,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 6559,
+  "output_tokens_details": {
+   "thinking_tokens": 2777
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
