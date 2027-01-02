@@ -1,0 +1,194 @@
+{
+ "arm": "production",
+ "attempts": [
+  {
+   "cost_usd": 0.5846648,
+   "model": "claude-opus-5-6",
+   "returncode": 0,
+   "secs": 58.1,
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 53877,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 53877,
+    "cache_read_input_tokens": 67084,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 15289,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 15289,
+      "cache_read_input_tokens": 41897,
+      "input_tokens": 4,
+      "output_tokens": 2086,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 7010,
+    "output_tokens_details": {
+     "thinking_tokens": 3704
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ],
+ "auth": "subscription",
+ "base_ref_oid": "ca2adf7487e38107d856bc09e7f0a19686065b7a",
+ "cost_usd": 0.584665,
+ "dedupe_key": "eic/EpsilonEridani|721|0940d63e93cfa4cb76df5229be6ad08afbb650e6|api-design|claude-opus-5-6|30e3cfe49d22c07d|production|1",
+ "diff_blob": "64e0b7942fcd353701d4d4e5321b77c8d759efc286273f4349a84d8296e90bf3",
+ "diff_sha256": "64e0b7942fcd353701d4d4e5321b77c8d759efc286273f4349a84d8296e90bf3",
+ "duration_s": 58.1,
+ "effort": "high",
+ "fidelity": "exact",
+ "findings": [
+  {
+   "evidence": "AlgebraMapConj.lean marks the trace lemma `@[simp\u2193]` with the comment \"Reduce the trace before simp distributes the automorphism over a matrix product\". Mathlib's `map_mul` is `simp mid` with `to_additive` (Mathlib/Algebra/Group/Hom/Defs.lean:334). The two invariance lemmas have no such protection.",
+   "file": "EpsilonEridani/Particles/Parton/HigherTwist/ThreeGluon/Trilocal.lean",
+   "fix": "Tag both lemmas `@[simp\u2193]`, as already done for `trace_conjAlgAutOfAlgebraMap`. Check with an example where a field is `X * X'` or `X + X'` and `c` is a variable.",
+   "issue": "`ColorChannel.contract_conjAlgAutOfAlgebraMap` is plain `@[simp]`, so simp visits the arguments first and `map_mul`/`map_add` distribute the automorphism over composite fields. The left-hand side then no longer matches, and for a variable `c` the goal is stuck. `trilocal_gaugeLink_smul` (line 190) has the same problem when `F\u2081 p` is a product or sum, as in a non-abelian field strength.",
+   "line": 114
+  },
+  {
+   "evidence": "The file's only `contract` lemmas are the two trace expansions, `contract_map_smul`, the two `_eq_trace_add/sub` forms and conjugation invariance. The PR description says the next step needs \"the insertion-permutation and discrete-symmetry laws\", and roadmap \u00a71.3 covers the discrete-symmetry reduction of the basis.",
+   "file": "EpsilonEridani/Particles/Parton/HigherTwist/ThreeGluon/Trilocal.lean",
+   "fix": "Add `symmetric.contract X\u1d40 Y\u1d40 Z\u1d40 = symmetric.contract X Y Z` and `antisymmetric.contract X\u1d40 Y\u1d40 Z\u1d40 = -antisymmetric.contract X Y Z` for general `A`, both `@[simp]`. Over `\u2102`, add the swap of the last two arguments with sign \u00b11 and the cyclic law `c.contract X Y Z = c.contract Y Z X`.",
+   "issue": "`ColorChannel.contract` has no lemmas for the symmetries that characterize its two channels. Transposing all three factors gives +1 in the symmetric channel and -1 in the antisymmetric one. For complex colour matrices, exchanging two factors gives the same signs, which is the total (anti)symmetry of `d\u1d43\u1d47\u1d9c` and `i f\u1d43\u1d47\u1d9c`. Consumers must expand the traces to recover them.",
+   "line": 65
+  },
+  {
+   "evidence": "`Units.inv_eq_val_inv : a.inv = \u2191a\u207b\u00b9` is `@[simp]` (Mathlib/Algebra/Group/Units/Defs.lean:198-199). `transpose_conjAlgAutOfAlgebraMap` in the same file already needs `hVal` and `hInv`, each starting with `rw [Units.inv_eq_val_inv, ...]`, to work around it.",
+   "file": "EpsilonEridani/Mathematics/LinearAlgebra/Matrix/AlgebraMapConj.lean",
+   "fix": "State the right-hand side as `(U : Matrix \u03b9 \u03b9 R).map (algebraMap R A) * X * (\u2191U\u207b\u00b9 : Matrix \u03b9 \u03b9 R).map (algebraMap R A)`, and drop the `inv_eq_val_inv` conversions downstream.",
+   "issue": "`conjAlgAutOfAlgebraMap_apply`, the only evaluation lemma for a definition with a hidden body, states its right-hand side with the raw field `U.inv`. The simp-normal form is `\u2191U\u207b\u00b9`, so after `rw` the result does not match lemmas stated with `\u2191U\u207b\u00b9`, such as `Matrix.trace_units_conj` and `GeneralLinearGroup.coe_inverseTranspose`.",
+   "line": 66
+  }
+ ],
+ "head_sha": "0940d63e93cfa4cb76df5229be6ad08afbb650e6",
+ "merge_base_sha": "ca2adf7487e38107d856bc09e7f0a19686065b7a",
+ "mode": "commit",
+ "model": "claude-opus-5-6",
+ "pr": 721,
+ "prices_sha": "b1a398f255b3",
+ "prompt_policy": "fresh",
+ "prompt_sha256": "8532e4e12e287f1d13165d3ff124d35f55a29a37c35be9a7ddc01652864014ba",
+ "provider": "claude",
+ "repo": "eic/EpsilonEridani",
+ "round": 1,
+ "rubric": "api-design",
+ "rubrics_repo": "eic/EpsilonEridaniReview",
+ "rubrics_sha": "2d6a2cea8956ad6fba92077fcbf7d14f9e25f103",
+ "rubrics_version": "30e3cfe49d22c07d",
+ "run_id": "r-20270102T044531Z-721-api-design-12b3e1",
+ "schema": "epsiloneridani.run/v1",
+ "source": "live",
+ "started_at": "2027-01-02T04:45:31Z",
+ "submitted_by": "wdconinc",
+ "summary": "Bodies are hidden and there is no compatibility surface, but the colour-channel API lacks its defining transpose and permutation laws. The invariance simp lemmas also fail on composite fields, and the conjugation evaluation lemma is stated in a non-simp-normal form.",
+ "tool_trace": [
+  {
+   "ok": true,
+   "target": "code",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/TMD/LinkPath.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "roadmap/EpsilonEridaniRoadmaps/MultiPartonCorrelations/README.md",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton/HigherTwist/ThreeGluon/Classification.lean",
+   "tool": "Read"
+  },
+  {
+   "ok": true,
+   "target": "upstream/mathlib/Mathlib/Algebra/Group/Hom/Defs.lean",
+   "tool": "Grep"
+  },
+  {
+   "ok": true,
+   "target": "code/EpsilonEridani/Particles/Parton",
+   "tool": "Grep"
+  }
+ ],
+ "tool_trace_meta": {
+  "calls_by_tool": {
+   "Grep": 8,
+   "Read": 2
+  },
+  "total_calls": 10,
+  "trace_truncated": false
+ },
+ "transcript_blob": "3fda004eb39f1b37055107c773754a696d7ff43e958b294a8ee030147845094d",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 53877,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 53877,
+  "cache_read_input_tokens": 67084,
+  "fallback_credit": null,
+  "inference_geo": "global",
+  "input_tokens": 8,
+  "iterations": [
+   {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 15289,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 15289,
+    "cache_read_input_tokens": 41897,
+    "input_tokens": 4,
+    "output_tokens": 2086,
+    "type": "message"
+   }
+  ],
+  "output_tokens": 7010,
+  "output_tokens_details": {
+   "thinking_tokens": 3704
+  },
+  "server_tool_use": {
+   "web_fetch_requests": 0,
+   "web_search_requests": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ },
+ "verdict": "request_changes"
+}
